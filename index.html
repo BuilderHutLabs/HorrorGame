@@ -10,7 +10,9 @@
 <meta property="og:image" content="https://builderhutlabs.github.io/HorrorGame/assets/i/okladka.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Goście w maskach stoją w sieni pałacu i patrzą prosto na Ciebie. Nad schodami zegar za trzy dwunasta.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/i/ikona-64.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/i/ikona-192.png"><link rel="apple-touch-icon" href="assets/i/ikona-180.png"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<script>/* gdy plik z kodem się nie pobierze: dwie próby od nowa, potem komunikat */
+function naNowo(){try{var n=+(sessionStorage.getItem('ostatki.nw')||0);if(n<2){sessionStorage.setItem('ostatki.nw',n+1);setTimeout(function(){location.reload()},900*(n+1));return}sessionStorage.removeItem('ostatki.nw')}catch(e){}var l=document.getElementById('lmsg');if(l)l.textContent='Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'}</script>
+<link rel="stylesheet" href="style.css" onerror="naNowo()">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head><body>
 <canvas id="c"></canvas>
@@ -32,5 +34,5 @@
  <label>Głośność <input id="vol" type="range" min="0" max="1" step=".05"></label><label>Rozglądanie <input id="sen" type="range" min=".3" max="2.5" step=".1"></label><label>Jasność <input id="bri" type="range" min=".6" max="2.4" step=".05"></label><label class="ck"><input id="big" type="checkbox"> Większe napisy</label><label class="ck"><input id="calm" type="checkbox"> Spokojna gra (mniej strachu, wolniejsze potwory)</label><label class="ck"><input id="hint" type="checkbox"> Podpowiedzi, gdy długo błądzę</label><label class="ck" hidden><input id="full" type="checkbox"> Pełny ekran</label>
  <nav><button id="res">Wróć do gry</button><button id="back" class="alt">Cofnij do zegara</button></nav></div></section>
 <section id="end" class="scr"><div class="col"><h2 id="eT"></h2><p id="eB"></p><p id="eS" class="keys"></p><nav><button id="eG">Do bramy</button></nav></div></section>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js" onerror="naNowo()"></script>
 </body></html>

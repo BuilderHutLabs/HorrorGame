@@ -1,6 +1,7 @@
 // Dźwięk: próbki, przestrzeń, pogłosy, epoki, muzyka, głosy
 import {zoneAt} from './world.js';
 import {opt} from './ui.js';
+import {uparcie} from './pliki.js';
 const H=Math.hypot,cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=Math.random;
 const ROOM={hall:[2.9,.34,3200],dining:[1.2,.22,3000],nurs:[.8,.18,2800],lib:[1.1,.18,2400],mir:[1.6,.30,4200],ora:[2.4,.30,3800],por:[1.6,.26,2600],cha:[4.2,.42,2800],cry:[2.6,.44,1500],kit:[1.7,.32,2000],ball:[3.0,.34,3200],tow:[1.9,.28,2300],front:[1.4,.07,1500],gar:[1.4,.06,1400]};
 export const S={ctx:null,b:{},n:{},loops:{},mn:null,V:{},vp:null,era:0,muted:false,
@@ -9,7 +10,7 @@ export const S={ctx:null,b:{},n:{},loops:{},mn:null,V:{},vp:null,era:0,muted:fal
  // pauza: cisza i zatrzymany czas dźwięku, żeby żadna kwestia nie uciekła
  hold(v){const C=this.ctx;this.held=!!v;clearTimeout(this.ht);if(!C)return;if(v){this.out.gain.setTargetAtTime(0,C.currentTime,.03);this.ht=setTimeout(()=>{if(this.held)C.suspend();},160);}else if(!document.hidden)C.resume();},
  // paczka próbek: spis {nazwa:[od,ile]} w pliku .json i wszystkie klipy po kolei w jednym .mp3
- async pack(p){const g=async(u,k)=>{for(let i=0;;i++)try{const r=await fetch(new URL('../assets/s/'+u,import.meta.url));if(!r.ok)throw Error(u+' '+r.status);return await r[k]();}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,500*(i+1)));}};const[J,b]=await Promise.all([g(p+'.json','json'),g(p+'.mp3','arrayBuffer')]);return{J,b:new Uint8Array(b)};},
+ async pack(p){const g=(u,k)=>uparcie(async()=>{const r=await fetch(new URL('../assets/s/'+u,import.meta.url));if(!r.ok)throw Error(u+' '+r.status);return r[k]();});const[J,b]=await Promise.all([g(p+'.json','json'),g(p+'.mp3','arrayBuffer')]);return{J,b:new Uint8Array(b)};},
  async load(){try{const P=await this.pack('sfx');this.P=P;this.lp=P.J._m||{};delete P.J._m;this.LL={};for(const k in P.J){if(P.J[k][2])this.LL[k]=P.J[k][2];const m=k.match(/^(.*?)(\d+)$/),n=m?m[1]:k;(this.n[n]||(this.n[n]=[])).push(k);}}catch(e){console.warn('dźwięki',e.message);}
   this.vp=this.pack('voice').then(P=>{this.VP=P;return P;}).catch(e=>{console.warn('głosy',e.message);return null;});},
  async decode(){if(!this.P||!this.ctx)return;const{J,b}=this.P;await Promise.all(Object.entries(J).map(async([k,[a,n]])=>{try{this.b[k]=await this.ctx.decodeAudioData(b.slice(a,a+n).buffer);}catch(e){console.warn('dekodowanie',k);}}));for(const f of this.later||[])f();this.later=null;},
@@ -24,7 +25,7 @@ export const S={ctx:null,b:{},n:{},loops:{},mn:null,V:{},vp:null,era:0,muted:fal
  vol(id,v,t=.5){const h=this.loops[id];if(!h||Math.abs(h.v-v)<.004)return;h.v=v;h.g.gain.setTargetAtTime(v,this.ctx.currentTime,t);},
  stop(id,t=.6){const h=this.loops[id];if(!h)return;delete this.loops[id];h.g.gain.setTargetAtTime(0,this.ctx.currentTime,t/3);try{h.s.stop(this.ctx.currentTime+t*2);}catch{}},
  // ---------- muzyka (pliki mp3 wczytywane w tle) ----------
- M:{},async mload(n){if(this.M[n])return this.M[n];return this.M[n]=(async()=>{const r=await fetch(new URL(`../assets/s/${n}.mp3`,import.meta.url));if(!r.ok)throw Error(n);const a=await r.arrayBuffer();while(!this.ctx)await new Promise(q=>setTimeout(q,300));return this.ctx.decodeAudioData(a);})().catch(e=>{console.warn('muzyka',n,e.message);return null;});},
+ M:{},async mload(n){if(this.M[n])return this.M[n];return this.M[n]=(async()=>{const a=await uparcie(async()=>{const r=await fetch(new URL(`../assets/s/${n}.mp3`,import.meta.url));if(!r.ok)throw Error(n+' '+r.status);return r.arrayBuffer();});while(!this.ctx)await new Promise(q=>setTimeout(q,300));return this.ctx.decodeAudioData(a);})().catch(e=>{console.warn('muzyka',n,e.message);this.M[n]=null;return null;});},
  async music(n,o={}){this.mw=n;const f=o.fade??2;if(this.mc&&this.mc.n===n){this.mc.g.gain.setTargetAtTime(o.vol??1,this.ctx.currentTime,f/3);return;}const old=this.mc;this.mc=null;if(old){old.g.gain.setTargetAtTime(0,this.ctx.currentTime,f/3);const s=old.s;try{s.stop(this.ctx.currentTime+f*2.2);}catch{};}if(!n||!this.ctx)return;const b=await this.mload(n);if(!b||this.mw!==n)return;const C=this.ctx,s=C.createBufferSource(),g=C.createGain();s.buffer=b;this.lo(s,n,o.loop!==false);g.gain.value=0;g.gain.setTargetAtTime(o.vol??1,C.currentTime,f/3);s.connect(g);g.connect(this.mus);s.start(0,o.off||0);this.mc={n,s,g,b};return b.duration;},
  // walc niosący się z sali balowej: słychać go tylko WTEDY
  async waltz(){if(this.wz||!this.ctx)return;const b=await this.mload('walc');if(!b||this.wz)return;const C=this.ctx,s=C.createBufferSource(),g=C.createGain(),f=C.createBiquadFilter(),p=C.createPanner();s.buffer=b;this.lo(s,'walc',true);f.type='lowpass';f.frequency.value=700;g.gain.value=0;p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=9;p.rolloffFactor=.8;this.pos(p,{x:0,y:4,z:-17.7});s.connect(f);f.connect(g);g.connect(p);const dry=C.createGain();dry.gain.value=0;f.connect(dry);dry.connect(this.mus);p.connect(this.mus);const w=C.createGain();w.gain.value=.25;g.connect(w);w.connect(this.wetIn);s.start();this.wz={s,g,f,p,dry};},

@@ -3,6 +3,9 @@
 const D=new Uint8Array(256);[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'].forEach((c,i)=>{D[c.charCodeAt(0)]=i;});
 function b64(t,a,z){while(z>a&&t[z-1]===61)z--;const n=z-a,o=new Uint8Array(n*3>>2),e=a+(n&~3);let j=0,i=a;for(;i<e;i+=4){const v=D[t[i]]<<18|D[t[i+1]]<<12|D[t[i+2]]<<6|D[t[i+3]];o[j++]=v>>16;o[j++]=v>>8;o[j++]=v;}
  if(z-i>1){const v=D[t[i]]<<18|D[t[i+1]]<<12|(z-i>2?D[t[i+2]]<<6:0);o[j++]=v>>16;if(z-i>2)o[j++]=v>>8;}return o;}
+// pobieranie z powtórkami: przy zerwanym połączeniu próbuje do skutku, każdy inny błąd zgłasza po czterech próbach
+export const siec={slabo:null};
+export async function uparcie(f){for(let i=0;;i++)try{return await f();}catch(e){const s=/ (408|429|5\d\d)$|fetch|network|load failed/i.test(String(e&&e.message||e));if(i>2&&!s)throw e;if(i>1&&s)siec.slabo?.();await new Promise(r=>setTimeout(r,Math.min(3000,500*(i+1))));}}
 const KEY=[...'"dane":"'].map(c=>c.charCodeAt(0));
 export async function read(u){const r=await fetch(u);if(!r.ok)throw Error(u.split('/').pop()+' '+r.status);const t=new Uint8Array(await r.arrayBuffer());let a=0;const m=Math.min(2000,t.length);find:for(;a<m;a++){for(let k=0;k<8;k++)if(t[a+k]!==KEY[k])continue find;break;}
  if(a>=m)throw Error(u.split('/').pop()+' uszkodzony');const b=b64(t,a+8,t.lastIndexOf(34));return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());}

@@ -1,6 +1,6 @@
 // Silnik obrazu: wczytywanie stref i tekstur, światło wypieczone, dwie epoki rozdzielone kulą latarni.
 import * as THREE from 'three';
-import {run} from './pliki.js';
+import {run,uparcie} from './pliki.js';
 export const MOON=new THREE.Vector3(-.52,.74,.42).normalize();
 const V3=THREE.Vector3,val=v=>({value:v});
 export const Q={etc:false,aniso:4,nrm:true,spec:true,shadow:true,cube:128};
@@ -20,9 +20,10 @@ function threads(){if(TH)return TH;TH=[];try{const n=Math.min(3,Math.max(1,(navi
  w.onmessage=({data:d})=>{const q=TQ.get(d.id);if(!q)return;TQ.delete(d.id);if(d.x)q.j(Error(d.x));else q.r(d.r);};
  w.onerror=()=>{const k=TH.indexOf(w);if(k>=0)TH.splice(k,1);w.terminate();for(const[id,q]of[...TQ])if(q.w===w){TQ.delete(id);run(q.m).then(q.r,q.j);}};TH.push(w);}}catch{}return TH;}
 function job(m){const L=threads();if(!L.length)return run(m);return new Promise((r,j)=>{const w=L[tk%L.length],id=++tk;m.id=id;TQ.set(id,{r,j,w,m});w.postMessage(m);});}
-async function get(m){pg(0);for(let i=0;;i++)try{const r=await job(m);pg(1);return r;}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,500*(i+1)));}}
+async function get(m){pg(0);const r=await uparcie(()=>job(m));pg(1);return r;}
 export const bin=async p=>(await get({u:base+p+'.json',k:'b'})).b;
-export async function img(p){pg(0);for(let i=0;;i++)try{const r=await fetch(base+p);if(!r.ok)throw Error(p+' '+r.status);const q=await createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});pg(1);return q;}catch(e){if(i>2)throw e;await new Promise(r=>setTimeout(r,500*(i+1)));}}
+export const dane=p=>uparcie(async()=>{const r=await fetch(base+p);if(!r.ok)throw Error(p+' '+r.status);return r.json();});
+export async function img(p){pg(0);const q=await uparcie(async()=>{const r=await fetch(base+p);if(!r.ok)throw Error(p+' '+r.status);return createImageBitmap(await r.blob(),{colorSpaceConversion:'none',premultiplyAlpha:'none'});});pg(1);return q;}
 const TX={};
 // po wysłaniu do karty graficznej kopia w pamięci jest zbędna (po utracie obrazu strona wczytuje się od nowa)
 const lose=t=>{t.onUpdate=null;const i=t.image;t.mipmaps=[];if(i?.close)i.close();else if(i?.data)i.data=null;};
