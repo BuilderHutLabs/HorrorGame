@@ -1,0 +1,7 @@
+const sn=async n=>{await ev(()=>{G.px=1.6;G.resize();G.exT=0;G.draw();});await shot('du_'+n);console.log(n,await ev(()=>B.out()+' ['+G.W.cur+' p='+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(2))+' '+(document.getElementById('bU').classList.contains('on')?'<'+document.getElementById('bU').textContent+'>':'')+' mowi='+(G.mowi||0)+']'));};
+const T=n=>ev(t=>B.tick(Math.round(t*30)),n);
+const put=(x,y,z,lx,lz,zones=[],pitch=0)=>ev(async([x,y,z,lx,lz,Zs,pt])=>{const w=await import('/src/world.js');for(const n of[w.zoneAt(x,y+.4,z),...Zs])await G.W.need(n);Object.assign(G.p,{x,y,z,yaw:Math.atan2(-(lx-x),-(lz-z)),pitch:pt,vx:0,vz:0,vy:0});G.p.safe=[[x,y,z]];G.W.cur='';G.W.see(G.p);},[x,y,z,lx,lz,zones,pitch]);
+const force=(n,s)=>ev(n=>{B.log.push('>>> '+n);__du.force(n);},n);
+const press=t=>ev(t=>{const u=G.uses.find(u=>(typeof u.label==='function'?u.label():u.label)===t&&(!u.if||u.if()));if(!u){B.log.push('BRAK '+t);return;}if(u.cb)u.cb(u);else{u.done=true;G.off(u);}},t);
+await ev(()=>{G.god=true;{const st=G.step.bind(G);G.step=dt=>{st(dt);if(!G.camF){const p=G.p,c=G.cam;c.position.set(p.x,p.y+p.h,p.z);c.rotation.set(p.pitch,p.yaw,0);c.updateMatrixWorld(true);}};}const S=window.__ui.S,a=S.at.bind(S),q=S.play.bind(S);S.at=(n,p,o)=>{B.log.push('   ~'+n+' '+[p.x,p.y,p.z].map(v=>(+v).toFixed(1)));return a(n,p,o);};S.play=(n,o)=>{if(!/^(st|wo|serce|ca|gr|zw)$/.test(n))B.log.push('   ♪'+n);return q(n,o);};});
+await ev(()=>B.tick(20));

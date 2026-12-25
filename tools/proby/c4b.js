@@ -1,0 +1,7 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(await ev(()=>B.out()+' ['+G.W.cur+' '+G.calls+' wywołań, '+G.tris+' tr, stref '+Object.keys(G.W.Z).length+']'));};
+const jump=(x,y,z,yaw,zs)=>ev(async a=>{await G.place(...a);await B.tick(4);},[x,y,z,yaw,zs]);
+await ev(()=>{G.god=true;G.f.owl=1;});await ev(()=>B.tick(30));await jump(-11,1.6,4,1.57,['lib']);await ev(()=>B.tick(20));await ev(async()=>{G.W.D.por.lock=0;await G.W.open('por',1);});await jump(-23.4,1.6,5.7,1.57,['por']);await ev(()=>B.tick(20));await jump(-40.4,1.6,5.7,1.57,['cha']);await ev(async()=>{await B.use('Otwórz drzwi',{x:-41.65,z:5.7});await B.tick(40);await B.go(-43.6,5.7,{line:1});await B.tick(20);});await ev(()=>B.face(-57,3));await sn('b1');
+await ev(async()=>{await B.go(-44,3);await B.go(-54.4,3);await B.lamp();await B.tick(20);});await ev(()=>B.face(-58,3));await sn('b2');
+await ev(async()=>{const C=[-.9,.25,1.4,4.6,5.75,6.9].map(z=>[Math.abs(z-3)>1.7?-56.5:-57.15,z]);for(const i of[0,2,3,5]){const[x,z]=C[i];await B.go(x+1.15,z,{r:.3});await B.use('Zapal',{x,z});await B.tick(5);if(i===3)await B.tick(1);}});await sn('b3');
+await ev(()=>B.tick(75));await ev(()=>B.face(-53,3));await sn('b4');await ev(async()=>{await B.tick(80);await B.go(-50.2,3);});await ev(()=>{B.face(-58,3);G.p.pitch=-.35;});await ev(()=>B.tick(3));await sn('b5');
+await ev(async()=>{G.p.pitch=0;await B.go(-57.6,3,{line:1});await B.tick(20);});await sn('b6');

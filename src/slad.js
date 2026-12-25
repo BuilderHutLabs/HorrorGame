@@ -1,0 +1,37 @@
+// Pomoc dla zagubionych: iskry płyną drogą do celu, a przy dłuższym błądzeniu pojawia się podpowiedź
+import * as THREE from 'three';
+import {U} from './gl.js';
+import {pxH} from './fx.js';
+import {ui,opt,touch,store} from './ui.js';
+import {S} from './audio.js';
+import {HINT} from './text.js';
+const H=Math.hypot,V3=THREE.Vector3,NP=40,N=170,cl=(x,a,b)=>x<a?a:x>b?b:x;
+const KIEDY=[36,64,100,140];
+export class Slad{
+ constructor(G){this.G=G;this.idle=0;this.best=1e9;this.k=0;this.hn=0;this.key='';this.t0=-99;const g=new THREE.BufferGeometry(),p=new Float32Array(N*3),a=new Float32Array(N*4);for(let i=0;i<N;i++)a.set([i<N-34?0:1,(i*.6180339)%1,Math.random(),Math.random()],i*4);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('a',new THREE.BufferAttribute(a,4));
+  this.u={uT:U.uT,pxH,uP:{value:Array.from({length:NP},()=>new V3())},uS:{value:-99},uLen:{value:1},uE:{value:new THREE.Vector4()},uD:{value:9}};
+  const m=this.m=new THREE.Points(g,new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:this.u,
+   vertexShader:`in vec4 a;out vec3 vC;uniform float uT,uS,uLen,uD,pxH;uniform vec3 uP[${NP}];uniform vec4 uE;void main(){float t=uT-uS,k;vec3 w;
+    if(a.x<.5){float s=fract(a.y+t*1.55/uLen)*uLen,q=s/uLen*${(NP-1).toFixed(1)};int i=min(int(q),${NP-2});w=mix(uP[i],uP[i+1],q-float(i));float e=6.283*a.z;w+=vec3(sin(t*1.7+e)*.13,sin(t*2.3+e*3.)*.09+.10*(a.w-.5),cos(t*1.4+e*2.)*.13)*(.5+a.w);k=smoothstep(0.,.7,s)*smoothstep(0.,1.1,uLen-s)*smoothstep(1.2,0.,s-t*7.5);}
+    else{float r=fract(a.y+t*.23),e=6.283*a.z+t*(.7+a.w)*1.6;w=uE.xyz+vec3(cos(e)*(.32-.16*r),r*1.15-.45,sin(e)*(.32-.16*r));k=smoothstep(0.,.2,r)*smoothstep(1.,.6,r)*smoothstep(uLen/7.5,uLen/7.5+.8,t)*uE.w;}
+    k*=smoothstep(uD,uD-2.2,t)*(.55+.45*sin(uT*(5.+9.*a.w)+a.z*40.));vec4 v=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*v;float z=max(.2,-v.z);gl_PointSize=clamp((.030+.044*a.w*a.w)*pxH/z,3.,34.);vC=mix(vec3(3.6,1.35,.28),vec3(3.6,2.5,1.15),a.w)*k*smoothstep(.25,.9,-v.z);if(k<.01||t<0.||t>uD)gl_Position=vec4(2.,2.,2.,1.);}`,
+   fragmentShader:`precision highp float;in vec3 vC;out vec4 o;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;o=vec4(vC*(exp(-r*11.)*2.4+.15*(1.-r)*(1.-r)),1.);}`}));m.frustumCulled=false;m.renderOrder=10;m.visible=false;G.sc.add(m);G.fxs.push(m);ui.ongoal=()=>this.ask();}
+ // wolne miejsce obok celu, od którego da się iść
+ free(x,z,y,ph,at){const W=this.G.W;let b=null,bd=1e9;for(const r of[0,.45,.85,1.25,1.7]){for(let i=0;i<(r?10:1);i++){const X=x+Math.cos(i*.628)*r,Z=z+Math.sin(i*.628)*r,g=W.ground(X,Z,y+.3,ph,.9,1);if(g<-50||g<y-9||W.blocked(X+.013,Z+.017,g,.3,ph))continue;const l=Math.max(0,Math.abs(g-y)-1.7),d=H(X-at[0],Z-at[2])+r*2+l*9;if(d<bd){bd=d;b=[X,g,Z];b.l=l;}}if(b&&!b.l)return b;}return b;}
+ leg(at,q,ph){const W=this.G.W,o={x:0,z:0};let x=q[0],z=q[2],y=q[1]??at[1],d=H(x-at[0],z-at[2]),cut=0,e=null;if(d>23){if(!W.vis0.has('front')&&!W.vis0.has('gar'))return null;for(const k of[17,21,13,9,6]){e=this.free(at[0]+(x-at[0])/d*k,at[2]+(z-at[2])/d*k,at[1],ph,at);if(e)break;}cut=1;}else e=this.free(x,z,y,ph,at);
+  if(!e)return null;const F=W.flow(e[0],e[1],e[2],ph,26,.28,.30,11000),P=[];let X=at[0],Z=at[2],Y=at[1];for(let i=0;i<210;i++){if(H(X-e[0],Z-e[2])<.5){if(Math.abs(Y-e[1])>1)return null;P.push(e);return{P,cut,e};}if(W.dir(F,X,Z,o)<0)return null;X+=o.x*.28;Z+=o.z*.28;const a=Math.round((X-F.tx)/F.c)+F.n,b=Math.round((Z-F.tz)/F.c)+F.n,k=b*F.w+a;if(F.D[k]>=0){if(Math.abs(F.Y[k]-Y)>1.05)return null;Y+=(F.Y[k]-Y)*.6;}P.push([X,Y,Z]);}return null;}
+ route(){const G=this.G,W=G.W,p=G.p;if(!G.gp)return null;const L=G.gpL?G.gpL.slice(0,3):[G.gp],v=W.vis;W.vis0=v;W.vis=new Set(Object.keys(W.Z));let P=[[p.x,p.y,p.z]],need=0,end=1,len=0;const full=G.full||!!G.gold,on=full||G.lamp.r>1;
+  try{for(let i=0;i<L.length&&len<13;i++){const at=P[P.length-1];let r=null,ph=0;for(const gh of[1,2]){W.ghost=gh;r=this.leg(at,L[i],full?2:1);ph=1;if(!r&&!full){r=this.leg(at,L[i],2);ph=2;}else if(r&&on&&!full&&!i&&!this.leg(at,L[i],2))need=-1;if(r)break;}if(!r){if(!i)return null;end=0;break;}if(ph===2&&!full&&(len<7||!i))need=need||1;for(const q of r.P){const b=P[P.length-1];len+=H(q[0]-b[0],q[1]-b[1],q[2]-b[2]);P.push(q);}if(r.cut){end=0;break;}if(i===L.length-1&&G.gpL&&G.gpL.length>L.length)end=0;}}finally{W.vis=v;W.ghost=0;}
+  return P.length>2?{P,len,need,end}:null;}
+ // pokazuje iskry; zwraca, czy droga się znalazła
+ show(){const G=this.G,r=this.route();if(!r)return null;let P=r.P;for(let k=0;k<3;k++)P=P.map((q,i)=>i&&i<P.length-1?[0,1,2].map(j=>(P[i-1][j]+q[j]*2+P[i+1][j])/4):q);const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+H(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]));const all=cum[cum.length-1],len=Math.min(all,15),U_=this.u.uP.value;let j=0;for(let i=0;i<NP;i++){const s=len*i/(NP-1);while(j<P.length-2&&cum[j+1]<s)j++;const f=cl((s-cum[j])/Math.max(1e-4,cum[j+1]-cum[j]),0,1),a=P[j],b=P[j+1];U_[i].set(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+.55-.2*Math.min(1,s/3),a[2]+(b[2]-a[2])*f);}
+  const g=G.gp,e=P[P.length-1],on=r.end&&all<=len+.2?1:0,near=H(g[0]-e[0],g[2]-e[2])<2.2&&!G.gpL?.length||G.gpL?.length===1;this.u.uE.value.set(near?g[0]:e[0],near&&g[1]!=null&&g[1]>e[1]+.4?g[1]:e[1]+.75,near?g[2]:e[2],on);this.u.uLen.value=Math.max(1,len);this.u.uS.value=G.t;this.u.uD.value=7+len*.25;this.t0=G.t;this.m.visible=true;S.play('burn',{vol:.16,rate:1.7,wet:.5});return r;}
+ say(r){const L=this.G.lamp;if(!r||L.ban||!L.have)return false;if(r.need===1&&!(L.r>1)){ui.tip('Tędy przejdziesz tylko w świetle latarni.',5);return true;}if(r.need===-1&&L.up){ui.tip('Tu światło zamyka drogę. Zgaś latarnię.',5);return true;}return false;}
+ // gracz prosi o drogę: dotyka celu u góry ekranu
+ ask(){const G=this.G;if(!G.gt||G.dead||G.lockMove>1||G.hid||G.camF||G.t-this.t0<1.2)return;G.f.pyt=1;this.t0=G.t;const h=HINT[G.gt]||[],r=G.gp?this.show():null;if(!this.say(r)&&h.length&&(!r||this.asked===this.key)){ui.tip(h[this.hn%h.length],7);this.hn++;}else if(!r&&!h.length)ui.tip('Rozejrzyj się dokładnie.',4);this.asked=this.key;this.idle=Math.min(this.idle,20);}
+ tick(dt){const G=this.G,p=G.p;if(this.m.visible&&G.t-this.u.uS.value>this.u.uD.value)this.m.visible=false;const key=(G.gt||'')+'|'+(G.gpL?G.gpL.length:0);if(key!==this.key){if(key.split('|')[0]!==this.key.split('|')[0]){this.hn=0;this.k=0;}this.key=key;this.idle=0;this.best=1e9;if(G.t-this.t0>1.5&&this.m.visible)this.u.uD.value=Math.min(this.u.uD.value,G.t-this.u.uS.value+2.2);return;}
+  const T=G.ai.turon;if(!G.gt||!opt.hint||G.lockMove>0||G.hid||G.dead||G.falling||G.loading||G.camF||G.wv||ui.modal||T&&T.mode==='chase'&&!T.off&&!T.calm||G.fear>.55)return;
+  if(G.gp){const g=G.gp,d=H(g[0]-p.x,g[2]-p.z)+(g[1]!=null?Math.max(0,Math.abs(g[1]-p.y)-1.5)*.6:0);if(d<this.best-1.2){this.best=d;this.idle=Math.max(0,this.idle-9);}}
+  this.idle+=dt;const w=KIEDY[this.k]??KIEDY[3]+(this.k-3)*45;if(this.idle<w)return;const k=this.k++,h=HINT[G.gt]||[];if(k%2===0||!h.length){if(!G.gp){if(h.length)this.hint(h);return;}const r=this.show();if(!this.say(r)){if(!r&&h.length)this.hint(h);else if(r&&!store.get('iskry')){store.set('iskry',1);ui.tip(touch?'Iskry pokazują drogę. Możesz je przywołać, dotykając celu u góry ekranu.':'Iskry pokazują drogę. Możesz je przywołać klawiszem H.',7);}}}else this.hint(h);}
+ hint(h){ui.tip(h[this.hn%h.length],7);this.hn++;}
+}

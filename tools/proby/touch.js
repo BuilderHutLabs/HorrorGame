@@ -1,0 +1,9 @@
+const st=()=>ev(()=>JSON.stringify({ch:G.ch,x:+G.p.x.toFixed(2),z:+G.p.z.toFixed(2),yaw:+G.p.yaw.toFixed(2),pitch:+G.p.pitch.toFixed(2),lock:G.lockMove,title:G.titleCam,px:G.px,fps:+G.fps.toFixed(1),lamp:G.lamp.up,have:G.lamp.have,goal:document.getElementById('goal').textContent,sub:document.getElementById('sub').textContent,scr:[...document.querySelectorAll('.scr.on')].map(e=>e.id)}));
+await p.waitForFunction(()=>!document.getElementById('who').hidden||!document.getElementById('cont').hidden,null,{timeout:60000});await sleep(2500);console.log('tytuł',Date.now()-t0,await st());await shot('t1');
+const cdp=await p.context().newCDPSession(p);const T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});
+const bt=await p.$('#who button[data-w="m"]');const bb=await bt.boundingBox();console.log('przycisk',JSON.stringify(bb));await p.touchscreen.tap(bb.x+bb.width/2,bb.y+bb.height/2);await sleep(6000);console.log(await st());await shot('t2');
+for(let i=0;i<40;i++){const l=await ev(()=>G.lockMove);if(!l)break;await sleep(1000);}console.log(await st());
+// lewy kciuk: idź; prawy: obrót
+await T('touchStart',[{x:90,y:640,id:1}]);for(let i=1;i<=6;i++){await T('touchMove',[{x:90,y:640-i*10,id:1}]);await sleep(60);}await sleep(3500);console.log('po marszu',await st());await shot('t3');
+await T('touchStart',[{x:90,y:580,id:1},{x:300,y:400,id:2}]);for(let i=1;i<=8;i++){await T('touchMove',[{x:90,y:580,id:1},{x:300-i*8,y:400,id:2}]);await sleep(80);}await sleep(400);console.log('po obrocie',await st());await T('touchEnd',[]);await sleep(900);console.log('puszczone',await st());
+const j=await (await p.$('#bJ')).boundingBox();await p.touchscreen.tap(j.x+j.width/2,j.y+j.height/2);await sleep(900);console.log('dziennik',await st());await shot('t4');const r=await (await p.$('#res')).boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);await sleep(700);console.log(await st());

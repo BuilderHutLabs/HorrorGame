@@ -1,0 +1,10 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(await ev(()=>B.out()+' ['+G.W.cur+' '+G.calls+' wywołań, '+G.tris+' tr, stref '+Object.keys(G.W.Z).length+']'));};
+const jump=(x,y,z,yaw,zs)=>ev(async a=>{await G.place(...a);await B.tick(4);},[x,y,z,yaw,zs]);
+await ev(()=>{G.god=true;G.f.owl=1;});await ev(()=>B.tick(30));await jump(-11,1.6,4,1.57,['lib']);await ev(()=>B.tick(10));await ev(async()=>{G.W.D.por.lock=0;await G.W.open('por',1);});await jump(-23.4,1.6,5.7,1.57,['por']);await ev(()=>B.tick(10));await jump(-40.4,1.6,5.7,1.57,['cha']);await ev(async()=>{await B.use('Otwórz drzwi',{x:-41.65,z:5.7});await B.tick(40);await B.go(-43.6,5.7,{line:1});await B.tick(20);});
+await ev(async()=>{const C=[-.9,.25,1.4,4.6,5.75,6.9].map(z=>[Math.abs(z-3)>1.7?-56.5:-57.15,z]);await B.go(-54.4,3);for(const i of[0,2,3,5]){const[x,z]=C[i];await B.go(x+1.15,z,{r:.3});await B.use('Zapal',{x,z});await B.tick(6);}await B.tick(160);await B.go(-50.2,3);await B.go(-57.6,3,{line:1});});
+await ev(()=>B.until(()=>document.getElementById('goal').textContent.includes('nuceniem'),40));await ev(()=>B.face(-61.6,3));await sn('c1');
+// idź za nuceniem: ruszaj, gdy słychać; stój, gdy cisza
+const walk=(n)=>ev(async n=>{const cx=i=>-74.4+3.2*i,cz=j=>-3.4+3.2*j,PT=[[4,2],[3,2],[3,1],[4,1],[4,0],[3,0],[2,0],[2,1],[2,2],[2,3],[1,3],[1,4],[0,4],[0,3],[0,2],[1,2],[1,1],[0,1]].map(q=>[cx(q[0]),cz(q[1])]);const inp=window.__ui.inp;for(;B.pi<n;){const[x,z]=PT[B.pi];if(Math.hypot(G.p.x-x,G.p.z-z)<.5){B.pi++;continue;}const h=window.__ui.S.loops.nuci,q=B.hum();if(q){B.face(x,z);inp.my=-1;}else inp.my=0;await B.tick();B.w=(B.w||0)+1;if(B.w>6000){B.log.push('!! krypta za długo');break;}}inp.my=0;B.log.push('punkt '+B.pi+' po '+(B.w/30).toFixed(0)+' s');},n);
+await ev(()=>{B.pi=0;B.hum=()=>{const T=G.ai.turon;return G.X.hum?.();};});
+await ev(async()=>{B.face(-61.6,1);});
+await walk(4);await sn('c2');await ev(()=>B.until(()=>!G.X.hum(),20));await ev(()=>B.until(()=>G.ai.turon.fl>.05,3));await ev(()=>{const T=G.ai.turon;B.face(T.x,T.z);});await sn('c3');await walk(18);await ev(()=>{B.face(-74.34,-.2);G.p.pitch=-.35;});await sn('c4');

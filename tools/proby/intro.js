@@ -1,0 +1,3 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(n,await ev(()=>B.out()+' ['+G.W.cur+' '+G.calls+', '+G.tris+'] t '+B.t.toFixed(1)+' veil '+getComputedStyle(document.getElementById('veil')).opacity+' p '+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(2))+' cam '+G.cam.position.toArray().map(v=>v.toFixed(2))));};
+await sleep(3400);await ev(()=>B.tick(2));await sn('w1');for(let i=2;i<=5;i++){await ev(()=>B.tick(90));await sn('w'+i);}await ev(()=>B.until(()=>!G.lockMove,30));await ev(()=>B.tick(20));await sn('w6');
+await ev(()=>B.go(0,121,{run:1}));await ev(()=>B.tick(45));await sn('w7');

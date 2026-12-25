@@ -1,0 +1,10 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(await ev(()=>B.out()+' ['+G.calls+' wywołań, '+G.tris+' tr]'));};
+await ev(()=>B.until(()=>!G.lockMove,40));await sn('a1');
+await ev(()=>B.go(-2.2,128.6));await ev(()=>B.use('kreski',{x:-3.05,z:127.5}));
+await ev(()=>B.go(0,122));await ev(()=>B.tick(20));await sn('a2');
+await ev(()=>B.go(0,63,{run:1}));await sn('a3');
+await ev(()=>B.go(0,48.2,{run:1}));await ev(()=>B.tick(60));await sn('a4');
+await ev(()=>B.use('Weź latarnię',{x:0,z:46}));await ev(()=>B.tick(80));await sn('a5');
+await ev(()=>B.lamp());await ev(()=>B.until(()=>G.wv,10));await ev(()=>B.tick(62));await sn('a6');await ev(()=>B.until(()=>!G.wv,10));await ev(()=>B.tick(20));await sn('a7');
+await ev(()=>B.go(3.5,36));await ev(()=>B.go(5.8,30,{r:.8}));await ev(()=>B.go(0,19));await ev(()=>B.face(0,9));await ev(()=>B.tick(3));await sn('a8');
+await ev(()=>B.go(0,10.8,{until:()=>G.ch===1}));await ev(()=>B.tick(30));await sn('a9');

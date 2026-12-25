@@ -1,0 +1,1 @@
+console.log(await ev(()=>JSON.stringify({etc:!!G.r.getContext().getExtension('WEBGL_compressed_texture_etc')})));await ev(()=>B.tick(20));await ev(()=>B.go(0,7.2,{until:()=>G.p.z<8.2}));await ev(()=>B.tick(40));await ev(()=>B.draw());await shot('ne1');console.log(await ev(()=>B.out()));

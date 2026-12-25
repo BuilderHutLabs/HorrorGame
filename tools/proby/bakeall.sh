@@ -1,0 +1,14 @@
+#!/bin/bash
+# bakeall.sh <jakość> <wątki> strefy...
+q=$1; t=$2; shift 2
+cd /home/user/ostatki/tools
+for z in "$@"; do
+ case $z in
+  mir|ora) c="z_east.py $z $q";;
+  por|cha|cry) c="z_west.py $z $q";;
+  *) c="z_$z.py $q";;
+ esac
+ s=$(date +%s)
+ OMP_NUM_THREADS=$t /home/user/w/bl/bin/python $c > /home/user/w/log/bake_$z.log 2>&1; r=$?
+ echo "$z q=$q kod=$r $(( $(date +%s)-s ))s"
+done

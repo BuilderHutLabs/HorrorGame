@@ -1,0 +1,7 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(await ev(()=>B.out()+' ['+G.W.cur+' '+G.calls+' wywołań, '+G.tris+' tr] '+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(2))+' L'+G.lamp.q.toFixed(2)));};
+await ev(async()=>{G.god=true;await B.tick(60);B.face(0,-98);await B.tick(5);});await sn('g1');
+await ev(async()=>{await B.lamp(true);await B.go(0,-75,{line:1});await B.go(0,-86,{line:1});await B.tick(3);await B.go(0,-93,{line:1,run:1});await B.go(0,-96.7,{line:1,r:.2});B.face(0,-98);await B.use('Weź klucz',{x:0,z:-98});await B.tick(75);});await sn('g4');
+await ev(async()=>{await B.until(()=>G.ai.turon,60);await B.tick(30);B.face(G.ai.turon.x,G.ai.turon.z);await B.tick(4);});await sn('g5');
+const walk=async(T0,n)=>{await ev(async T0=>{let t=0;while(G.p.z<-72.2&&t<T0&&G.lockMove<2){const T=G.ai.turon;if(!T)break;const q=(window.TR=window.TR||[]);if(!q.length||Math.hypot(q[q.length-1][0]-T.x,q[q.length-1][1]-T.z)>.4)q.push([T.x,T.z]);window.qi=window.qi||0;while(qi<q.length-1&&Math.hypot(q[qi][0]-G.p.x,q[qi][1]-G.p.z)<.45)qi++;B.face(q[qi][0],q[qi][1]);__ui.inp.my=Math.hypot(T.x-G.p.x,T.z-G.p.z)<1.3?0:-1;await B.tick();t+=1/30;if(G.falling&&!window.fw){window.fw=1;B.log.push('spadł '+t.toFixed(1)+' '+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(2)));}if(!G.falling&&window.fw){window.fw=0;window.TR=[];window.qi=0;}}__ui.inp.my=0;},T0);await sn(n);};
+await ev(()=>B.until(()=>G.lockMove<2,20));await walk(5,'g6');await walk(6,'g7');await walk(60,'g8');
+await ev(()=>B.until(()=>/Zosią/.test(B.g||''),30));await ev(()=>B.tick(20));await sn('g9');

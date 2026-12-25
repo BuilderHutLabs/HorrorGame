@@ -1,0 +1,6 @@
+// widoki strefy: V = [[nazwa,x,y,z,patrz_x,patrz_y,patrz_z,opcje],...] z pliku w zmiennej VF
+const V=JSON.parse(require('fs').readFileSync(process.env.VF,'utf8'));
+await ev(async()=>{await B.tick(5);G.ui&&0;document.getElementById('veil')&&(document.getElementById('veil').style.opacity=0);});
+await ev(()=>{const c=document.createElement('style');c.textContent='body>*:not(canvas){opacity:0!important}';document.head.append(c);});
+for(const[n,x,y,z,a,b,c,o]of V){const r=await ev(async([x,y,z,a,b,c,o])=>{G.lockMove=99;if(o?.full==null)G.setFull(false);{const w=await import('/src/world.js');const n=w.zoneAt(x,y+.4,z);await G.W.need(n);G.W.cur=n;}const p=G.p,h=o?.h||1.62,yw=Math.atan2(-(a-x),-(c-z)),pt=Math.atan2(b-(y+h),Math.hypot(a-x,c-z));p.x=x;p.y=y;p.z=z;p.yaw=yw;p.pitch=pt;if(o?.full!=null)G.setFull(!!o.full);if(o?.lamp!=null)G.lamp.up=!!o.lamp;G.camF=q=>{q.position.set(x,y+h,z);q.rotation.set(pt,yw,0,'YXZ');};await B.tick(o?.n||3);p.x=x;p.y=y;p.z=z;{const q=await import('/src/post.js');q.P.fade.value=1;q.P.white.value=0;}G.px=+(o?.px||2);G.resize();G.exT=0;G.draw();G.exT=0;G.ad=30;G.draw();G.ad=30;let t0=performance.now();G.draw();return 0;},[x,y,z,a,b,c,o]);await shot(n);}
+console.log(await ev(()=>B.out()));

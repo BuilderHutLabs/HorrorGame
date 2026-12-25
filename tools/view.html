@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';import * as GL from '../src/gl.js';import * as FX from '../src/fx.js';import {Post,P} from '../src/post.js';
+const {U,Q}=GL;const r=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});document.body.append(r.domElement);r.autoClear=true;r.info.autoReset=false;const gl=r.getContext();Q.etc=!!gl.getExtension('WEBGL_compressed_texture_etc')&&!location.hash.includes('noetc');r.setPixelRatio(1);
+const mob=innerWidth<600,S=mob?1.4:1;const W=innerWidth*S|0,H=innerHeight*S|0;r.setSize(W,H,false);const post=new Post(r,4);post.size(W,H);FX.pxH.value=H;
+GL.setMat(await (await fetch('../assets/mats.json')).json());
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(mob?74:62,W/H,.05,600);cam.rotation.order='YXZ';FX.bakeSky(r,1024);sc.add(FX.sky);
+const dust=FX.motes(500,{box:[12,8,12],v:[.02,-.03,.015],kind:0}),emb=FX.motes(700,{box:[14,9,14],v:[.1,.35,.05],kind:2}),snow=FX.motes(2600,{box:[26,14,26],v:[.25,-1.1,.2],kind:1});sc.add(dust,emb,snow);
+const shc=new THREE.PerspectiveCamera(104,1,.06,14),shT=new THREE.WebGLRenderTarget(768,768,{depthTexture:new THREE.DepthTexture(768,768,THREE.UnsignedIntType),colorSpace:THREE.NoColorSpace}),shM=new THREE.MeshBasicMaterial({colorWrite:false});
+import {loadChar,Char,Actor,Turon} from '../src/chars.js';async function act(z,n,cl,t,x,y,zz,ry,era=3){const J=await loadChar(n),c=n==='turon'?new Turon(J):new Actor(J,era);await c.m.p;c.at(x,y,zz,ry,zones[z]);if(n==='turon'){c.rear=+cl||0;c.ty=0;for(let i=0;i<40;i++)c.up(.03,t);}else{c.play(cl);c.up(t);}sc.add(c.o);chs.push(c);return c;}const zones={},chs=[];async function put(z,n,p,x,y,zz,ry,era=2){const J=await loadChar(n),c=new Char(J,era,p);await c.m.p;c.at(x,y,zz,ry,zones[z]);sc.add(c.o);chs.push(c);return c;}
+async function zone(n){const Z=await GL.loadZone(n);await Z.ready;sc.add(Z.g);if(Z.J.flames.length){Z.fl=FX.flames(Z.J.flames);sc.add(Z.fl);}const s=Z.J.extra.filter(e=>e[0]==='shaft');if(s.length){Z.sh=FX.shafts(s);sc.add(Z.sh);}zones[n]=Z;return Z;}
+function env(n){const Z=zones[n],h=[dust,emb,snow];if(Z.sh)h.push(Z.sh);for(const k in zones)if(k!==n){h.push(zones[k].g);if(zones[k].fl)h.push(zones[k].fl);}FX.capture(r,sc,Z,0,h);FX.capture(r,sc,Z,1,h);}
+let last={};
+function shot(o={}){last=o={x:0,y:3.2,z:7,yaw:0,pitch:0,R:0,lamp:0,t:3,...o};U.uT.value=o.t;cam.fov=o.fov||(mob?74:62);cam.updateProjectionMatrix();cam.position.set(o.x,o.y,o.z);cam.rotation.set(o.pitch,o.yaw,0);cam.updateMatrixWorld(true);
+ U.uR.value=o.R;const f=new THREE.Vector3(.28,-.22,-.42).applyMatrix4(cam.matrixWorld);U.uL.value.copy(f);U.uC.value.set(o.x,o.y-.4,o.z);if(o.c)U.uC.value.set(...o.c);const k=o.lamp;U.uLC.value.set(1.,.56,.22).multiplyScalar(k*1.7);U.uLR.value=11;
+ const v=o.R<=0?0:o.R>90?2:1;for(const n in zones){zones[n].set(v);if(zones[n].sh)zones[n].sh.visible=v<2;if(zones[n].fl)zones[n].fl.visible=v>0;}for(const c of chs)c.set(v);snow.visible=v>0&&!!o.out;emb.visible=v===1;dust.visible=v<2;
+ r.info.reset();U.uShOn.value=0;
+ if(k>0){shc.position.copy(f);shc.rotation.copy(cam.rotation);shc.updateMatrixWorld(true);U.uShM.value.multiplyMatrices(shc.projectionMatrix,shc.matrixWorldInverse);const hid=[FX.sky,dust,emb,snow];for(const n in zones){if(zones[n].fl)hid.push(zones[n].fl);if(zones[n].sh)hid.push(zones[n].sh);}const hv=hid.map(q=>q.visible);hid.forEach(q=>q.visible=false);const tr=[];sc.traverse(m=>{if(m.isMesh&&m.visible&&m.material.transparent){m.visible=false;tr.push(m);}});U.tSh.value=null;sc.overrideMaterial=null;const sw=[];for(const n in zones)for(const m of zones[n].ms)if(m.visible){sw.push([m,m.material]);m.material=GL.depthOf(m);}for(const c of chs)if(c.o.visible){sw.push([c.o,c.o.material]);c.o.material=GL.depthOf(c.o);}r.setRenderTarget(shT);r.clear();r.render(sc,shc);sw.forEach(([m,a])=>m.material=a);tr.forEach(m=>m.visible=true);hid.forEach((q,i)=>q.visible=hv[i]);U.tSh.value=shT.depthTexture;U.uShOn.value=1;}
+ r.setRenderTarget(post.rt);r.clear();r.render(sc,cam);P.t.value=o.t;P.exp.value=o.exp||1;P.fear.value=o.fear||0;post.render(null);return r.info.render.calls+' calls '+(r.info.render.triangles/1e3|0)+'k tri tex '+r.info.memory.textures;}
+window.G={shot,put,act,chs,zone,env,zones,U,P,Q,THREE,r,sc,cam};document.title='ok';
+</script>

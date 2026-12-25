@@ -1,0 +1,6 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(n,await ev(()=>B.out()+' ['+G.W.cur+' '+G.calls+' wywołań, '+G.tris+' tr] dead '+G.dead+' lamp '+G.lamp.up+' q '+G.lamp.q.toFixed(2)+' cp '+JSON.stringify(G.cp)+' p '+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(2))+' T '+(G.ai.turon?[G.ai.turon.mode,G.ai.turon.x.toFixed(1),G.ai.turon.z.toFixed(1)]:'-')));};
+const jump=(x,y,z,yaw,zs)=>ev(async a=>{await G.place(...a);await B.tick(4);},[x,y,z,yaw,zs]);
+await ev(()=>B.tick(20));await jump(12,1.6,1,-1.57,['dining']);await ev(()=>B.tick(20));await jump(19.5,1.6,.4,0);await ev(()=>{G.W.D.pan.to=1;});await ev(()=>B.tick(40));await jump(19.5,1.6,-3,0,['kit']);await ev(()=>B.tick(10));await jump(14.4,.0,-3.05,1.57);await ev(()=>B.tick(20));await jump(11,-2.6,-3.05,0);await ev(()=>B.tick(30));await sn('q1');
+await jump(13.2,-2.6,1.4,-1.57);await ev(()=>B.lamp());let i=0;for(;i<60;i++){await ev(()=>B.tick(10));const d=await ev(()=>G.dead);if(d)break;if(!(await ev(()=>G.lamp.up)))await ev(()=>B.lamp());}
+console.log('złapany po',i/3,'s');for(let k=0;k<5;k++){await sn('q'+(2+k));for(let j=0;j<6;j++){await sleep(120);await ev(()=>B.tick(4));}}
+await sleep(1500);await ev(()=>B.tick(60));await sn('q8');

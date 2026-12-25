@@ -1,0 +1,8 @@
+// zapis: rozdział 2 z botem, odświeżenie strony i „Wróć na bal" prawdziwym dotykiem
+await ev(()=>{G.f={hand:1};G.masks=['stork','cat'];});
+const st=()=>ev(()=>JSON.stringify({ch:G.ch,x:+G.p.x.toFixed(2),y:+G.p.y.toFixed(2),z:+G.p.z.toFixed(2),cur:G.W.cur,masks:G.masks,f:G.f,who:G.who,lock:G.lockMove,goal:document.getElementById('goal').textContent,scr:[...document.querySelectorAll('.scr.on')].map(e=>e.id),save:localStorage.getItem('ostatki.save')?.slice(0,160)}));
+await ev(()=>B.tick(60));console.log('1',await st());
+await p.goto('about:blank');await p.goto(`http://localhost:8151/index.html`);await p.waitForFunction(()=>window.G&&!document.getElementById('cont').hidden,null,{timeout:60000});await sleep(1500);console.log('2',await st());await shot('s1');
+const g=await (await p.$('#go')).boundingBox();await p.touchscreen.tap(g.x+g.width/2,g.y+g.height/2);await sleep(4500);console.log('3',await st(),await ev(()=>document.getElementById('veil').className));await shot('s2');for(let i=0;i<30;i++){if(await ev(()=>G.W.cur==='hall'&&!G.loading))break;await sleep(700);}await sleep(2500);console.log('3b',await st());
+const cdp=await p.context().newCDPSession(p);const T=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts});await T('touchStart',[{x:90,y:640,id:1}]);for(let i=1;i<=6;i++){await T('touchMove',[{x:90,y:640-i*10,id:1}]);await sleep(60);}await sleep(4000);console.log('4 marsz',await st());await T('touchEnd',[]);await shot('s3');
+const l=await (await p.$('#bL')).boundingBox();await p.touchscreen.tap(l.x+l.width/2,l.y+l.height/2);await sleep(2500);console.log('5 lampa',await ev(()=>G.lamp.up+' '+G.lamp.q.toFixed(2)));await shot('s4');

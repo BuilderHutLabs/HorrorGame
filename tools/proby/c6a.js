@@ -1,0 +1,4 @@
+const sn=async n=>{await ev(()=>B.draw());await shot(n);console.log(await ev(()=>B.out()+' ['+G.W.cur+' '+G.calls+' wywołań, '+G.tris+' tr] '+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(2))));};
+await ev(()=>{G.god=true;});await ev(()=>B.tick(15));await ev(async()=>{await B.go(0,-22.2);await B.until(()=>/szatni/.test(B.g||''),30);await B.go(1.9,-20);await B.go(1.9,-14);await B.go(0,-10.8);await B.go(0,-8.6);await B.go(1.75,-7.9,{r:.3});B.face(1.75,-6.8);await B.tick(3);});await sn('h3');await ev(async()=>{await B.use('Załóż maskę',{x:1.75,z:-6.8});await B.tick(20);await B.go(0,-10.4);await B.go(0,-14.8,{r:.3});await B.use('Zatańcz',{x:.1,z:-17.4,n:300});await B.tick(100);});await sn('h4');
+await ev(()=>B.tick(300));await sn('h5');await ev(()=>B.until(()=>/latarni/.test(B.g||''),60));await ev(()=>B.tick(30));await sn('h6');
+await ev(async()=>{__ui.inp.lamp=true;await B.tick(20);});await sn('h7');await ev(()=>B.tick(150));await sn('h8');
