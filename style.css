@@ -13,6 +13,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @keyframes plomyk{0%{transform:scale(.86,.92);opacity:.72}40%{transform:scale(1,1.08) rotate(2deg);opacity:1}100%{transform:scale(.9,1) rotate(-2deg);opacity:.86}}
 #slit{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 78% 78% at 50% 50%,#0000 42%,#000a 82%,#000e 100%)}
 #slit[class]:not([class=""]){opacity:1}
+/* luneta: okrągłe pole widzenia z obwódką szkła */
+#oko{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle at 50% 50%,#0000 0,#0000 calc(min(50vw,50vh)*.80),#050403aa calc(min(50vw,50vh)*.90),#000 calc(min(50vw,50vh)*.94),#6a4c1e calc(min(50vw,50vh)*.943),#2a1c0c calc(min(50vw,50vh)*.965),#000 calc(min(50vw,50vh)*.985))}
+#oko.on{display:block}
+#oko.on~#hud #dot{visibility:hidden}
 #mask{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse 88% 60% at 50% 46%,#0000 62%,#120a04d0 80%,#2a1708 92%,#0a0502 100%)}
 #mask.on{opacity:1}
 #card{position:fixed;left:0;right:0;top:36%;text-align:center;font:400 clamp(30px,9vw,54px)/1.15 Cinzel,serif;letter-spacing:.06em;color:#ffe2a4;text-shadow:0 0 30px #ff9a2e66,0 2px 10px #000;opacity:0;transition:opacity 1.2s;pointer-events:none}
@@ -95,6 +99,15 @@ nav button:active{transform:scale(.97)}
 #paper .me{font:500 27px/1.25 Caveat,cursive;color:#1b2a5a}
 #paper table{width:100%;border-collapse:collapse}#paper td{border-bottom:1px solid #8a7248;padding:5px 2px;vertical-align:top}
 .hint{color:#cbbfa4;font-size:15px}
+body.rd #hud,body.rd #touch{opacity:0!important;pointer-events:none}body.rd #touch *{pointer-events:none!important}
+#rece{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:0 22px calc(26px + env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+#rece.on{display:flex}
+#rece nav{max-width:430px;flex-wrap:nowrap;opacity:0;animation:wejdz .5s .35s forwards}
+#rT{font-size:20px;line-height:1.3;min-height:1.3em;max-width:560px;text-align:center;color:#f1e4c6;text-shadow:0 1px 6px #000,0 0 18px #000;opacity:0;animation:wejdz .6s .5s forwards}
+#rH{position:absolute;top:calc(22px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-style:italic;font-size:17px;color:#cbbfa4;text-shadow:0 1px 5px #000;opacity:0;animation:wejdz .6s .7s forwards}
+@keyframes wejdz{to{opacity:1}}
+body:not(.touch) #rece nav button::before{margin-right:11px;padding:0 7px;border:1px solid currentColor;border-radius:5px;font-size:15px;opacity:.75}
+body:not(.touch) #rO::before{content:'R'}body:not(.touch) #rX::before{content:'E'}
 #choice{background:#000000b0}#cB{font-size:24px;text-align:center}
 #pause{background:#05070bf0;align-items:flex-start}
 #pause .col{padding:18px 0 40px}

@@ -153,7 +153,20 @@ def gent(B,c,front=('coatF','coatB'),tl=True,tr='#17161a',gl='#efe6d2',fat=0.,sc
 def neck(B,sk=SKN): return [shell(B,['Neck','Neck1','Head'],0.,150,tri_uv('skin',3),Cc(sk,.55),2,cond=lambda V:V[:,1]<B.E[1]-.055)]
 CAST={}
 def cast(f): CAST[f.__name__]=f;return f
-def out(n,B,parts,poses,**k): pack(n,[(q,merge(pose_all(B,parts,P)),None) for q,P in poses],dict(h=B.H,**k))
+SK='Hips LowerBack Spine Spine1 Neck Head LeftShoulder LeftArm LeftForeArm LeftHand LeftHandFinger1 RightShoulder RightArm RightForeArm RightHand RightHandFinger1 LeftUpLeg LeftLeg LeftFoot RightUpLeg RightLeg RightFoot'.split()
+def rig(B):
+    """szkielet do liczenia póz w grze (src/chars.js, Guest): głowy kości, rodzice, kierunki, oczy"""
+    par=[]
+    for k in SK:
+        y=RIG[k]['parent']
+        while y and y not in SK: y=RIG[y]['parent']
+        par.append(SK.index(y) if y else -1)
+    r=lambda v:[round(float(x),4) for x in v]
+    return dict(b=SK,p=par,h=[r(B.h[BI[k]]) for k in SK],d=[r(nz(B.t[BI[k]]-B.h[BI[k]])) for k in SK],e=[r(B.j['joint-l-eye']),r(B.j['joint-r-eye'])],s=round(float(B.sc),4))
+def out(n,B,parts,poses,**k):
+    # jedna siatka ze szkieletem; pozy to same kierunki kości, a cienie w zagięciach są policzone w pozie „a”
+    assert all(p.W is not None for p in parts),n
+    J={q:{a:([round(float(x),4) for x in v] if not isinstance(v,dict) else {i:round(float(x),4) for i,x in v.items()}) for a,v in P.items()} for q,P in poses};pack(n,[('a',merge(parts),SK)],dict(h=B.H,rig=rig(B),poses=J,aop=B.fk(poses[0][1]),**k))
 @cast
 def stork(): B=body('mt');out('stork',B,cloak(B,'cloth','#16141a',R=.46,open_=.42,coll=.0,seed=3)+coat(B,'#1b181c',front=('plain','plain'),low=.3,shape=plask(B))+trousers(B)+shoes(B)+gloves(B,'#3a2418',300,False)+mask(B,m_stork())+[rigid(B,xf(lathe([(.225,-.004),(.232,.004),(.225,.010),(.105,.012),(.100,.11),(.088,.128),(0,.132)],32,('cloth',1.),Cc('#121014',.6),1,1.05),rot((1,0,0),-.14),B.E+A(0,.082,-.055)),'Head')]+pole(B,'Right',[B.h[BI['RightHandFinger1']]+A(-.02,-1.02,.45),B.h[BI['RightHandFinger1']],B.h[BI['RightHandFinger1']]+A(.004,.12,-.05)],.011,'#2a1a10'),(('a',dict(stand,RA=(-.30,-.86,.42),RF=(-.10,-.42,.90),RH=(0,-.9,.4),hd=(.18,.15,.10))),('b',dict(reach,hd=(.30,.1,.30)))))
 @cast

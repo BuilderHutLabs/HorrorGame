@@ -7,12 +7,17 @@ import {P} from './post.js';
 import {STOP} from './game.js';
 import {loadChar,Char,Turon} from './chars.js';
 import {zoneAt} from './world.js';
-import {N} from './text.js';
+import {N,WHO} from './text.js';
+import {Rece} from './rece.js';
+import {RZ,MASKI} from './rzeczy.js';
 import {east,west} from './story2.js';
 import {garden,ball} from './story3.js';
 import {duchy} from './duchy.js';
 import {rzut} from './rzut.js';
 const {U}=GL,V3=THREE.Vector3,H=Math.hypot,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+// czego nie da się wziąć do ręki, o tym mówi tylko podpis u dołu
+const MYSL=new Set(['kreski','hustawka','lalki','lustro','dzwonki','zegary','fresk','fresk2']);
+for(const id in MASKI){const R=MASKI[id];N['m_'+id]=()=>['Maska: '+WHO[id],R?`<p>Od środka jest podpisana:</p><p class="me">${R.join('<br>')}</p>`:'<p>Od środka nie ma nic.</p>','print'];}
 export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,sst};
  // ---------- narzędzia ----------
  const bg=X.bg=f=>{Promise.resolve().then(f).catch(e=>{if(e!==STOP)console.error(e);});};
@@ -24,9 +29,12 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  X.clean=()=>{for(const g of props)W.kill(g);props=[];for(const f of sparks)G.unspark(f);sparks=[];X.du?.reset();if(X.rz)X.rz.auto=0;X.zegar(null);A.clear(1);A.kill();for(const a of[...G.actors])G.rm(a);if(X.zk)for(const f of X.zk)f();X.zk=[];X.mk={};A.grace=3;for(const k of['onheard','tspot','onlamp','onban','ondoor','onlocked','oncaught','onfell','ontspot','zoneCb','pushX','iceAt','oncrunch','onhide'])G[k]=null;Object.assign(G,{gold:null,ghost:null,sit:0,beacon:null,cold:0,mir:null,camF:null,nowaltz:0,crowd:1,quiet:0,snowIn:0,snowNow:0,nohand:0,slow:0,roll:0,fovA:0,fearMin:0,lockMove:0,lockLook:0,lockUse:0,expMul:1,hid:null,bl:null});G.szp.off();X.rz?.clean();L.ban=0;L.hold=0;L.out=false;A.still=false;A.wipe();W.keepVis=[];ui.slit(null);ui.goal('');G.gp=G.gpL=null;for(const k of['tyka','nuci','pozy','ogien','zeg'])S.stop(k);};
  X.zk=[];
  // kartka: treść do przeczytania i na stałe w dzienniku
- X.note=async(id,...a)=>{const[t,h,c]=N[id](...a);S.play('kartka',{vol:.6,wet:.2});await ui.note(h,c,t);G.f['n_'+id]=1;};
- X.sheet=(id,x,y,z,ry,o={})=>{const g=X.prop('note',x,y,z,ry,o.rx||0,o.rz||0,o.s||1);const u=G.on('Przeczytaj',x,y,z,o.r||1.7,async()=>{await X.note(id,...(o.a||[]));o.cb?.();},{cos:.5,if:()=>g.parent});return{g,u};};
- X.look=(label,id,x,y,z,r=1.7,o={})=>G.on(label,x,y,z,r,async()=>{await X.note(id,...(typeof o.a==='function'?o.a():o.a||[]));o.cb?.();},{cos:.55,...o});
+ // rzecz do wzięcia w ręce (rece.js), a gdy się nie wczyta: zwykła kartka z treścią. W dzienniku zostaje tekst
+ const dl=G.rece=new Rece(G,RZ),PARY={wizytowki:['wiz1','wiz2']};X.note=async(id,...a)=>{const[t,h,c]=N[id](...a),L=PARY[id]||[id];let ok=!!RZ[L[0]];if(ok)for(const q of L)if(!(await dl.wez(q,...a))){ok=false;break;}if(ok)ui.keep(t,h,c);else{S.play('kartka',{vol:.6,wet:.2});await ui.note(h,c,t);}G.f['n_'+id]=1;};
+ // spostrzeżenie: podpis u dołu, bez zatrzymywania gry
+ X.mysl=async(id,...a)=>{const[t,h,c]=N[id](...a),L=h.split('</p>').map(q=>q.replace(/<[^>]*>/g,'').trim()).filter(Boolean);ui.keep(t,h,c);G.f['n_'+id]=1;const n=X.myN=(X.myN||0)+1;for(const q of L){if(G.mowi||n!==X.myN)break;const k=G.sayN;ui.sub('',q,1);let s=0;const T=1.3+q.length*.058;await G.until(dt=>(s+=dt)>T||G.sayN!==k||n!==X.myN);if(G.sayN!==k||n!==X.myN)return;ui.sub('','');await G.wait(.15);}};
+ X.sheet=(id,x,y,z,ry,o={})=>{const g=X.prop('note',x,y,z,ry,o.rx||0,o.rz||0,o.s||1);const u=G.on('Weź kartkę',x,y,z,o.r||1.7,async()=>{await X.note(id,...(o.a||[]));o.cb?.();},{cos:.5,if:()=>g.parent,pre:()=>dl.grzej(id,...(o.a||[]))});return{g,u};};
+ const grz=X.grz=(id,...a)=>{for(const q of PARY[id]||[id])dl.grzej(q,...a);};X.look=(label,id,x,y,z,r=1.7,o={})=>G.on(label,x,y,z,r,async()=>{const a=typeof o.a==='function'?o.a():o.a||[];await(MYSL.has(id)?X.mysl(id,...a):X.note(id,...a));o.cb?.();},{cos:.55,pre:()=>grz(id,...(typeof o.a==='function'?o.a():o.a||[])),...o});
  // drzwi: wszystko zamknięte poza podanymi
  X.doors=(open=[],hidden=[])=>{for(const k in W.D){const d=W.D[k];if(k==='stair')continue;const o=open.includes(k);d.lock=o?0:hidden.includes(k)||d.free?2:1;if(!o||!d.open){d.to=0;}d.slam=0;}};
  X.gate=(k,label)=>{const d=W.D[k];return G.on(label||'Zamknięte',d.x,d.y+1,d.zz,1.7,()=>{S.at('locked',{x:d.x,y:d.y+1,z:d.zz},{vol:.8});},{if:()=>d.to===0});};
@@ -39,7 +47,7 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  X.fit=async(n,o={})=>{const g=W.item(n),c=[0,9.98,-5.60],s=o.s||1.05;g.zone(W.Z.hall);G.lockMove=99;L.up=false;const a={x:p.x-Math.sin(p.yaw)*.8,y:p.y+1.35,z:p.z-Math.cos(p.yaw)*.8};S.play('cue_odkryc',{vol:.9});let t=0;G.look(...c,1.);G.lockLook=99;await G.until(dt=>{t=Math.min(1,t+dt/3.1);const e=sst(0,1,t);g.position.set(a.x+(c[0]-a.x)*e,a.y+(c[1]-a.y)*e+Math.sin(e*PI)*1.2,a.z+(c[2]-a.z)*e);g.rotation.z=(1-e)*9+(o.a||0);g.rotation.y=(1-e)*5;g.scale.setScalar(.7+(s-.7)*e);G.lk={x:g.position.x,y:g.position.y,z:g.position.z,t:0,s:.5};return t>=1;});
   if(o.stay){if(X.ck)X.ck.m=g;}else W.kill(g);S.play(o.snd||'cue_zegar',{vol:1.1});G.shake=.7;G.shock=.25;G.wave(1,1.5,[0,8,-5]).catch(()=>{});await G.wait(1.6);await o.then?.();await G.wave(0,2.2,[0,8,-5]);G.lockLook=0;G.lockMove=0;L.q=1;};
  // maska: w świetle można ją zdjąć; gość opowiada i znika
- X.mask=async(id,x,y,z,ry,q={})=>{if(G.masks.includes(id))return null;const m=await A.guest(id,x,y,z,ry,{face:1,...q});m.u=G.on('Zdejmij maskę',x,y+1,z,1.75,()=>bg(async()=>{if(m.busy)return;m.busy=1;G.off(m.u);m.gone=true;L.hold=(L.hold||0)+1;A.still=true;G.lockMove=99;const o=m.c.o;G.look(o.position.x,o.position.y+1.5,o.position.z,.7);S.play('cue_odkryc',{vol:.7});await G.wait(.5);await G.line(id+'1',{o});await G.line(id+'2',{o});G.lockMove=0;S.at('burn',o.position,{vol:.8});await G.until(dt=>(m.c.m.u.uDis.value+=dt/1.7)>=1);A.rm(m);L.hold--;A.still=false;G.masks.push(id);ui.masks(G.masks.length);if(G.masks.length===1)ui.tip('Ta maska już nie musi tańczyć. Szukaj pozostałych.',5);store.set('masks',G.masks);X.savem();q.after?.();}),{lit:1,o:m.c.o,cos:.45,ry:1.6});return m;};
+ X.mask=async(id,x,y,z,ry,q={})=>{if(G.masks.includes(id))return null;const m=await A.guest(id,x,y,z,ry,{face:1,...q});m.u=G.on('Zdejmij maskę',x,y+1,z,1.75,()=>bg(async()=>{if(m.busy)return;m.busy=1;G.off(m.u);m.gone=true;L.hold=(L.hold||0)+1;A.still=true;G.lockMove=99;const o=m.c.o;G.look(o.position.x,o.position.y+1.5,o.position.z,.7);S.play('cue_odkryc',{vol:.7});await G.wait(.5);await G.line(id+'1',{o});await G.line(id+'2',{o});G.lockMove=0;S.at('burn',o.position,{vol:.8});await G.until(dt=>(m.c.m.u.uDis.value+=dt/1.7)>=1);A.rm(m);L.hold--;A.still=false;G.masks.push(id);ui.masks(G.masks.length);store.set('masks',G.masks);A.still=true;try{await G.wait(.35);await X.note('m_'+id);}finally{A.still=false;A.grace=Math.max(A.grace||0,2.5);}X.savem();if(G.masks.length===1)ui.tip('Ta maska już nie musi tańczyć. Szukaj pozostałych.',5);q.after?.();}),{lit:1,o:m.c.o,cos:.45,ry:1.6,pre:()=>dl.grzej('m_'+id)});return m;};
  X.savem=()=>{const s=store.get('save');if(s){s.masks=G.masks;s.log=ui.log;store.set('save',s);}};
  // punkt powrotu: stolik z tykającym zegarem. Stoi pod ścianą, świeci, pokazuje prawdziwą godzinę, a tam, gdzie go słychać, nikt gracza nie dosięgnie
  let zg=null,zt=0;const kat=(x,y,z,yaw)=>{let b=null,bd=1e9;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);for(const r of[1.05,1.3,1.55,1.8,2.05])for(let i=0;i<28;i++){const a=i*PI/14,X_=x+Math.sin(a)*r,Z_=z+Math.cos(a)*r;let bad=0;for(const h of[1,2])if(!bad&&(Math.abs(W.ground(X_,Z_,y+.1,h,.4)-y)>.05||W.blocked(X_,Z_,y,.23,h)||W.blocked(X_,Z_,y-.35,.23,h)))bad=1;if(bad||!W.los(x,z,X_,Z_,y+.7,1))continue;for(const k in W.D){const d=W.D[k];if(Math.abs(d.y-y)<1.6&&H(d.x-X_,d.zz-Z_)<d.w/2+.75)bad=1;}if(bad)continue;
@@ -74,7 +82,7 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  // zegar w sieni: wskazówki, serce, klucz
  X.clock=Z=>{const c=[0,9.98,-5.60];const put=(n,s,a,v=1)=>{const g=W.item(n);g.position.set(...c);g.rotation.z=a;g.scale.setScalar(s);g.visible=!!v;g.zone(Z);return g;};const h=X.ck={h:put('hand1',.62,PI/5.2*0+ .03),m:G.f.hand?put('hand1',1.05,.314):null};X.ckz=Z;};
  const zi={hall(Z){X.clock(Z);},
-  front(Z){const d=W.D.front,l=Z.objs.doorL,r=Z.objs.doorR;d.nosol=0;d.fn=e=>{const a=e*e*(3-2*e)*1.75;l.rotation.y=a;r.rotation.y=-a;};X.tally(Z);},
+  front(Z){W.D.front.nosol=0;for(const k of['doorL','doorR'])if(Z.objs[k])Z.objs[k].visible=false;X.tally(Z);},
   nurs(Z){Z.J.extra.push(['hide',10.62,7.6,1.2,PI/2,'szafa']);},
   lib(Z){const d=W.D.por,g=Z.objs.regal,z0=g.position.z;d.fn=e=>{const a=e*e*(3-2*e);g.position.z=z0+a*1.62;g.position.x=-21.3+.2-.30*Math.min(1,e*4);};},
   cha(Z){X.sinkInit?.(Z);},cry(Z){},
@@ -101,7 +109,7 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  // ---------- 0. Aleja ----------
  async function avenue(){X.doors([]);L.have=false;L.q=1;L.up=false;G.setFull(false);ui.veil(1,0);G.lockMove=99;ui.play(0);await G.place(-1.6,0,136.4,.02,['front']);const z=await G.act('zosia',.5,0,103,0,'idle',3);z.vis=false;A.turon&&A.kill();
   const lan=X.prop('lan',0,0,46,.5,0,0,1.15),fl=X.spark(0,.125,46,.95);G.beacon={x:0,y:.32,z:46,k:1.5};
-  G.on('Obejrzyj kreski',-3.05,1.5,127.6,2.1,async()=>{await X.note('kreski',7+X.loops());},{cos:.6});X.look('Przeczytaj tablicę','tablica',5.2,1.3,129.5,2.2);
+  G.on('Obejrzyj kreski',-3.05,1.5,127.6,2.1,async()=>{await X.mysl('kreski',7+X.loops());},{cos:.6});X.look('Przeczytaj tablicę','tablica',5.2,1.3,129.5,2.2);
   // telefon dzwoni, a kamera schodzi znad bramy do oczu gracza
   G.quiet=1;{let k=0;const c0=G.t;G.camF=c=>{k=Math.min(1,(G.t-c0)/12.5);const e=k*k*(3-2*k);c.position.set(-.4-1.2*e,10.5-8.88*e,128.4+8*e);c.rotation.set(-.03+.03*e+.05*Math.sin(Math.PI*e),.02,0);};X.zk.push(()=>{G.camF=null;});const ready=G.until(()=>G.t-c0>=12.5);ui.veil(0,3.2);await G.wait(1.4);S.play('wibruje',{vol:.5,wet:.1});await G.wait(1.8);S.play('sygnal',{vol:.6,wet:0});await G.wait(.9);await G.talk({fx:'tel'},'tel1',.35,'tel2',.7);await ready;G.camF=null;}G.quiet=0;
   ui.play(1);G.lockMove=0;S.music('tytul',{vol:.32,fade:5});ui.tip(touch?'Lewy kciuk chodzi, prawy rozgląda się.':'WASD chodzi, mysz rozgląda się. J otwiera dziennik.',6);G.guide('Znajdź Zosię',[[0,126],[0,60],[0,46]]);
@@ -149,7 +157,7 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  // ---------- 2. Pokój Helenki ----------
  async function nursery(fresh){X.doors(['nurs']);await W.need('nurs');if(fresh){await G.place(10.9,7.6,4,-PI/2,['nurs','hall']);S.waltz();}L.have=true;G.setFull(false);ui.veil(0,1);ui.play(1);S.music('groza',{vol:.28,fade:3});await G.wait(.1);
   W.D.nurs.slam=1;W.shut('nurs',1);S.at('trzask',{x:9.8,y:8.6,z:4},{vol:.6,rate:1.25,ref:4});ui.card('Pokój Helenki');X.cp(12.4,7.6,3.2,-PI/2);
-  X.look('Obejrzyj rysunki','rysunki',17.8,9.2,-.5,1.9);X.look('Obejrzyj telefon','telefon',19.4,8.3,1.5,2.,{cos:.4,a:()=>[G.f.tel2]});
+  X.look('Weź rysunek','rysunki',17.8,9.2,-.5,1.9);X.look('Weź telefon','telefon',19.4,8.3,1.5,2.,{cos:.4,a:()=>[G.f.tel2,G.who]});
   G.goal('Zosia tu była. Rozejrzyj się',null);S.loop('pozy','pozytywka',{vol:.9,pos:{x:14.9,y:8.6,z:4.7},ref:2,bus:'sfx'});await G.wait(3.5);
   const T_={x:10.28,y:8.96,z:6.9};S.at('szept',T_,{vol:1,ref:3});G.goal('Ktoś mówi w rurze na ścianie',[10.6,8.9,6.9]);bg(async()=>{for(;;){await G.wait(5.5);if(X.tube)return;S.at('szept',T_,{vol:.8,ref:2.5});}});
   await G.use('Przyłóż ucho do rury',10.4,8.9,6.9,1.6,{cos:.3});X.tube=1;S.stop('pozy',2);G.goal('');G.lockMove=99;const V={fx:'tuba',pos:T_,ref:2};await G.talk(V,'hel1',.5,'hel2',.35,'hel3',.6,'hel4',.4,'hel5',.3,'hel6');G.lockMove=0;

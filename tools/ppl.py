@@ -269,7 +269,7 @@ def pack(name,meshes,extra={}):
     """meshes: [(nazwa,(P,N,U,C,X,W,T),bones|None)]"""
     H=[];Bf=[]
     for nm,(P,N,U,C,X,W,T),bl in meshes:
-        c=P[T].mean(1);T=T[np.lexsort((c[:,0].round(1),c[:,1].round(1)))];f,o=vorder(T,len(P));T=f[T];P,N,U,C,X,W=P[o],N[o],U[o],C[o],X[o],W[o];amb=ao(P,N,T) if not extra.get('noao') else np.ones(len(P));lo=P.min(0);hi=P.max(0);sz=np.maximum(hi-lo,1e-5);um=float(max(1,np.abs(U).max()));nv=len(P);b=b''
+        c=P[T].mean(1);T=T[np.lexsort((c[:,0].round(1),c[:,1].round(1)))];f,o=vorder(T,len(P));T=f[T];P,N,U,C,X,W=P[o],N[o],U[o],C[o],X[o],W[o];amb=ao(*(skin(P,N,W,*extra['aop']) if 'aop' in extra else (P,N)),T) if not extra.get('noao') else np.ones(len(P));lo=P.min(0);hi=P.max(0);sz=np.maximum(hi-lo,1e-5);um=float(max(1,np.abs(U).max()));nv=len(P);b=b''
         for k in range(3): b+=s16(np.round((P[:,k]-lo[k])/sz[k]*65535))
         for k in range(3): b+=d8(np.round(np.clip(N[:,k],-1,1)*127).astype(int)&255)
         for k in range(2): b+=s16(np.round(U[:,k]/um*32767).astype(int)&65535)
@@ -288,4 +288,4 @@ def pack(name,meshes,extra={}):
             h['sk']=1
         mx=-1;d=np.empty(T.size,int);r=T.ravel()
         hw=np.maximum.accumulate(np.concatenate([[-1],r]))[:-1];d=hw+1-r;b+=(d&255).astype('u1').tobytes()+(d>>8).astype('u1').tobytes();Bf.append(b);H.append(h)
-    J=dict(name=name,m=H,**{k:v for k,v in extra.items() if k!='bin' and k!='noao'});bb=extra.get('bin',b'');J['bin']=len(bb);j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);raw=struct.pack('<I',len(j))+j+b''.join(Bf)+bb;gz=zapis.gz(raw);zapis.put(OUT+name+'.json',gz,f'Ostatki, postać: {name}. Siatka i kości (tools/ppl.py), gzip, base64.');print(name,'tris',sum(h['i'] for h in H)//3,'v',sum(h['v'] for h in H),'gz %.1fk'%(len(gz)/1000),flush=True)
+    J=dict(name=name,m=H,**{k:v for k,v in extra.items() if k not in('bin','noao','aop')});bb=extra.get('bin',b'');J['bin']=len(bb);j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);raw=struct.pack('<I',len(j))+j+b''.join(Bf)+bb;gz=zapis.gz(raw);zapis.put(OUT+name+'.json',gz,f'Ostatki, postać: {name}. Siatka i kości (tools/ppl.py), gzip, base64.');print(name,'tris',sum(h['i'] for h in H)//3,'v',sum(h['v'] for h in H),'gz %.1fk'%(len(gz)/1000),flush=True)

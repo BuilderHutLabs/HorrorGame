@@ -1,18 +1,19 @@
-// Goście (stoją w świetle, idą po ciemku, majaczą w mroku jako cienie) i Turoń (idzie do światła i do hałasu)
+// Goście (w świetle stoją jak na balu, po ciemku idą – zbutwiali, pokrzywieni, urywanym ruchem) i Turoń (idzie do światła i do hałasu)
 import * as THREE from 'three';
-import {loadChar,Char,Turon} from './chars.js';
+import {loadChar,mkChar,Turon} from './chars.js';
+import {pxH} from './fx.js';
 import {zoneAt} from './world.js';
 import {S} from './audio.js';
 import {ui,opt,touch} from './ui.js';
 const H=Math.hypot,rnd=Math.random,cl=(x,a,b)=>x<a?a:x>b?b:x,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);},TAU=Math.PI*2,wr=a=>Math.atan2(Math.sin(a),Math.cos(a));
-// z jakiej odległości widać cień po ciemku: [zaczyna, w pełni, siła]
-const CIEN=[5.8,2.1,.95],SCIEZKA=[8.5,3.2,.8],GORACE=new Set(['spot','chase','lunge','miss','rip']);
+// z jakiej odległości wyłaniają się z ciemności; oczy widać dwa razy dalej
+const CIEN=7.6,SCIEZKA=9.5,GORACE=new Set(['spot','chase','lunge','miss','rip']);
 export function makeAI(G){const W=G.W,A={mobs:[],turon:null,F:null,ft:0,prints:null,grace:0,ease:0,sf:false,gb:0,said:{}};const o={x:0,z:0};
  const raz=A.raz=(k,t,s=6,cz)=>{if(A.said[k]||cz&&performance.now()<(ui.te||0)-900)return false;A.said[k]=1;ui.tip(t,s);return true;},ez=k=>1-k*Math.min(5,A.ease);
  // przy tykającym zegarze czas płynie: ani goście, ani Turoń tam nie wejdą
  const inS=A.inS=(x,z,y,k=0)=>{const s=G.safe;return!!s&&H(x-s.x,z-s.z)<s.r+k&&Math.abs(y-s.y)<1.7;};
  // ---------- goście ----------
- A.guest=async(n,x,y,z,ry,q={})=>{const J=await loadChar(n),c=new Char(J,q.era||2,'a');await c.m.p;c.at(x,y,z,ry,W.Z[zoneAt(x,y,z)]||W.Z[W.cur]);G.sc.add(c.o);const m={n,c,x,y,z,ry,hx:x,hy:y,hz:z,hr:ry,act:false,sp:.95,lit:false,t:rnd()*3,pi:0,gb:0,w:0,...q};A.mobs.push(m);return m;};
+ A.guest=async(n,x,y,z,ry,q={})=>{const J=await loadChar(n),c=mkChar(J,q.era||2,'a');await c.m.p;c.at(x,y,z,ry,W.Z[zoneAt(x,y,z)]||W.Z[W.cur]);G.sc.add(c.o);const m={n,c,x,y,z,ry,hx:x,hy:y,hz:z,hr:ry,act:false,sp:.95,lit:false,t:rnd()*3,pi:0,gb:0,w:0,...q};A.mobs.push(m);return m;};
  A.rm=m=>{G.sc.remove(m.c.o);const i=A.mobs.indexOf(m);if(i>=0)A.mobs.splice(i,1);};A.clear=all=>{for(const m of[...A.mobs])if(all||!m.keep)A.rm(m);};
  // wolne miejsce co najmniej r0 od punktu c, najbliższe temu, w którym gość stał na początku
  const dalej=(m,c,r0)=>{let b=null,bd=1e9;const z0=zoneAt(m.hx,m.hy+.4,m.hz);for(const r of[r0,r0+.9,r0+1.9,r0+3.1])for(let i=0;i<20;i++){const x=c[0]+Math.sin(i*TAU/20)*r,z=c[2]+Math.cos(i*TAU/20)*r,d=H(x-m.hx,z-m.hz);if(d>=bd||inS(x,z,c[1],.6)||zoneAt(x,m.hy+.4,z)!==z0)continue;const g=W.ground(x,z,m.hy+.1,2,.5,1);if(Math.abs(g-m.hy)>.4||W.blocked(x,z,g,.34,2)||A.mobs.some(q=>q!==m&&!q.gone&&H(q.x-x,q.z-z)<.9))continue;bd=d;b=[x,g,z];}return b;};
@@ -24,12 +25,15 @@ export function makeAI(G){const W=G.W,A={mobs:[],turon:null,F:null,ft:0,prints:n
  // chwyt: ułamek sekundy na światło albo krok w tył
  const chwyt=()=>(1.+.2*Math.min(4,A.ease))*(opt.calm?1.5:1);
  function grab(m){if(G.t-(A.gt||-9)<.7)return;A.gt=G.t;const q={x:m.x,y:m.y+1.5,z:m.z};S.at('wydech',q,{vol:1.3,ref:1.4,occ:0,wet:.3});S.at('silk',q,{vol:1.1,ref:2,occ:0,rate:1.25});G.shock=Math.max(G.shock,.42);navigator.vibrate?.(60);const L=G.lamp;if((A.gn=(A.gn||0)+1)<4&&!L.ban)ui.tip(L.q>.12&&L.lock<=0?(touch?'Dotknij płomienia! Światło ich zatrzymuje.':'Naciśnij F! Światło ich zatrzymuje.'):'Odejdź! Latarnia jeszcze nabiera sił.',3);}
+ // po ciemku przesuwają się skokami, w tych samych chwilach, w których zmienia się poza
+ function klatka(m,s){const c=m.c;m.sm=(m.sm||0)+s;if(c.up&&c.kl===0&&m.w>0&&!m.gb)return;c.o.position.set(m.x,m.y,m.z);c.o.rotation.y=m.ry;}
  function guest(m,dt){const p=G.p,c=m.c,u=c.m.u.uSha.value,d=H(m.x-p.x,m.z-p.z),dy=Math.abs(m.y-p.y),l=lit(m.x,m.y,m.z),act=m.act&&!m.rest;
-  {const v=m.sh||(m.path&&!m.act?SCIEZKA:CIEN),w=m.gone||dy>2.6||!(act||m.path||m.sh)?0:m.gb?1:v[2]*sst(v[0],v[1],d);m.w+=(w-m.w)*Math.min(1,dt*(w>m.w?4.5:2.2));u.x=m.w<.006?0:m.w;u.y=m.y;}
+  {const v=m.sh||(m.path&&!m.act?SCIEZKA:CIEN),on=!m.gone&&dy<2.6&&!!(act||m.path||m.sh);m.on=on&&d<v+(m.on?1.3:0);m.w=cl(m.w+(m.on?dt*1.5:-dt*2.2),0,1);u.x=m.w;u.y=m.y;if(c.oczy){m.ok=(m.ok||0)+((on&&!l&&!G.full?sst(v*2.1,v*1.5,d)*(m.gb?1.5:1):0)-(m.ok||0))*Math.min(1,dt*(l?30:3));c.oczy(m.ok,pxH);}}
   if(m.gone)return;
+  if(c.up&&!l&&(m.w>0||m.ok>.01)){const o=c.o.position,a=wr(Math.atan2(p.x-o.x,p.z-o.z)-c.o.rotation.y),zd=c.up(dt,G.hid?0:a,G.hid?.3:Math.atan2(o.y+1.62-(p.y+1.6),Math.max(.5,d)),m.gb?1:act&&!G.hid?1-sst(2.2,3.6,d):0,m.sm||0,opt.calm);m.sm=0;if(zd&&d<7.5&&!A.still)S.at('chrup',{x:m.x,y:m.y+1.5,z:m.z},{vol:.30,rate:1.5+rnd()*.5,ref:2,wet:.3});}
   // patrzą na Ciebie, ale nikt nie widzi, kiedy się odwrócili
   if(m.face&&!seen(m)){m.ry=Math.atan2(p.x-m.x,p.z-m.z)+(m.fo||0);c.o.rotation.y=m.ry;}
-  if(m.path&&!m.act){if(l||A.still||G.hid){m.lit=l;return;}const q=m.path[m.pi];if(!q)return;const ex=q[0]-m.x,ez_=q[1]-m.z,e=H(ex,ez_),s=Math.min(e,m.sp*dt);if(e<.12){m.pi++;if(m.pi>=m.path.length)m.onend?.(m);return;}m.x+=ex/e*s;m.z+=ez_/e*s;const g=W.ground(m.x,m.z,m.y,2,.6,1);if(g>-50)m.y+=(g-m.y)*Math.min(1,dt*8);m.ry+=wr(Math.atan2(ex,ez_)-m.ry)*Math.min(1,dt*6);c.o.position.set(m.x,m.y,m.z);c.o.rotation.y=m.ry;m.sd=(m.sd||0)+s;if(m.sd>.55){m.sd=0;S.at(m.foot||'silk',{x:m.x,y:m.y+.2,z:m.z},{vol:.8,rate:1.1,ref:3});}m.lt=(m.lt||0)-dt;if(m.lt<0){m.lt=.6;c.light();}return;}
+  if(m.path&&!m.act){if(l||A.still||G.hid){m.lit=l;return;}const q=m.path[m.pi];if(!q)return;const ex=q[0]-m.x,ez_=q[1]-m.z,e=H(ex,ez_),s=Math.min(e,m.sp*dt);if(e<.12){m.pi++;if(m.pi>=m.path.length)m.onend?.(m);return;}m.x+=ex/e*s;m.z+=ez_/e*s;const g=W.ground(m.x,m.z,m.y,2,.6,1);if(g>-50)m.y+=(g-m.y)*Math.min(1,dt*8);m.ry+=wr(Math.atan2(ex,ez_)-m.ry)*Math.min(1,dt*6);klatka(m,s);m.sd=(m.sd||0)+s;if(m.sd>.55){m.sd=0;S.at(m.foot||'silk',{x:m.x,y:m.y+.2,z:m.z},{vol:.8,rate:1.1,ref:3});}m.lt=(m.lt||0)-dt;if(m.lt<0){m.lt=.6;c.light();}return;}
   if(l&&!m.lit){m.pose=d<2.3&&m.act?'b':'a';c.pose(m.pose);if(m.act&&d<3.4&&G.t-(A.st||-9)>5){A.st=G.t;S.cue(d<1.9?'near':'reveal');G.shock=Math.max(G.shock,d<1.9?.55:.2);}c.light();}m.lit=l;
   if(l){m.ls=G.t;m.gb=0;return;}
   // gracz przy zegarze albo poza zasięgiem: wracają na swoje miejsca; zaraz po powrocie stoją
@@ -39,7 +43,7 @@ export function makeAI(G){const W=G.W,A={mobs:[],turon:null,F:null,ft:0,prints:n
   else{s*=d>7?1.25:1;m.t-=dt;if(m.t<0){m.t=.18;if(A.F){const k=W.dir(A.F,m.x,m.z,o);m.dx=k<0?(p.x-m.x)/(d||1):o.x;m.dz=k<0?(p.z-m.z)/(d||1):o.z;}else{m.dx=(p.x-m.x)/(d||1);m.dz=(p.z-m.z)/(d||1);}}vx=m.dx||0;vz=m.dz||0;fx=p.x-m.x;fz=p.z-m.z;if(d<.74)s=0;}
   for(const q of A.mobs)if(q!==m&&!q.gone){const a=m.x-q.x,b=m.z-q.z,e=H(a,b);if(e<.95&&e>.01){vx+=a/e*(1-e)*1.4;vz+=b/e*(1-e)*1.4;}}
   const v={x:m.x+vx*s*dt,y:m.y,z:m.z+vz*s*dt};if(!back&&inS(v.x,v.z,m.y)){const a=v.x-G.safe.x,b=v.z-G.safe.z,f=H(a,b)||1,k=Math.min(G.safe.r-f,s*dt*2.2);v.x+=a/f*k;v.z+=b/f*k;}
-  W.push(v,.30,2);const mv=H(v.x-m.x,v.z-m.z);m.x=v.x;m.z=v.z;const g=W.ground(m.x,m.z,m.y,2,.6,1);if(g>-50)m.y+=(g-m.y)*Math.min(1,dt*8);m.ry+=wr(Math.atan2(fx,fz)-m.ry)*Math.min(1,dt*6);c.o.position.set(m.x,m.y,m.z);c.o.rotation.y=m.ry;m.sd=(m.sd||0)+mv;if(m.sd>.62){m.sd=0;if(d<9)S.at(m.foot||'silk',{x:m.x,y:m.y+.2,z:m.z},{vol:.42,rate:.9+rnd()*.25});}
+  W.push(v,.30,2);const mv=H(v.x-m.x,v.z-m.z);m.x=v.x;m.z=v.z;const g=W.ground(m.x,m.z,m.y,2,.6,1);if(g>-50)m.y+=(g-m.y)*Math.min(1,dt*8);m.ry+=wr(Math.atan2(fx,fz)-m.ry)*Math.min(1,dt*6);klatka(m,mv);m.sd=(m.sd||0)+mv;if(m.sd>.62){m.sd=0;if(d<9)S.at(m.foot||'silk',{x:m.x,y:m.y+.2,z:m.z},{vol:.42,rate:.9+rnd()*.25});}
   m.lt=(m.lt||0)-dt;if(m.lt<0){m.lt=.6;c.light();}
   if(!back&&!m.stop&&dy<1.3&&d<(m.gb?1.34:1.02)){if(!m.gb)grab(m);m.gb+=dt;if(m.gb>chwyt()){G.caught('guest',m);if(!G.dead)m.gb=0;}}else m.gb=0;}
  // ---------- Turoń ----------

@@ -85,6 +85,7 @@ death1:['death','Proszę nie ciągnąć. To nie jest maska.'],death2:['death','P
 const H=s=>`<p class="me">${s}</p>`;
 // kartki: [tytuł w dzienniku, treść, klasa]
 export const N={
+karta:(i,w)=>['Katalog gości',`<p>${i==='zofia'?'Zofia, lat 7. Bez maski. Rubryka „Zwrot” jest pusta.':w?'Karta jednego z gości. Na środku czerwona pieczątka: ZWRÓCONO.':'Karta jednego z gości. Zwrot: nie zwrócono.'}</p>`,'print'],
 kreski:n=>['Kreski na bramie',`<p>Ktoś wydrapał w kamieniu kreski. Równe, jedna obok drugiej.</p><p>Jest ich ${n}. Ostatnia wygląda na świeżą.</p>`,'print'],
 tablica:()=>['Tablica przy bramie','<h3>Pałac Zawilskich w Głuszy</h3><p>Opuszczony od 1914 roku.</p><p>Obiekt grozi zawaleniem. Wstęp wzbroniony.</p>','print'],
 latarnia:()=>['Kartka przy latarni',H('Podnieś ją, gdy nie ma drogi.')+H('Zgaś ją, gdy usłyszysz kłapanie.'),''],
@@ -92,7 +93,7 @@ rysunki:()=>['Rysunki Zosi','<p>Osiem kartek przypiętych do ściany. Na każdej
 telefon:v=>['Telefon Zosi',v?'<p>Ekran jeszcze świeci.</p><p>Siedem nieodebranych połączeń. Wszystkie od Ciebie.</p>':'<p>Jej telefon. Leży na łóżku dla lalek.</p><p>Nie da się go włączyć. Na szybce jest gruba warstwa kurzu.</p>','print'],
 hustawka:()=>['Huśtawka na dziedzińcu','<p>Deska jest wytarta do gładka. Liny są nowe.</p><p>Ten węzeł znasz. Wiążesz taki od lat.</p>','print'],
 lalki:()=>['Lalki przy stoliku','<p>Cztery porcelanowe lalki siedzą przy herbacie.</p><p>Przed chwilą patrzyły w inną stronę.</p>','print'],
-teatrzyk:()=>['Teatrzyk Helenki','<p>Na scenie leży drewniany Turoń. Dekoracja jest jedna, do pierwszego aktu.</p><p>Na jej odwrocie ktoś napisał ołówkiem, krzywymi literami:</p><p class="old">Akt drugi będzie jutro.</p>','print'],
+teatrzyk:()=>['Teatrzyk Helenki','<p>Dekoracja jest jedna, do pierwszego aktu.</p><p>Na odwrocie jest napis ołówkiem, krzywymi literami:</p><p class="old">Akt drugi będzie jutro.</p>','print'],
 lustro:()=>['Lustro w sieni','<p>Szkło jest popękane. W każdym kawałku widać sień.</p><p>W jednym kawałku ktoś stoi na schodach.</p>','print'],
 dzwonki:()=>['Dzwonki dla służby','<p>Osiem dzwonków, a pod każdym nazwa pokoju. Drut od siedmiu jest przerwany.</p><p>Ósmy jeszcze drży. Na tabliczce jest napisane: Helenka.</p>','print'],
 pilka:()=>['Piłka Zosi','<p>Zwykła piłka w paski. Na szwie jest napis długopisem: Zosia, 1a.</p><p>Schody, po których spadła, zawaliły się dawno temu.</p>','print'],

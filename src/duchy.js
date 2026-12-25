@@ -123,22 +123,22 @@ export function duchy(X){
  // 5. rozdział: fortepian w ruinie gra sam, dopóki nikt nie stoi obok
  async function fortepian(){const c={x:-8.,y:2.4,z:-13.2},gra=(m,v=1)=>{const i=cl(Math.round((m-67)/3),0,3);S.at('fort'+(i+1),c,{vol:1.15*v,rate:2**((m-67-3*i)/12),ref:4.6,occ:0,wet:1});let t=0;go(()=>U(dt=>{t+=dt;const k=obj('ball','kl'+KEY[m]);if(k){k.rotation.order='YXZ';k.rotation.x=.085*Math.max(0,Math.min(1,t*30)-Math.max(0,(t-.32)*7));}return t>.6;}));},ok=()=>!(G.lockMove>0||G.dead||G.falling||G.hid||G.wv||G.camF||G.loading||G.mowi);
   await U(()=>W.cur==='ball'&&!G.full&&p.z<-10.6);await wt(2.6);await U(ok);let t=0,i=0;await U(dt=>{if(G.full||W.cur!=='ball'||H(p.x-c.x,p.z-c.z)<2.5||A.lit(c.x,p.y,c.z))return true;if((t-=dt)<0&&!G.dead){const[m,b]=WALC[i++%WALC.length];gra(m,.8);t=b*.60*(1+.05*rnd());}return false;});if(G.full||W.cur!=='ball')return;
-  gra(73,1.1);gra(70,.9);G.shock=Math.max(G.shock,.25);let n=0;const u=G.on(()=>n===1?'':n?'Przeczytaj nuty':'Zagraj',-8.11,2.4,-13.28,1.9,()=>{if(n===1)return;if(n===2){go(()=>X.note('nuty'));return;}n=1;go(async()=>{for(const[m,b]of WALC.slice(0,3)){gra(m);await wt(b*.42);}await wt(2.);for(const[m,b]of[[76,1],[74,1],[70,1],[67,1],[73,2]]){gra(m,1.1);await wt(b*.5);}G.shock=Math.max(G.shock,.45);S.whisper();await wt(.8);n=2;});},{cos:.35});await U(()=>W.cur==='gar');G.off(u);}
+  gra(73,1.1);gra(70,.9);G.shock=Math.max(G.shock,.25);let n=0;const u=G.on(()=>n===1?'':n?'Weź nuty':'Zagraj',-8.11,2.4,-13.28,1.9,()=>{if(n===1)return;if(n===2){go(()=>X.note('nuty'));return;}n=1;go(async()=>{for(const[m,b]of WALC.slice(0,3)){gra(m);await wt(b*.42);}await wt(2.);for(const[m,b]of[[76,1],[74,1],[70,1],[67,1],[73,2]]){gra(m,1.1);await wt(b*.5);}G.shock=Math.max(G.shock,.45);S.whisper();await wt(.8);n=2;});},{cos:.35});await U(()=>W.cur==='gar');G.off(u);}
  // ---------- rzeczy do obejrzenia: [napis, kartka albo działanie, strefa, x, y, z, zasięg, ustawienia] ----------
  const LOOK=[
   ['Obejrzyj huśtawkę','hustawka','front',-6.7,1.1,35.6,1.9,{cos:.4}],
   ['Obejrzyj lalki','lalki','nurs',12.1,8.4,7.3,1.9,{cos:.4}],
-  ['Obejrzyj teatrzyk','teatrzyk','nurs',20.7,8.8,3.95,1.9,{}],
+  ['Weź dekorację','teatrzyk','nurs',20.7,8.8,3.95,1.9,{}],
   ['Pobujaj konika',()=>{const s=st.konik||(st.konik={t:0,a:0,w:20,f:0,h:0});s.a=.22;s.h=7;s.f=0;S.at('kolys',{x:18.85,y:7.8,z:5.15},{vol:.8,ref:2});},'nurs',18.85,8.1,5.15,1.5,{cos:.5,if:()=>!(st.konik?.h>4)}],
   ['Spójrz w lustro','lustro','hall',9.15,3.3,-2.9,1.8,{cos:.6,if:()=>!G.full&&L.r<1,cb:odb}],
   ['Spójrz w lustro','lustro','hall',-9.15,3.3,-2.9,1.8,{cos:.6,if:()=>!G.full&&L.r<1,cb:odb}],
   ['Obejrzyj dzwonki','dzwonki','kit',28.4,-1.2,-5.4,2.2,{cos:.45,if:()=>D.dz}],
   ['Zakręć globusem',()=>krec(1.3),'lib',-19.6,2.7,7.6,1.7,{cos:.5,if:()=>!(st.glob?.v>.4)}],
-  ['Obejrzyj fresk',()=>go(()=>X.note(L.r>1||G.full?'fresk2':'fresk')),'cha',-42.1,3.6,1.65,3.3,{cos:.6,ry:3}],
+  ['Obejrzyj fresk',()=>go(()=>X.mysl(L.r>1||G.full?'fresk2':'fresk')),'cha',-42.1,3.6,1.65,3.3,{cos:.6,ry:3}],
   ['Obejrzyj zegary','zegary','tow',-13.4,8.7,-6.1,1.7,{cos:.45,if:()=>p.y<9&&D.zeg}],
  ];
  function odb(){go(async()=>{await wt(.7);for(let i=0;i<5;i++){S.at('wo',{x:-2.4-i*.8,y:4.9+i*.5,z:-4.7},{vol:1,ref:4,occ:0,rate:.86+rnd()*.1});await wt(.34);}});}
- const looks=()=>{for(const q of LOOK){if(q.u&&G.uses.includes(q.u))continue;const[t,id,z,x,y,zz,r,o]=q,c=o.if;q.u=G.on(t,x,y,zz,r,typeof id==='function'?id:()=>go(async()=>{await X.note(id);o.cb?.();}),{...o,if:()=>W.cur===z&&!G.titleCam&&(!c||c())});}};
+ const looks=()=>{for(const q of LOOK){if(q.u&&G.uses.includes(q.u))continue;const[t,id,z,x,y,zz,r,o]=q,c=o.if;q.u=G.on(t,x,y,zz,r,typeof id==='function'?id:()=>go(async()=>{await(id==='teatrzyk'?X.note(id):X.mysl(id));o.cb?.();}),{pre:id==='teatrzyk'?()=>X.grz(id):null,...o,if:()=>W.cur===z&&!G.titleCam&&(!c||c())});}};
  // ---------- klatka ----------
  D.tick=dt=>{stale(dt);if(run||!(G.ch>=1)||hard()||G.mowi||G.lockLook>0||G.fear>.5||ui.modal||tur(18)||A.nd<3.6)return;if((next-=dt)>0)return;
   const o=[];let w=0;for(const n in E){const e=E[n],k=cnt[n]||0;if(k>=e.max||e.z&&!e.z.includes(W.cur)||G.t-(last[n]??-999)<95||e.if&&!e.if())continue;const q=e.w/(1+k*.7);w+=q;o.push([n,q]);}if(!o.length){next=5;return;}let r=rnd()*w;for(const[n,q]of o)if((r-=q)<=0)return start(n);};

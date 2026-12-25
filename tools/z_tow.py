@@ -12,7 +12,7 @@ def build():
     hs=Polygon(ellip(hc[0],hc[1],1.25,1.25,24))
     room(*b,Yy,H,dict(n=Wn,w=Ww,e=[op(-4.8,1.3,2.9,d=.3)]),wall_='damg',low='panel',hd=1.1,fl='herr',ceil='panel',base='wood',corn='wood',wood='wood',door_cas='wood',cs=.8,ceil_=False)
     full=sbox(x0,z0,x1,z1).difference(hs);poly('panel',(0,Yy+H,0),X,Zz,full,q=.7);strip('wood',[(a,Yy+H,c) for a,c in list(hs.exterior.coords)],(0,AT-Yy-H,0),inward=(hc[0],AT-1,hc[1]))
-    spiral(hc[0],hc[1],Yy,AT,1.05,34,PI*1.5,2*PI*1.62)
+    spiral(hc[0],hc[1],Yy,AT-.015,1.05,36,PI*1.5,2*PI*1.75)
     for i,(s,p,y,r) in enumerate((('s',-11.2,2.6,.34),('s',-12.3,3.2,.26),('s',-12.4,2.1,.22),('s',-13.5,2.7,.42),('s',-14.7,3.3,.24),('s',-14.8,2.2,.30),('s',-15.9,2.8,.36),('s',-17.0,2.2,.22),('s',-17.1,3.2,.30),('n',-11.2,2.4,.38),('n',-11.4,3.4,.24),('n',-15.2,2.2,.28),('n',-15.8,3.0,.44),('n',-16.4,2.1,.22),('n',-20.4,2.6,.40),('e',-2.8,2.4,.36),('e',-7.4,2.6,.46),('e',-8.2,1.8,.22),('e',-6.6,1.9,.24),('w',-7.8,2.5,.34),('w',-8.3,3.3,.22),('w',-3.3,2.7,.36))): wclock(s,b,p,Yy+y,r,i)
     table(-14.6,-6.1,Yy,3.0,1.1,.82,'wood');table(-19.9,-7.9,Yy,1.9,.8,.85,'wood');[put('brass',gear(.10+.05*(i%4),14,.025),-15.8+i*.27,Yy+.835,-6.1+.3*math.sin(i*2.3),i,rx=PI/2) for i in range(10)];[(put('brass',gear(r_,20,.04),xx,Yy+hh,z0+.06,0),put('iron',move(lathe_mesh([(.03,-.05),(.03,.05),(0,.055)],8),0,0,0,rx=PI/2),xx,Yy+hh,z0+.06)) for xx,hh,r_ in((-20.75,1.32,.22),(-20.12,1.42,.34),(-19.18,1.46,.46))]
     candelabra(-14.0,Yy+.82,-6.2,.42,3,.13,I=1.4);candlestick(-15.6,Yy+.82,-6.4,.25,2,1.4);candlestick(-19.4,Yy+.85,-7.9,.25,2,1.4);zegarek(-13.4,Yy+.82,-6.1,.4,1.2,3,'orzech');box('trim',-15.0,Yy+.82,-5.8,.4,.006,.3,.3);mark('bench',-14.8,Yy+.86,-5.8)
@@ -23,12 +23,23 @@ def build():
     drapes('w',b,Ww[0],'velvg',Yy);shaft(A3(x0,Yy+2.4,-5.3),A3(x0,Yy+2.4,-5.3)-MOON*3.6,1.5,2.5,.7);debrisroom(-16,-10.6,-8.,-2.4,Yy,4,121);mark('work',-12.,Yy,-4.8)
     # ---- strych ----
     a=(-20.9,3.2,-5.8,3.0);ax0,ax1,az0,az1=a;ri=5.4;kn=1.3;zc=(az0+az1)/2;hw=(az1-az0)/2;jz=lambda s:zc+s*hw
-    gap=Polygon([(-2.1,-.3),(-.8,-1.0),(.7,-.8),(1.2,.6),(.6,2.0),(-1.0,2.1),(-2.2,1.2)]);fl=sbox(ax0,az0,ax1,az1).difference(hs);fp=lambda g:__import__('shapely.affinity',fromlist=['scale']).scale(g,1,-1,origin=(0,0))
+    gap=Polygon([(-2.1,-.3),(-.8,-1.0),(.7,-.8),(1.2,.6),(.6,2.0),(-1.0,2.1),(-2.2,1.2)]);pg=-math.radians(50);pd=Polygon([(hc[0],hc[1])]+[(hc[0]+1.3*math.cos(a_),hc[1]-1.3*math.sin(a_)) for a_ in np.linspace(pg,0,8)]).intersection(hs);fl=sbox(ax0,az0,ax1,az1).difference(hs).union(pd);fp=lambda g:__import__('shapely.affinity',fromlist=['scale']).scale(g,1,-1,origin=(0,0))
     poly('plank',(0,AT,0),X,-Zz,fp(fl.difference(gap)),era=1);poly('plank',(0,AT,0),X,-Zz,fp(fl),era=2);strip('plank',[(p[0],AT,p[1]) for p in gap.exterior.coords],(0,-.3,0),era=1,inward=(-.5,AT-.1,.6))
     for (u0,u1,w0,w1,e) in((ax0,ax1,-1.0,3.0,0),):
         pass
-    floor(ax0,-2.2,az0,az1,AT,3);floor(1.2,ax1,az0,az1,AT,3);floor(-2.2,1.2,az0,-1.0,AT,3);floor(-2.2,1.2,2.1,az1,AT,3);floor(-2.2,1.2,-1.0,2.1,AT,2);solid(-20.7,-18.5,-4.7,-4.55,AT,AT+1.);osolid(-18.42,-3.6,.05,1.0,0,AT,AT+1.)
-    balustrade((-20.8,AT,-4.65),(-18.4,AT,-4.65),'wood','wood',posts=False,step=.3,h=.95,sol=False);balustrade((-18.4,AT,-4.65),(-18.4,AT,-2.9),'wood','wood',posts=False,step=.3,h=.95,sol=False)
+    # podest na końcu schodów (od wschodu do 50 stopni na południe), dookoła otworu okrągła barierka
+    poly('plank',(0,AT-.08,0),X,Zz,pd);strip('plank',[(hc[0],AT,hc[1]),(hc[0]+1.25*math.cos(pg),AT,hc[1]-1.25*math.sin(pg))],(0,-.08,0),inward=(hc[0]-.5,AT-.04,hc[1]+1.));strip('plank',[(hc[0],AT,hc[1]),(hc[0]+1.25,AT,hc[1])],(0,-.08,0),inward=(hc[0]+.6,AT-.04,hc[1]-1.))
+    hp=lambda r_,a_,y_=0.:(hc[0]+r_*math.cos(a_),AT+y_,hc[1]-r_*math.sin(a_));A0,A1=math.radians(15),2*PI+pg
+    for a_ in np.linspace(A0,A1,21): p_=hp(1.27,a_);lathe('iron',*p_,[(.013,0),(.013,.99)],5)
+    for r_ in(.45,.85): p_=hp(r_,pg);lathe('iron',*p_,[(.013,0),(.013,.99)],5)
+    put('wood',tube_mesh([hp(1.27,a_,1.0) for a_ in np.linspace(A0,A1,40)]+[hp(.06,pg,1.0)],.028,7));put('iron',tube_mesh([hp(1.27,a_,.52) for a_ in np.linspace(A0,A1,40)]+[hp(.06,pg,.52)],.009,5))
+    for a_ in np.linspace(A0,A1,16)[:-1]+(A1-A0)/30: p_=hp(1.27*math.cos((A1-A0)/30),a_);osolid(p_[0],p_[2],1.27*math.sin((A1-A0)/30)+.02,.03,a_+PI/2,AT,AT+1.)
+    p_=hp(.69,pg);osolid(p_[0],p_[2],.60,.03,pg,AT,AT+1.)
+    # podłoga strychu bez otworu, pasami
+    floor(ax0,-2.2,az0,hc[1]-1.25,AT,3);floor(ax0,-2.2,hc[1]+1.25,az1,AT,3)
+    for i in range(10):
+        za=hc[1]-1.25+i*.25;dz=za+.125-hc[1];w_=math.sqrt(max(0.,1.25**2-dz*dz));floor(ax0,hc[0]-w_,za,za+.25,AT,3);floor(hc[0]+(min(w_,(dz-.125)/math.tan(-pg)) if dz>0 else min(w_,1.10)),-2.2,za,za+.25,AT,3)
+    floor(1.2,ax1,az0,az1,AT,3);floor(-2.2,1.2,az0,-1.0,AT,3);floor(-2.2,1.2,2.1,az1,AT,3);floor(-2.2,1.2,-1.0,2.1,AT,2);
     for s in(-1,1): wall('plank',*(((ax0,az0),(ax1,az0)) if s<0 else ((ax1,az1),(ax0,az1))),AT,AT+kn,[] if s<0 else [dict(u=ax1+2.3,w=1.3,h=1.29,d=.01,kind='open',nocas=1)],q=.7,solid_=False)
     solid(ax0,ax1,az0-.4,az0,AT,AT+6);solid(ax0,-2.95,az1,az1+.4,AT,AT+6);solid(-1.65,ax1,az1,az1+.4,AT,AT+6)
     rh=[sbox(9.0,1.0,11.0,3.2),sbox(17.6,2.2,19.8,4.6),sbox(3.2,2.4,4.6,4.2)]

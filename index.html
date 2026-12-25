@@ -17,6 +17,7 @@ function naNowo(){try{var n=+(sessionStorage.getItem('ostatki.nw')||0);if(n<2){s
 </head><body>
 <canvas id="c"></canvas>
 <div id="slit"></div>
+<div id="oko"></div>
 <div id="mask"></div>
 <div id="veil"><p><i></i>Wczytywanie</p></div>
 <p id="card"></p>
@@ -29,6 +30,7 @@ function naNowo(){try{var n=+(sessionStorage.getItem('ostatki.nw')||0);if(n<2){s
  <nav id="cont" hidden><button id="go">Wróć na bal</button><button id="new" class="alt">Od początku</button></nav>
  <p class="keys" id="keys"></p></div></section>
 <section id="read" class="scr"><article id="paper"></article><p class="hint">Dotknij, żeby odłożyć</p></section>
+<section id="rece"><p id="rH"></p><p id="rT" aria-live="polite"></p><nav><button id="rO">Odwróć</button><button id="rX" class="alt">Odłóż</button></nav></section>
 <section id="choice" class="scr"><div class="col"><p id="cB"></p><nav><button id="cA"></button><button id="cX" class="alt"></button></nav></div></section>
 <section id="pause" class="scr"><div class="col"><h2>Dziennik</h2><p id="now"></p><div id="log"></div>
  <label>Głośność <input id="vol" type="range" min="0" max="1" step=".05"></label><label>Rozglądanie <input id="sen" type="range" min=".3" max="2.5" step=".1"></label><label>Jasność <input id="bri" type="range" min=".6" max="2.4" step=".05"></label><label class="ck"><input id="big" type="checkbox"> Większe napisy</label><label class="ck"><input id="calm" type="checkbox"> Spokojna gra (mniej strachu, wolniejsze potwory)</label><label class="ck"><input id="hint" type="checkbox"> Podpowiedzi, gdy długo błądzę</label><label class="ck" hidden><input id="full" type="checkbox"> Pełny ekran</label>

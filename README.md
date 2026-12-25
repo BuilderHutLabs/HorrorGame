@@ -12,6 +12,7 @@ dziś to ruina, a w świetle latarni wciąż trwa ostatni wtorek karnawału 1914
 - Turoń idzie do światła i do hałasu. Zdradzają go kłapanie szczęki, dzwonki i żar w oczodołach. Można mu się schować,
   stanąć po ciemku bez ruchu, uciec albo rzucić kieliszek, żeby poszedł do brzęku.
 - Przy tykającym zegarze nikt Cię nie dosięgnie.
+- Rzeczy bierze się do ręki i obraca. Z tyłu bywa coś dopisane.
 - Dom rusza się sam: drzwi się uchylają, lalki odwracają głowy, fortepian gra, dopóki nie podejdziesz.
 - 7 rozdziałów, 14 miejsc, 12 masek do znalezienia, 3 zakończenia.
 

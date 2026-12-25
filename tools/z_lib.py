@@ -3,6 +3,29 @@ from z_nurs import tube
 def glob(x,y,z):
     """globus na osi: osobny obiekt, bo potrafi się obracać"""
     with obj('glob',x,y,z,0): put('globe',lathe_mesh([(.40*math.sin(t),-.40*math.cos(t)) for t in np.linspace(0,PI,25)],44,80),0,0,0,uvm=1.)
+def luneta(x,y,z,ry=0.):
+    """mosiężna luneta na drewnianym trójnogu, patrzy na południe przez okno"""
+    h=1.36;pt=-.10;D=A3(math.sin(ry)*math.cos(pt),math.sin(pt),math.cos(ry)*math.cos(pt));C=A3(x,y+h,z);at=lambda t:tuple(C+D*t)
+    for a in(.5,.5+2*PI/3,.5+4*PI/3):
+        f=(x+.40*math.sin(a),y,z+.40*math.cos(a));k=(x+.045*math.sin(a),y+h-.13,z+.045*math.cos(a));put('orzech',tube_mesh([f,k],.019,7));m=tuple(np.array(f)*.45+np.array(k)*.55);put('brass',tube_mesh([m,(x,m[1]-.02,z)],.007,5));lathe('brass',f[0],y,f[2],[(.012,0),(.026,.012),(.026,.05),(.02,.06)],8)
+    lathe('brass',x,y+h-.20,z,[(0,0),(.05,.01),(.062,.05),(.05,.10),(.026,.12),(.026,.17)],14)
+    for t0,t1,r in((-.52,-.40,.020),(-.40,-.12,.030),(-.12,.40,.041),(.40,.47,.050)): put('brass' if r!=.041 else 'mred',tube_mesh([at(t0),at(t1)],r,14))
+    for t,r in((-.525,.026),(-.40,.036),(-.12,.047),(.12,.047),(.40,.054),(.475,.055)): put('brass',tube_mesh([at(t-.008),at(t+.008)],r,14))
+    put('glass',tube_mesh([at(.476),at(.479)],.046,14));put('brass',tube_mesh([tuple(C+A3(-.075,-.01,-.25)),tuple(C+A3(.075,-.01,-.25))],.008,6))
+    csolid(x,z,.26,y,y+1.5);mark('luneta',x,y+h,z)
+def katalog(x,y,z):
+    """szafka katalogowa: trzydzieści małych szuflad, jedna wysunięta"""
+    W_,H_,D_=.92,1.16,.44;box('orzech',x,y+.10,z,W_,H_-.10,D_,sol=False);box('orzech',x,y+H_,z,W_+.08,.04,D_+.06);box('orzech',x,y,z,W_-.06,.10,D_-.06);osolid(x,z,W_/2,D_/2+.02,0,y,y+1.5)
+    n,m=5,6;w,h=(W_-.08)/n,(H_-.20)/m;zf=z-D_/2
+    for i in range(n):
+        for j in range(m):
+            a=x-W_/2+.04+w*(i+.5);b=y+.14+h*j;op_=(i,j)==(1,4);dz=.20 if op_ else 0
+            box('wood',a,b+.006,zf-.008-dz,w-.014,h-.014,.018,faces='xXyYz');box('brass',a,b+h*.52,zf-.020-dz,w*.56,.034,.006,faces='xXyYz');box('kartki',a,b+h*.52+.004,zf-.0245-dz,w*.46,.024,.003,faces='z');lathe('brass',a,b+h*.24,zf-.030-dz,[(.012,-.012),(.012,.012)],8)
+            if op_:
+                for s_ in(-1,1): box('wood',a+s_*(w/2-.016),b+.010,zf-.10,.010,h*.62,.20)
+                box('wood',a,b+.008,zf-.10,w-.03,.008,.20)
+                for k in range(15): box('kartki',a,b+.018,zf-.018-k*.0115,w-.046,h*(.66+.05*((k*7)%3)),.0022,rx=.10)
+    candelabra(x+.26,y+H_+.04,z,.42,3,.11,I=1.);prop('book_encyclopedia_set_01',x-.20,y+H_+.04,z+.02,2.9,.9,3,'#8a8175');mark('katalog',x-.18,y+.9,zf-.1)
 def build():
     z=zone('lib',1024,22);H=10.6;b=(-21.3,-10.,-1.2,8.8);x0,x1,z0,z1=b
     W=[win(p,1.7,7.6,.9,1,.7,ny=9) for p in(-13.1,-18.2)]
@@ -12,34 +35,51 @@ def build():
     for i in range(4):
         for j in range(3): a,c_=x0+1.6+i*2.7,z0+1.75+j*3.25;frame('gold',(0,G+H,0),X,Zz,a-1.15,c_-1.4,2.3,2.8,[(p*1.6,v*2.) for p,v in FR]);lathe('gold',a,G+H-.09,c_,[(0,0),(.08,.01),(.2,.05),(.26,.09)],10)
     # galeria na wysokości U_
-    gw=1.35;ge=U_-.6;sh=sbox(x0,z0,x1,z1).difference(sbox(x0+gw,z0+gw,x1-gw,z1+1))
+    gw=1.6;ge=U_-.6;gx0,gx1,gz0=x0+gw,x1-gw,z0+gw;zb,xb=7.1,-16.95   # krawędzie galerii; balkon przy zachodnim oknie: z zb..z1, x gx0..xb
+    sh=sbox(x0,z0,x1,z1).difference(sbox(gx0,gz0,gx1,z1+1)).union(sbox(gx0-.01,zb,xb,z1))
     fl=__import__('shapely.affinity',fromlist=['scale']).scale(sh,1,-1,origin=(0,0));poly('wood',(0,ge,0),X,-Zz,fl);poly('wood',(0,ge-.16,0),X,Zz,sh)
-    for a in((x0,x0+gw,z0,z1),(x1-gw,x1,z0,z1),(x0+gw,x1-gw,z0,z0+gw)): floor(*a,ge)
-    sweep('gold',(0,ge-.20,0),X,-Zz,[(x0+gw,-z1),(x0+gw,-(z0+gw)),(x1-gw,-(z0+gw)),(x1-gw,-z1)][::1],[(0,0),(.03,.02),(.03,.18),(.06,.22),(0,.24)],False)
-    for a,c_ in(((x0+gw,ge,z1-.05),(x0+gw,ge,z0+gw)),((x0+gw,ge,z0+gw),(x1-gw-2.0,ge,z0+gw)),((x1-gw,ge,z0+gw),(x1-gw,ge,z1-.05))): balustrade(a,c_,'iron','wood',posts=True,step=.30,h=.95)
-    for a in(x0+gw,x1-gw):
-        for c_ in(z0+gw,2.9,z1-.4): column(a,G,c_,ge-G-.2,.115,'wood','gold','wood',14,.9,flute=1)
+    for a in((x0,gx0,z0,z1),(gx1,x1,z0,z1),(gx0,gx1,z0,gz0),(gx0,xb,zb,z1)): floor(*a,ge)
+    sweep('gold',(0,ge-.20,0),X,-Zz,[(xb,-z1),(xb,-zb),(gx0,-zb),(gx0,-gz0),(gx1,-gz0),(gx1,-z1)],[(0,0),(.03,.02),(.03,.18),(.06,.22),(0,.24)],False)
+    # schody na galerię: proste i szerokie, od strony sieni w górę na zachód, z poręczą po obu stronach
+    fx,tz0,tz1=-13.0,gz0+.16,gz0+1.36;run_=fx-gx0;ris=ge-G;hl=lambda x:G+ris*(fx-x)/run_
+    flight(fx,gx0,tz0,tz1,G,ge,28,1,'wood',3,run=2,runw=.78,ri='wood',kd='wood')
+    lo_=.24;xk=-15.75                                         # policzek; do xk pod biegiem jest zabudowa
+    P=[(fx,G),(fx,G+.27),(gx0,ge+.27),(gx0,ge-lo_),(fx-run_*lo_/ris,G)]
+    for zc,sg in((tz1,1),(tz0,-1)):
+        for k in(0,1):
+            n=sg if k else -sg;zz=zc+(.06*sg if k else 0);q=[(a if n>0 else -a,c_) for a,c_ in P]
+            poly('wood',(0,0,zz),X*n,Y,q if n<0 else q[::-1])
+        d=nz(A3(-run_,ris,0));L_=math.hypot(run_,ris);za=min(zc,zc+.06*sg);rect('wood',(fx,G+.27,za+.06),d,-Zz,L_,.06) if False else rect('wood',(fx,G+.27,za),Zz,d,.06,L_)
+    d=nz(A3(-run_,ris,0));xs=fx-run_*lo_/ris;rect('wood',A3(xs,G,tz1+.06),d,-Zz,math.hypot(xs-gx0,hl(gx0)-lo_-G),tz1-tz0+.12)
+    T=[(xs,G),(xk,hl(xk)-lo_),(xk,G)]
+    for zz,n in((tz1+.045,1),(tz0-.045,-1)):
+        q=[(a*n,c_) for a,c_ in T];poly('panel',(0,0,zz),X*n,Y,q if Polygon(q).exterior.is_ccw else q[::-1])
+    rect('panel',(xk,G,tz0-.045),Zz,Y,tz1-tz0+.09,hl(xk)-lo_-G);frame('wood',(xk-.004,G,tz0),Zz,Y,.12,.14,tz1-tz0-.24,hl(xk)-lo_-G-.34,[(p*.7,v*.7) for p,v in FR])
+    for i in range(6):
+        xa=fx-(fx-xk)*i/6;solid(fx-(fx-xk)*(i+1)/6,xa,tz0-.06,tz1+.06,G,max(G+.12,hl(xa)-.05))
+    balustrade((fx,G,tz1+.03),(gx0,ge,tz1+.03),'iron','wood',posts=False,step=.239,h=.98)
+    xr=fx-run_*(ris-1.24)/ris;balustrade((fx,G,tz0-.03),(xr,hl(xr),tz0-.03),'iron','wood',posts=False,step=.239,h=.98)
+    for zz in(tz1+.03,tz0-.03): lathe('wood',fx+.06,G,zz,[(.11,0),(.11,.16),(.085,.20),(.07,.40),(.085,.62),(.07,.84),(.085,1.06),(.12,1.12),(.12,1.17),(0,1.17)],14);csolid(fx+.06,zz,.13,G,G+1.5)
+    lathe('brass',fx+.06,G+1.17,tz0-.03,[(0,0),(.05,.01),(.03,.05),(.075,.12),(.09,.19),(.07,.26),(0,.29)],16);oillamp(fx+.06,G+1.17,tz1+.03,.62,2.0)
+    # balustrady galerii: otwarta tylko tam, gdzie dochodzą schody
+    for a,c_ in(((gx0,ge,zb),(gx0,ge,tz1+.03)),((gx0,ge,gz0),(gx1,ge,gz0)),((gx1,ge,gz0),(gx1,ge,z1-.05)),((gx0,ge,zb),(xb,ge,zb)),((xb,ge,zb),(xb,ge,z1-.05))): balustrade(a,c_,'iron','wood',posts=True,step=.30,h=.95)
+    solid(gx0-.1,gx0+.1,gz0,tz0-.02,ge-.2,ge+1.3)
+    for a in(gx0,gx1):
+        for c_ in(gz0,2.9 if a>gx0 else 3.6,z1-.4): column(a,G,c_,ge-G-.2,.115,'wood','gold','wood',14,.9,flute=1)
+    column(xb-.12,G,zb+.12,ge-G-.2,.115,'wood','gold','wood',14,.9,flute=1)
+    luneta(-18.2,ge,8.12,.0);katalog(-10.98,ge,8.56)
     # regały: parter i galeria
     def row(side,y,h,lst,d=.36,**k):
         for p,w in lst: O,N=onwall(side,b,p,y,d/2+.02);bookcase(O[0],O[2],y,w,h,math.atan2(N[0],N[2]),d,'wood',**k)
     lo=ge-G-.42;up=G+H-ge-.95
     row('n',G,lo,[(-19.6,2.9),(-16.4,2.9),(-14.05,1.6)]);row('w',G,lo,[(.5,2.8),(3.3,2.6),(7.7,1.9)]);row('e',G,lo,[(.4,2.9),(6.9,3.2)]);row('n',ge,up-1.2,[(-19.6,2.9),(-16.4,2.9),(-13.4,2.8)],corn=True);row('w',ge,up-1.2,[(.5,2.8),(3.5,2.9),(6.7,3.)]);row('e',ge,up-1.2,[(.6,3.),(3.8,2.9),(7.,3.)])
     # ruchomy regał-drzwi (oddzielny obiekt)
-    with obj('regal',x0+.2,G,5.7,PI/2): bookcase(0,0,0,1.62,3.1,0,.38,'wood',sol=False,first=.3,empty=0)
+    with obj('regal',x0+.2,G,5.7,PI/2): bookcase(0,0,0,1.62,3.1,0,.38,'wood',sol=False,first=.3,empty=0);box('wood',0,0,-.205,1.62,3.1,.014,faces='z')
     for p in cur().parts:
         if p['obj']=='regal': p['mat']={'wood':'woodr','books':'booksr'}.get(p['mat'],p['mat'])
-    # kręcone schody w narożniku NE... przy (x1-2.2,z0+gw+... )
-    cx,cz=x1-gw-1.05,z0+gw+1.15;n=20;r=1.05;lathe('iron',cx,G,cz,[(.05,0),(.05,ge-G+1.0),(.08,ge-G+1.03),(0,ge-G+1.12)],8)
-    a0=PI*.5;tot=2*PI*.93
-    for i in range(n):
-        a=a0-tot*i/n;b2=a0-tot*(i+1.15)/n;y=G+(ge-G)*(i+1)/n;P=[(.05*math.cos(a),.05*math.sin(a)),(r*math.cos(a),r*math.sin(a)),(r*math.cos((a+b2)/2),r*math.sin((a+b2)/2)),(r*math.cos(b2),r*math.sin(b2)),(.05*math.cos(b2),.05*math.sin(b2))]
-        poly('iron',(cx,y,cz),X,-Zz,P if Polygon(P).exterior.is_ccw else P[::-1],lit='V');poly('iron',(cx,y-.035,cz),X,Zz,[(p[0],-p[1]) for p in P],lit='V');m=(a+b2)/2;lathe('iron',cx+r*.96*math.cos(m),y,cz-r*.96*math.sin(m),[(.012,0),(.012,.92)],5)
-        q0=(cx+r*.97*math.cos(a),y-.035,cz-r*.97*math.sin(a));q1=(cx+r*.97*math.cos(b2),y-.035,cz-r*.97*math.sin(b2));d=A3(*q1)-A3(*q0);rect('iron',q0,nz(d),Y,float(np.linalg.norm(d)),.05,lit='V')
-    put('wood',tube_mesh([(cx+r*.96*math.cos(a0-tot*t),G+(ge-G)*t+1.05,cz-r*.96*math.sin(a0-tot*t)) for t in np.linspace(0,1,36)],.026,6));cur().extra.append(['spiral',round(cx,3),round(cz,3),r,G,round(ge,3),round(a0,4),round(tot,4)]);csolid(cx,cz,.10,G,ge+1)
-    box('wood',cx+.1,ge-.05,z0+gw+.05,1.9,.05,.3);
     # wyposażenie
     table(-15.7,3.9,G,2.6,1.25,.78,'wood');prop('book_encyclopedia_set_01',-16.4,G+.78,3.6,.4,1.,3,'#8a8175');prop('book_encyclopedia_set_01',-14.9,G+.78,4.2,2.,1.,3,'#8a8175');candelabra(-15.6,G+.78,3.9,.5,4,.16,I=1.3);oillamp(-14.75,G+.78,3.75,.62,2.2)
-    for a,c_,r_ in((-17.6,5.3,.8),(-13.4,2.3,-2.2),(-17.4,2.4,2.3),(-13.6,5.6,-.7)): prop('ArmChair_01',a,G,c_,r_,1.05,3,'#402d24','#c9b8a8',sol=(.4,.4,1.))
+    for a,c_,r_ in((-17.6,5.3,.8),(-13.55,2.95,-2.2),(-17.6,2.85,2.3),(-13.6,5.6,-.7)): prop('ArmChair_01',a,G,c_,r_,1.05,3,'#402d24','#c9b8a8',sol=(.4,.4,1.))
     # globus
     gx,gz=-19.6,7.6;lathe('wood',gx,G,gz,[(.30,0),(.30,.05),(.06,.12),(.05,.45),(.08,.5)],10);glob(gx,G+.98,gz);sweep('brass',(gx,G+.98,gz),X,Y,ellip(0,0,.45,.45,28),[(-.02,-.02),(-.02,.02),(.02,.02),(.02,-.02)],True);csolid(gx,gz,.45,G,G+1.4)
     prop('wooden_ladder',-20.6,G,2.0,PI/2,2.4,3,'#7a7368',rx=-.12);prop('chess_set',-12.2,G+.56,7.6,.3,1.1,3,'#8a8175');table(-12.2,7.6,G,.8,.8,.56,'wood')
@@ -52,7 +92,7 @@ def build():
     q=np.random.default_rng(4)
     for i in range(46): a,c_=x0+.8+q.random()*9.6,z0+.8+q.random()*8.2;s=.7+.5*q.random();box(('toy_b1','toy_b2','toy_b3')[i%3],a,G+(.03 if i%7 else .05),c_,.17*s,.035,.24*s,q.random()*6,1,rx=.05*q.random(),sub=1)
     debrisroom(*b,G,7,61);rubble(-19.8,G,.8,.8,18,h=.25,seed=62)
-    for w in W: shaft(A3(w['p'],G+6.6,z1),A3(w['p'],G+6.6,z1)-MOON*8.6,1.6,3.4,.6)
+    for p_,y_,l_ in((-13.1,G+6.6,8.6),(-18.2,G+4.4,5.6),(-18.2,G+8.1,10.)): shaft(A3(p_,y_,z1),A3(p_,y_,z1)-MOON*l_,1.6,3.4 if y_>G+5 else 2.6,.6 if p_>-14 else .45)
     z.box=[x0,G,z0,x1,G+H,z1];z.cam=[-15.7,G+2.4,4.4];probes(*b,(G+.8,G+2.4,ge+1.2),1.9);mark('regal',x0,G,5.7)
     # ---- gabinet Hrabiego ----
     c=(-21.3,-10.,-8.8,-1.8);K=5.2;W2=[win(p,1.5,3.0,1.0,1,.6) for p in(-13.4,-18.)]
@@ -72,6 +112,6 @@ def build():
     for s,p in(('w',-7.0),('w',-3.4),('e',-7.6),('e',-2.8),('n',-15.7)): wscon(s,c,p,G+2.3,arms=2,I=.9)
     debrisroom(*c,G,5,63)
     return z
-M('globe',('globe','#403c34',1.2),('globe','#e2d6be',1.3),1.,.2,.4);M('woodr',('wood_n','#5c5854'),('wood','#b98f78'),1.6,.09,.14);M('booksr',('books_n','#4c4844'),('books',),1.45,.06,.12);M('toy_b1',('velv0','#5a4038'),('velv0','#8a2a22'),.5,.08,.1);M('toy_b2',('velv0','#3a4438'),('velv0','#24583f'),.5,.08,.1);M('toy_b3',('velv0','#544a34'),('velv0','#94702e'),.5,.08,.1)
+M('kartki',('trim_n','#a89a7c',1,1.),('trim','#efe2c2',1,1.),1.,.1,.2);M('globe',('globe','#403c34',1.2),('globe','#e2d6be',1.3),1.,.2,.4);M('woodr',('wood_n','#5c5854'),('wood','#b98f78'),1.6,.09,.14);M('booksr',('books_n','#4c4844'),('books',),1.45,.06,.12);M('toy_b1',('velv0','#5a4038'),('velv0','#8a2a22'),.5,.08,.1);M('toy_b2',('velv0','#3a4438'),('velv0','#24583f'),.5,.08,.1);M('toy_b3',('velv0','#544a34'),('velv0','#94702e'),.5,.08,.1)
 if __name__=='__main__':
     import sys;build();finish(float(sys.argv[1]) if len(sys.argv)>1 else .5)

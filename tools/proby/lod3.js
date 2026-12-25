@@ -1,0 +1,3 @@
+for(let i=0;i<200;i++){if(await ev(()=>!G.loading&&!!G.W.Z[G.W.cur]))break;await new Promise(r=>setTimeout(r,200));}
+await ev(async()=>{G.god=true;await B.tick(20);Object.assign(G.p,{x:-1.3,y:0,z:-72.4,yaw:0});G.p.safe=[[-1.3,0,-72.4]];for(let i=0;i<90&&G.actors.filter(a=>a.o.position.y<-.4).length<8;i++){await B.tick(6);await new Promise(r=>setTimeout(r,60));}});
+let n=0;for(const[x,z,k]of[[.2,-76.5,6],[.2,-76.8,5],[.2,-77.0,8]]){await ev(async([x,z,k])=>{G.lamp.have=true;G.lamp.q=1;G.lamp.hold=1;G.lamp.up=true;for(let i=0;i<k+(k===6?24:0);i++){Object.assign(G.p,{x,y:-.24,z,yaw:.2,pitch:-.82,vx:0,vz:0,vy:0});await B.tick(1);}Object.assign(G.p,{x,z,yaw:.2,pitch:-.82});G.exT=0;for(let i=0;i<3;i++){G.ad=.3;G.draw();}},[x,z,k]);await shot('lg'+n++);}

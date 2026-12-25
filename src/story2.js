@@ -3,18 +3,19 @@ import * as THREE from 'three';
 import {S} from './audio.js';
 import {ui,touch} from './ui.js';
 import {U} from './gl.js';
+import {galeria} from './luneta.js';
 import {loadChar,Turon} from './chars.js';
 const V3=THREE.Vector3;
 export async function east(X){const {G,W,A,L,p,H,PI,bg}=X;X.doors(['nurs','nb','din'],['pan','mir']);await W.need('nurs');if(X.fresh){await G.place(10.9,7.6,4,PI/2,['nurs','hall']);}
  S.waltz();G.setFull(false);L.have=true;ui.veil(0,1);ui.play(1);ui.card('Wskazówka');X.cp(10.9,7.6,4,PI/2);S.music('groza',{vol:.3,fade:4});
- X.look('Przeczytaj dziennik','hrabina',15.8,8.45,-1.6,1.7,{cos:.4});
+ X.look('Weź kartkę z dziennika','hrabina',15.8,8.45,-1.6,1.7,{cos:.4});
  X.guests([['vol1',-3.1,4.6],['dom1',3.4,4.9],['vol4',-4.6,1.2],['vol3',4.3,-.6]],{act:true,stop:1.9,range:0});
  X.sheet('swiatlo',9.375,3.05,5.42,-PI/2);
  G.guide('Wskazówka jest w oranżerii. Idź przez jadalnię',[[8.4,3.6,7.6],[8.3,-4.7,7.6],[0,-4.6,4.6],[0,3.3,1.6],[9.4,4,1.6],[11,3.6,1.6]]);
  await G.until(()=>p.y<3&&p.x>10.4);
  // ---------- jadalnia ----------
  A.clear();X.cp(10.7,1.6,3.6,-PI/2);const tb=await X.guests([['vol1',12.4,1.95,1.6,0],['dom2',14.6,1.95,1.6,0],['vol3',16.8,1.95,1.6,0],['vol2',18.7,2.0,1.6,0],['vol4',12.9,6.2,1.6,PI],['dom1',15.0,6.2,1.6,PI],['vol2',17.1,6.2,1.6,PI],['vol3',19.3,6.2,1.6,PI]],{range:0,sp:.9});
- X.tb=tb;X.look('Przeczytaj karteczki','wizytowki',15.6,2.6,4.9,2.3,{lit:1,cos:.45,a:[G.who]});
+ X.tb=tb;X.look('Weź karteczkę','wizytowki',15.6,2.6,4.9,2.3,{lit:1,cos:.45,a:[G.who]});
  G.guide('Znajdź przejście do kuchni',[[19.6,.4],[19.6,-1.6]]);
  G.on('Otwórz drzwi',21.75,2.6,5.72,1.8,()=>{S.at('locked',{x:21.9,y:2.6,z:5.72},{vol:.8});ui.tip('Zamknięte od drugiej strony. Ktoś tam chodzi.',4);S.at('kroki',{x:24.5,y:1.7,z:5.4},{vol:.5,ref:3,muf:.5});},{if:()=>W.D.mir.to===0&&G.ch===3&&p.x<22});
  const pd=G.on(()=>L.r>1||G.full?'Otwórz drzwi':'Zaryglowane',19.6,2.6,-.7,1.9,()=>{if(L.r>1||G.full){G.off(pd);W.D.pan.lock=0;S.at('door',{x:19.6,y:2.8,z:-.9},{vol:.9});W.open('pan');}else{S.at('locked',{x:19.6,y:2.6,z:-.9},{vol:.9});ui.tip('Dziś są zaryglowane. W świetle latarni wciąż otwarte.',5);}},{if:()=>W.D.pan.to===0});
@@ -25,7 +26,7 @@ export async function east(X){const {G,W,A,L,p,H,PI,bg}=X;X.doors(['nurs','nb','
  await G.until(()=>p.x<14.8&&p.y<.4);const T=await A.spawn(18.9,-6.6,-2.6,[[18.9,-6.6,1.6],[18.5,-.7,.4],[19.0,2.6,1.3],[15.4,2.6,.5],[11.5,2.6,1.6],[11.5,6.0,.6],[15.2,5.7,1.],[18.7,5.4,.6],[18.9,-.4,.3]],{see:11,run:2.95});X.rz.put(13.62,-1.74,3.72,1.12);X.rz.put(30.17,-2.10,-2.86,1.12);
  await G.until(()=>p.y<-1.9);bg(()=>G.line('hel12',{fx:'tuba',pos:[10.6,-.6,-1.2],ref:2.2}));X.cp(10.7,-2.6,-2.9,PI,G.zeg&&G.zeg.y<-2);bg(async()=>{await G.wait(6.5);ui.tip('Ucho obok latarni pokazuje, jak daleko niosą się kroki.',7);});
  G.guide('Korytarz jest za kuchnią',[[10.7,-1.4],[13.6,-.6],[18.6,-1.2],[18.4,-4.6],[22.6,-4.7]]);let cr=0;G.oncrunch=()=>{if(!cr++)ui.tip(touch?'Strzałka w dół: kucnij i idź cicho.':'C: kucnij i idź cicho.',5);};
- await G.until(()=>p.x>22.3&&p.y<-1);G.oncrunch=null;X.cp(23.2,-2.6,-4.7,-PI/2);X.look('Obejrzyj kurtki','kurtki',36.2,-.9,-8.2,2.6,{cos:.35});W.D.kor.lock=0;G.guide('Idź korytarzem do końca',[[30,-4.7],[42.4,-4.7],[49.6,-4.7,1.6]]);
+ await G.until(()=>p.x>22.3&&p.y<-1);G.oncrunch=null;X.cp(23.2,-2.6,-4.7,-PI/2);X.look('Obejrzyj metkę','kurtki',36.2,-.9,-8.2,2.6,{cos:.35,a:()=>[G.who]});W.D.kor.lock=0;G.guide('Idź korytarzem do końca',[[30,-4.7],[42.4,-4.7],[49.6,-4.7,1.6]]);
  // idzie za graczem korytarzem; po złapaniu wraca dopiero, kiedy gracz znowu ruszy dalej
  const wejdz=async()=>{await G.until(()=>p.x>26.5&&!G.dead&&A.grace<=0);if(A.turon!==T)return;T.off=false;S.at('skrzyp',{x:21.6,y:-1,z:-4.7},{vol:1,ref:3});Object.assign(T,{x:20.2,z:-4.7,y:-2.6,i:0,mode:'walk',t:0,F:null});};
  await wejdz();Object.assign(T,{sx:20.2,sz:-4.7,sy:-2.6,path:[[23,-4.7,.1],[31,-4.7,1.2],[41.6,-4.7,2.4],[24,-4.7,2]],sp:1.5});T.onreset=()=>{T.off=true;bg(wejdz);};
@@ -59,10 +60,10 @@ export async function west(X){const {G,W,A,L,p,H,PI,bg,cl,sst}=X;X.doors(['lib',
  G.guide('Serce od dzwonu jest w krypcie. Idź przez bibliotekę',[[-9.4,4],[-11,4]]);
  await G.until(()=>p.x<-10.3);A.clear();X.cp(-10.6,1.6,4,PI/2);ui.card('Biblioteka');
  // ---------- biblioteka: sowa zna drogę ----------
- X.look('Przeczytaj gazetę','gazeta',-15.7,2.5,-5.3,1.9,{cos:.35});const kg0=X.look('Otwórz księgę','ksiega',-15.7,2.75,7.3,1.7,{cos:.45});
+ const kat=galeria(X);X.look('Weź gazetę','gazeta',-15.7,2.5,-5.3,1.9,{cos:.35});const kg0=X.look('Otwórz księgę','ksiega',-15.7,2.75,7.3,1.7,{cos:.45});
  let ok=G.f.owl;const ow=G.masks.includes('owl')?null:await A.guest('owl',-12.3,1.6,6.6,-PI/2,{path:[[-14.5,6.72],[-16.6,6.66],[-18.8,6.5],[-20.15,5.5],[-20.15,4.6]],sp:.82,keep:1});if(ow)ow.onend=m=>{ok=1;m.ry=-PI/2-.5;m.c.pose('b');m.c.o.rotation.y=m.ry;S.at('sowa',m.c.o.position,{vol:.6,ref:3});};else ok=1;
- X.guests([['vol3',-18.7,.7],['dom2',-15.6,1.2],['vol4',-13.4,-4.6]],{act:true,range:9.5,sp:.88});
- G.guide('Znajdź przejście za regałem',[[-20,5.7]]);bg(async()=>{await G.wait(16);if(!ok)ui.tip('Sowa rusza dopiero po ciemku.',5);});
+ X.guests([['vol3',-19.2,3.0],['dom2',-13.9,2.7],['vol4',-13.4,-4.6]],{act:true,range:9.5,sp:.88});
+ G.guide('Znajdź przejście za regałem',[[-20,5.7]]);bg(async()=>{await G.wait(16);await G.until(()=>!G.camF);if(!ok)ui.tip('Sowa rusza dopiero po ciemku.',5);});
  const bk=G.on(()=>ok?'Pociągnij książkę':'Przejrzyj książki',-21.,3.,6.3,2.,()=>{if(!ok){S.play('kartka',{vol:.6});ui.tip('Za dużo książek. Sowa wie, która to.',4);return;}G.off(bk);bg(async()=>{S.at('locked',{x:-21,y:3,z:6.3},{vol:.8});await G.wait(.4);W.D.por.slow=.42;S.at('zebatki',{x:-21.2,y:2.4,z:5.7},{vol:1,ref:3});S.at('plyta',{x:-21.2,y:2,z:5.7},{vol:.8,ref:3});G.shake=.2;await W.need('por');W.D.por.nosol=0;await W.open('por');});},{cos:.35});
  if(ow){const u=G.on('Zdejmij maskę',0,0,0,1.6,()=>{},{if:()=>false});G.off(u);bg(async()=>{await G.until(()=>ok);A.rm(ow);X.mk.owl=1;const m=await X.mask('owl',-20.15,1.6,4.6,-PI/2-.5,{keep:1,face:0});if(m){m.c.pose('b');X.mk.owl=m;}});}
  await G.until(()=>W.cur==='por'&&p.x<-22.6);
@@ -97,7 +98,7 @@ export async function west(X){const {G,W,A,L,p,H,PI,bg,cl,sst}=X;X.doors(['lib',
  // ---------- droga powrotna ----------
  W.D.cry.open=W.D.cry.to=0;L.ban=0;L.out=false;L.q=1;G.cold=0;G.quiet=0;await G.place(-46.4,1.6,3,-PI/2-.32,['cha','por','lib']);sink(W.Z.cha);G.lockMove=0;ui.play(1);ui.veil(0,2.2);S.music('groza',{vol:.25,fade:5});X.cp(-46.4,1.6,3,-PI/2-.32);A.life(26);{const R=[[-45.6,3],[-43.6,3.3],[-42.7,5.2],[-41.2,5.7],[-39.2,5.7]];for(let i=0;i+1<R.length;i++){const[a,b]=R[i],[c,d]=R[i+1],l=H(c-a,d-b),n=Math.round(l/.44);for(let k=0;k<n;k++)A.print(a+(c-a)*k/n,1.6,b+(d-b)*k/n,Math.atan2(c-a,d-b));}}G.f.prints=0;
  W.D.por.open=W.D.por.to=1;W.D.por.nosol=1;G.guide('Zanieś serce do zegara',[[-41.6,5.7],[-34.2,5.7],[-22,5.7],[-19.8,6.5],[-15.9,6.4]]);X.guests([['vol3',-37.4,4.1],['dom2',-26.6,7.4],['vol1',-24.6,4.0]],{act:true,range:7,sp:.95});
- await G.until(()=>W.cur==='lib'&&p.x>-21.2);A.life(9);A.clear();X.cp(-20.4,1.6,5.7,-PI/2);S.at('kartka',{x:-15.7,y:2.8,z:7.3},{vol:1.4,ref:4});await G.wait(.5);S.at('kartka',{x:-15.7,y:2.8,z:7.3},{vol:1.4,ref:4});G.goal('Ktoś przewraca strony w księdze',[-15.7,2.7,7.3]);const lb=X.spark(-15.7,3.05,7.3,.2);
+ await G.until(()=>W.cur==='lib'&&p.x>-21.2);kat.z=1;A.life(9);A.clear();X.cp(-20.4,1.6,5.7,-PI/2);S.at('kartka',{x:-15.7,y:2.8,z:7.3},{vol:1.4,ref:4});await G.wait(.5);S.at('kartka',{x:-15.7,y:2.8,z:7.3},{vol:1.4,ref:4});G.goal('Ktoś przewraca strony w księdze',[-15.7,2.7,7.3]);const lb=X.spark(-15.7,3.05,7.3,.2);
  G.off(kg0);let rd=0;const kg=G.on('Otwórz księgę',-15.7,2.75,7.3,1.8,()=>{rd=1;},{cos:.3});await G.until(()=>rd||W.cur==='hall');G.off(kg);G.goal('');X.unspark(lb);if(rd){await X.note('ksiega2',G.who);G.lockMove=99;const c=await G.act('count',-15.7,7.0,-.5,0,'idle',2);G.look(-15.7,8.5,-.5,1.1);S.play('cue_reveal',{vol:.8});G.gold={x:-15.7,y:7,z:-.5,R:0,k:.8};await G.until(dt=>(G.gold.R+=dt*4)>=3.6);c.play('open');await G.line('h10',{o:c.o,ref:6});await G.until(dt=>(G.gold.R-=dt*6)<=0);G.gold=null;G.rm(c);G.lockMove=0;}
- X.guests([['vol4',-13.2,1.2],['dom1',-11.4,6.6]],{act:true,range:7,sp:.95});G.guide('Zanieś serce do zegara',[[-10,4],[-6,4.6]]);
+ X.guests([['vol4',-13.0,2.7],['dom1',-11.4,6.6]],{act:true,range:7,sp:.95});G.guide('Zanieś serce do zegara',[[-10,4],[-6,4.6]]);
  await G.until(()=>W.cur==='hall'&&p.x>-8.4);A.clear();X.cp(-7,1.6,4,-PI/2,1);await G.until(()=>p.x>-6.9);G.goal('');await X.fit('heart',{s:.9,snd:'bije',then:async()=>{G.shake=.8;await G.wait(1.);}});G.f.heart=1;L.sec=28;await G.line('hel21',{fx:'tuba',pos:[8,8.9,4],ref:5});ui.tip('Latarnia świeci jeszcze dłużej.',4);}

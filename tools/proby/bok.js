@@ -1,0 +1,3 @@
+await p.setViewportSize({width:860,height:412});await sleep(300);
+await ev(async()=>{await B.tick(6);window.TRZYMAJ=1;G.resize();G.lamp.have=true;for(let i=0;i<3;i++)await B.tick(10);G.exT=0;G.draw();});
+let n=0;for(const[id,arg]of[['teatrzyk'],['ksiega'],['m_cat'],['kurtki','m'],['karta','zofia']]){await ev(async([id,arg])=>{window.PR=G.rece.wez(id,...(arg?[arg,0,'m']:[]));for(let i=0;i<300&&!G.rece.on;i++)await new Promise(r=>setTimeout(r,20));G.rece.cap=0;for(let i=0;i<50;i++)G.rece.tick(1/30);G.rece.draw();G.rece.draw();},[id,arg]);await shot('bo'+n++);await ev(async()=>{G.rece.odwroc();for(let i=0;i<50;i++)G.rece.tick(1/30);G.rece.draw();});await shot('bo'+n++);await ev(async()=>{G.rece.odloz(1);await window.PR;});}

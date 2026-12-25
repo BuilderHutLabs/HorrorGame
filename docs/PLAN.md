@@ -62,6 +62,21 @@ Dziedziniec z[9.5,50], fontanna (0,30), aleja z[50,128], brama z=128. Ogród na 
 - Stałe miejsca: huśtawka na dziedzińcu (węzeł gracza), telefon Zosi wibruje drugi raz po przeczytaniu kartki, krzesło przy stole ("Usiądź": uczta z Hrabią), dzwonek HELENKA i Zosia ze świeczką na końcu korytarza, piłka schodząca po schodach, których już nie ma, akord organów, globus i książka z baśnią, fortepian w ruinie (walc, potem nuty), zegary w pracowni.
 - Rzeczy do obejrzenia dodaje tabela LOOK; teksty są w `N` w text.js. Kartka zatrzymuje grę.
 
+## Rzeczy do ręki (src/rece.js, src/rzeczy.js)
+- `X.note(id)` pokazuje rzecz w dłoni, gdy jest ona w tabeli `RZ`; inaczej zwykłą kartkę. Palcem albo myszą się obraca, dwoma palcami albo kółkiem przybliża, "Odwróć" i "Odłóż" działają też klawiszami. Gra w tym czasie stoi.
+- Przód i tył to rysunki na płótnie (pismo ręczne z `assets/f`) albo obrazy z `assets/r/` (robi je `tools/rece.py`). Maska to twarz wycięta z postaci, w środku wyklejona papierem z podpisem właściciela. Po zdjęciu maski gość znika, a maska trafia do dłoni.
+- Na niskim ekranie (telefon bokiem) rzecz jest wyżej, żeby podpis się zmieścił.
+
+## Biblioteka i wieża
+- Schody biblioteki są proste i szerokie: z z=1,16 od x=-13 do -20, galeria na 7,0 z barierką dookoła. Na końcu balkon z lunetą (-18,2; 8,1), przy szafce katalog gości (-11,2; 8,2).
+- Luneta (`src/luneta.js`): ktoś przy bramie podchodzi z każdym mrugnięciem, aż stoi po drugiej stronie szkła. Przycisk latarni pokazuje, jak goście i Turoń wchodzili w 1914. Za drugim razem przy bramie macha Zosia.
+- Schody w wieży są kręcone: `spi()` i `push()` w world.js trzymają gracza między słupem a barierką, a kamera sama się obraca. Wyjście na strychu ma własną barierkę.
+- Podłoga pod stopami to osobne prostokąty; próby `schody.js`, `rog.js` i `wieza2.js` obchodzą galerię, rogi sal i strych i liczą wypadnięcia.
+
+## Goście (src/chars.js, tools/ppl.py, tools/cast.py)
+- Mają szkielet i kilka póz; w ciemności widać bladą, popękaną maskę, żar w oczach i brak kogokolwiek w środku. W świetle stoją.
+- Pod lodem stawu leżą płasko (`LOD` w gl.js spłaszcza wszystko, co wystaje ponad taflę), a szron topnieje wokół latarni.
+
 ## Wznowienie pracy w nowej sesji
 - Skrypty mają na stałe wpisane ścieżki. Najprościej: `ln -s <katalog repo> /home/user/ostatki` i `mkdir -p /home/user/w/{log,sh,snd,tmp,mask}`, a potem `cp tools/proby/* /home/user/w/`.
 - Próby: `cd /home/user/w && ./wszystkie.sh` (wszystkie rozdziały, dwa boty naraz, wyniki w `log/`). Jeden rozdział: `node g.js 8153 m '#ch=3' c3.js` (`m` telefon, `d` komputer). Start gry od rozdziału: adres z `#ch=4`, ogród i bal od środka z `#ch=5&b=2`.

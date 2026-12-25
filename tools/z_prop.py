@@ -36,6 +36,12 @@ def build():
     with obj('jamb',0,0,0):   # ościeżnica: domyka szparę między ścianami dwóch pokoi
         for sg in(1,-1):
             box('wood',-1.19,0,0,.38,3.03,.13);box('wood',1.19,0,0,.38,3.03,.13);box('wood',0,3.0,0,2.76,.36,.13);break
+    # drzwi wejściowe: zawsze pod ręką, widać je i z sieni, i z podjazdu, także gdy druga strona nie jest rysowana
+    for s_ in(-1,1):
+        with obj('front%s'%('L' if s_<0 else 'R'),0,0,0):
+            af=__import__('shapely.affinity',fromlist=['translate','scale']);leafdoor((0 if s_<0 else -1.2,0,0),X,1.2,3.05,'wood',3,0,0 if s_<0 else 1);sh=opshape(dict(u=0,w=2.4,h=4.3,y=0,arch=1)).intersection(sbox(-1.2,3.05,0,4.4) if s_<0 else sbox(0,3.05,1.2,4.4));sh=af.translate(sh,1.2 if s_<0 else -1.2,0);poly('wood',(0,0,.03),X,Y,sh);poly('wood',(0,0,-.03),-X,Y,af.scale(sh,-1,1,origin=(0,0)))
+            for k_ in(.55,1.55,2.55): box('iron',(.42 if s_<0 else -.42),k_,.034,.80,.055,.012);box('iron',(.42 if s_<0 else -.42),k_,-.034,.80,.055,.012)
+            for z_ in(.036,-.036): put('iron',tube_mesh([((1.06 if s_<0 else -1.06)+.055*math.sin(a),1.22-.055*math.cos(a),z_*1.35) for a in np.linspace(0,2*PI,15)],.009,6))
     with obj('leafc',0,0,0): leafdoor((0,0,0),X,1.,3.,'plank',3,0,0,gold='iron')
     with obj('lan',0,0,0): prop('Lantern_01',0,0,0,0,1.,3,'#b7a98c','#ffffff',only=(0,))
     with obj('note',0,0,0): grid('paper1',(-.105,-.14,0),X,Y,.21,.28,1,1)

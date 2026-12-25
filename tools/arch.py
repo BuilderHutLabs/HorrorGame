@@ -137,7 +137,7 @@ def balustrade(a,b,m='mwhite',rail='mwhite',era=3,gap=(),step=.25,h=1.,sol=True,
         else:
             k=6
             for i in range(k): q=a+d*(i+.5)/k;osolid(q[0],q[2],L/k/2,.10,ry,q[1]-.5,q[1]+h+.4,era)
-def flight(x0,x1,z0,z1,y0,y1,n,axis,m='mwhite',era=3,run=None,runw=1.6,fl=True,skip=(),under=True,ri='mwhite',side=()):
+def flight(x0,x1,z0,z1,y0,y1,n,axis,m='mwhite',era=3,run=None,runw=1.6,fl=True,skip=(),under=True,ri='mwhite',side=(),kd='stone'):
     """bieg schodów; axis 2: wzdłuż z od z0 (y0) do z1 (y1); axis 1: wzdłuż x od x0 do x1. skip: numery stopni tylko WTEDY"""
     r=(y1-y0)/n
     for i in range(n):
@@ -166,8 +166,8 @@ def flight(x0,x1,z0,z1,y0,y1,n,axis,m='mwhite',era=3,run=None,runw=1.6,fl=True,s
             segs.append((i,j,2 if t else era));i=j
         for i,j,e in segs:
             ya,yb=y0+r*i,y0+r*j
-            if axis==2: a,b=z0+(z1-z0)*i/n,z0+(z1-z0)*j/n;ramp(x0,x1,min(a,b),max(a,b),ya if a<b else yb,yb if a<b else ya,2,e,'stone')
-            else: a,b=x0+(x1-x0)*i/n,x0+(x1-x0)*j/n;ramp(min(a,b),max(a,b),z0,z1,ya if a<b else yb,yb if a<b else ya,1,e,'stone')
+            if axis==2: a,b=z0+(z1-z0)*i/n,z0+(z1-z0)*j/n;ramp(x0,x1,min(a,b),max(a,b),ya if a<b else yb,yb if a<b else ya,2,e,kd)
+            else: a,b=x0+(x1-x0)*i/n,x0+(x1-x0)*j/n;ramp(min(a,b),max(a,b),z0,z1,ya if a<b else yb,yb if a<b else ya,1,e,kd)
 def candlestick(x,y,z,h=.24,era=2,I=1.,m='brass',c='candle',s=1.):
     lathe(m,x,y,z,[(.050*s,0),(.053*s,.004),(.052*s,.010),(.043*s,.014),(.024*s,.024),(.013*s,.040),(.011*s,.055),(.019*s,.064),(.011*s,.074),(.012*s,h*.45),(.018*s,h*.56),(.017*s,h*.62),(.010*s,h*.72),(.010*s,h-.022),(.017*s,h-.014),(.030*s,h-.004),(.031*s,h),(.014*s,h-.002)],14,era);lathe(c,x,y+h-.004,z,[(.0115,0),(.0110,.120),(.0095,.131),(.006,.133),(0,.131)],9,era)
     if era&2: lit(x,y+h+.16,z,I)
