@@ -9,7 +9,7 @@ def build():
     for a in(13.2,18.1): lathe('gold',a,G+H-.09,4.1,[(0,0),(.12,.01),(.3,.05),(.42,.09)],16)
     frame('trim',(0,G+H,0),X,Zz,11.4,1.0,8.5,6.4,[(p*2.4,v*2.2) for p,v in FR]);frame('gold',(0,G+H,0),X,Zz,11.7,1.3,7.9,5.8,[(p*1.,v*1.2) for p,v in FR])
     for a in(13.2,18.1): chandelier(a,G+2.75,4.1,.85,((1.,10),(.55,5)),2,1.15,1.35)
-    prop('Chandelier_02',18.1,G+H-1.6,4.1,.3,1.6,1,'#6a6258',rz=.35);prop('Chandelier_02',13.2,G+.12,3.7,.3,1.6,1,'#6a6258',rz=1.3)
+    prop('Chandelier_02',18.1,G+H-1.6,4.1,.3,1.6,1,'#6a6258',rz=.35);wieszak('iron',17.624,4.247,G+H-.25,G+H,1,.012);prop('Chandelier_02',13.2,G+.12,3.7,.3,1.6,1,'#6a6258',rz=1.3)
     # stół na 18 osób
     table(16.0,4.1,G,7.6,1.5,cloth='obrus');TY=G+.76;rect('biez',(12.25,TY+.004,4.34),X,-Zz,7.5,.48,era=2,lit='V',occ=0);q=np.random.default_rng(3)
     for i in range(8):
@@ -34,7 +34,7 @@ def build():
     bouquet(13.72,TY,4.1,1.,12,seed=3,vs=.55);bouquet(17.98,TY,4.1,1.,12,seed=5,vs=.55);prop('tea_set_01',12.45,TY,4.1,1.7,.72,2);prop('brass_goblets',19.45,TY,4.05,.4,.8,3,'#6d5d3c')
     for a in(15.15,16.6): lathe('brass',a,TY,3.95,[(.26,.0),(.26,.02),(.23,.03),(.0,.03)],16,2);put('roast',lathe_mesh([(0,-.07),(.06,-.066),(.10,-.045),(.128,-.012),(.13,.012),(.115,.040),(.08,.064),(.04,.074),(0,.078)],20),a,TY+.09,3.95,s=(1.4,1,.95),era=2)
     # kominek na północnej ścianie
-    fireplace('n',b,14.6,G,2.0,1.45);mirror('n',b,14.6,G+1.62,1.5,2.5);prop('mantel_clock_01',14.6,G+1.53,z0+.24,0,1.7,3,'#8a7a55');[candelabra(14.6+d,G+1.53,z0+.24,.42,3,.12) for d in(-.72,.72)]
+    fireplace('n',b,14.6,G,2.0,1.45);mirror('n',b,14.6,G+1.62,1.5,2.5);zegarek(14.6,G+1.53,z0+.24,0,1.25,3,'mgreen');[candelabra(14.6+d,G+1.53,z0+.24,.42,3,.12) for d in(-.72,.72)]
     for p in(11.4,17.4): prop('GothicCabinet_01',p,G,z0+.42,0,1.05,3,'#7a7368',sol=(.86,.42,2.4))
     for p in(1.0+.2,7.2): prop('GothicCommode_01',x0+.36,G,p,PI/2,1.,3,'#7a7368',sol=(.6,.3,1.2));[candlestick(x0+.36,G+1.21,p+d,.34,2,1.) for d in(-.4,.4)]
     for s,p in(('w',2.),('w',6.4),('e',3.6),('e',7.8),('n',12.6),('n',16.5)): wscon(s,b,p,G+2.35,I=.9)
@@ -56,7 +56,7 @@ def build():
         if w: bookcase(a0+.2,p,G,w,2.5,PI/2,.36,'wood',empty=1.,first=.8)
     for i in range(3): bookcase(12.2+i*2.6-.2+(.9 if i else 0),c0+.2,G,1.5,2.5,0,.34,'wood',empty=1.,first=.85) if i!=0 else bookcase(11.2,c0+.2,G,1.6,2.5,0,.34,'wood',empty=1.,first=.85)
     for i in range(26): xx=(10.55+q.random()*1.3) if i%2 else(a0+.2);zz=c0+.2 if i%2 else -7.5+q.random()*1.8;plate(xx,G+(.87 if i%2 else .82)+.42*int(q.integers(4)),zz,'trim',3 if i%3 else 2,.8)
-    table(18.6,-5.6,G,2.6,1.1,.86,'plank');prop('brass_goblets',18.2,G+.86,-5.6,.4,.9,3,'#6d5d3c');prop('tea_set_01',19.1,G+.86,-5.5,1.2,.8,2);candlestick(18.8,G+.86,-5.9,.2,2,1.2);candlestick(20.6,G+.86,-8.3,.2,2,1.)
+    table(18.6,-5.6,G,2.6,1.1,.86,'plank');prop('brass_goblets',18.2,G+.86,-5.6,.4,.9,3,'#6d5d3c');prop('tea_set_01',19.1,G+.86,-5.5,1.2,.8,2);candlestick(18.8,G+.86,-5.9,.2,2,1.2);table(20.75,-8.35,G,.70,.46,.82,'plank');candlestick(20.62,G+.82,-8.3,.2,2,1.);prop('jug_01',20.90,G+.82,-8.36,.6,1.0,3,'#8a8478')
     lathe('iron',18.6,G+K-1.0,-5.6,[(.01,0),(.01,1.)],5);prop('lantern_chandelier_01',18.6,G+K-.05,-5.6,.3,1.2,3,'#6a6258');[lit(18.6+.22*math.cos(k*2.1),G+K-1.0+.1,-5.6+.22*math.sin(k*2.1),1.1) for k in range(3)]
     debrisroom(17,21,-8.4,-1.8,G,4,41);pr=cur().probes;probes(a0,a1,c0,c1,(G+.8,G+1.8,G+3.4),2.4)
     shell(11.0,16.6,-3.9,-2.2,B_,G,{},.3,top=False,bot=True) if False else None

@@ -88,18 +88,22 @@ def build():
     for o in E_: drapes('e',b,o,'velvb',Yy)
     dollhouse(14.9,Yy+.62,4.7);childbed(19.6,1.1+.35,Yy,PI/2*0+PI*0,'velvb')
     prop('GothicCabinet_01',10.52,Yy,1.2,PI/2,1.,3,'#8a8175','#e8dccb',sol=(.86,.42,2.3));mark('wardrobe',10.55,Yy,1.2,PI/2)
-    fireplace('n',b,15.6,Yy,1.7,1.25,'mwhite');mirror('n',b,15.6,Yy+1.42,1.15,1.7);[candelabra(15.6+d,Yy+1.33,z0+.24,.36,3,.10) for d in(-.65,.65)];prop('mantel_clock_01',15.6,Yy+1.33,z0+.24,0,1.5,3,'#8a7a55')
+    fireplace('n',b,15.6,Yy,1.7,1.25,'mwhite');mirror('n',b,15.6,Yy+1.42,1.15,1.7);[candelabra(15.6+d,Yy+1.33,z0+.24,.36,3,.10) for d in(-.65,.65)];zegarek(15.6,Yy+1.33,z0+.215,0,1.16,3,'orzech')
     tube('w',b,6.9,Yy,H,'tube');table(12.0,7.3,Yy,1.1,.75,.52,'trim');prop('tea_set_01',12.0,Yy+.52,7.3,.6,.62,3,'#8a8478')
     with obj('bujak',19.9,Yy,7.4,-2.4): prop('Rockingchair_01',0,0,0,0,1.,3,'#7d766b')
     osolid(19.9,7.4,.35,.45,-2.4,Yy,Yy+1.)
     for i,(a,c,rr,cl,hr) in enumerate(((11.55,6.62,.42,'toy_n1','hair1'),(12.75,8.02,-2.45,'toy_n2','hair2'),(11.15,7.62,1.75,'velvb','hair3'),(12.86,6.80,-1.0,'velvet','hair1'))): krzeselko(a,Yy,c,rr);lalka(i,a,Yy+.312,c,rr,cl,hr)
     teatrzyk(20.95,Yy,3.95,-PI/2);mark('teatr',20.7,Yy+1.2,3.95,-PI/2)
-    prop('dutch_ship_large_01',19.6,Yy+1.30,8.45,PI,.030,3,'#8a8175');box('wood',19.6,Yy+1.02,8.55,1.3,.05,.4);prop('chess_set',12.35,Yy,5.4,.5,1.,3,'#8a8175')
+    prop('dutch_ship_large_01',19.6,Yy+1.155,8.45,PI,.030,3,'#8a8175');box('wood',19.6,Yy+1.02,8.55,1.3,.05,.4);[box('wood',19.6+d,Yy+1.07,8.45,.035,.055,.13) for d in(-.22,.16)];[box('wood',19.6+d,Yy+.80,8.68,.07,.22,.13) for d in(-.5,.5)];prop('chess_set',12.35,Yy,5.4,.5,1.,3,'#8a8175')
     
     with obj('konik',18.85,Yy,5.15,-2.5): rockhorse(0,0,0,0)
     osolid(18.85,5.15,.22,.55,-2.5,Yy,Yy+1.);bunting((10.08,Yy+3.35,2.7),(15.6,Yy+3.35,-.45),.5);bunting((15.6,Yy+3.35,-.45),(21.2,Yy+3.35,3.3),.5);bunting((10.08,Yy+3.35,5.4),(13.4,Yy+3.35,8.7),.4);prop('carved_wooden_elephant',11.7,Yy+.52,7.45,.6,2.0,3,'#8a8175');prop('throw_pillows_01',20.75,Yy,6.1,-1.9,.95,3,'#8a8175');basket(20.8,Yy,6.95,.4,1.3,None,k=2);[box(('toy_n1','toy_n2')[i%2],20.3+.04*i,Yy+.02+.036*i,3.55+.03*(i%2),.26,.035,.19,.4*i,3,sub=1) for i in range(5)]
     q=np.random.default_rng(9)
-    for i in range(16): box(('toy','toy2','trim','gold')[i%4],16.8+q.random()*1.4,Yy+(.12 if i%5==4 else 0),6.6+q.random()*1.3,.12,.12,.12,q.random()*3,sub=1)
+    kl=None
+    for i in range(16):
+        a,c,r_=16.8+q.random()*1.4,6.6+q.random()*1.3,q.random()*3
+        if i%5==4 and kl: a,c=kl[0]+.02,kl[1]-.015      # piąty klocek leży na poprzednim
+        box(('toy','toy2','trim','gold')[i%4],a,Yy+(.12 if i%5==4 else 0),c,.12,.12,.12,r_,sub=1);kl=(a,c)
     lathe('toy',18.0,Yy+.16,3.6,[(0,-.16),(.09,-.13),(.16,0),(.09,.13),(0,.16)],14)
     # rysunki Zosi: przypięte do ściany (8 wycinków atlasu 4x2)
     for i in range(8): u,v=(i%4)/4,(i//4)/2;p=(16.9+(i%4)*.62) if i<4 else(16.95+(i%4)*.62);painting('n',b,p,Yy+1.95-.52*(i//4)+.05*math.sin(i*2.3),.46,.36,'draw',(u,v,u+.25,v+.5),fr='trim',fw=.012,tilt=.06*math.sin(i*3.1),d=.006)

@@ -1,0 +1,39 @@
+{
+ "name": "Ostatki",
+ "short_name": "Ostatki",
+ "description": "Horror w przeglądarce: pałac w ruinie, a w świetle latarni bal, który nie chce się skończyć.",
+ "lang": "pl",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "background_color": "#05070b",
+ "theme_color": "#05070b",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "assets/i/ikona-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/i/ikona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/i/ikona-m.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

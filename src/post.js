@@ -4,14 +4,16 @@ const val=v=>({value:v}),VS='out vec2 vU;void main(){vU=uv;gl_Position=vec4(posi
 const T=new THREE.PlaneGeometry(2,2),cam=new THREE.Camera(),sc=new THREE.Scene(),qd=new THREE.Mesh(T);qd.frustumCulled=false;sc.add(qd);
 const mat=(f,u)=>new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VS,fragmentShader:'precision highp float;in vec2 vU;out vec4 o;'+f,uniforms:u,depthTest:false,depthWrite:false});
 export const P={exp:val(1),toe:val(.35),sat:val(1),fear:val(0),shock:val(0),fade:val(1),white:val(0),bloom:val(.09),t:val(0),tint:val(new THREE.Vector3(1,1,1)),warm:val(0),vig:val(1),drain:val(0)};
+// jeden zepsuty piksel nie może rozlać się w czarną plamę
+const CZ='vec3 cz(vec3 c){return mix(clamp(c,0.,60.),vec3(0.),equal(floatBitsToUint(c)&0x7f800000u,uvec3(0x7f800000u)));}';
 export class Post{
- constructor(r,ms){this.r=r;this.ms=ms;this.n=6;this.dn=mat(`uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 a=texture(t,vU).rgb*4.;vec2 d=px*1.;vec3 s=a+texture(t,vU+d*vec2(-1,-1)).rgb+texture(t,vU+d*vec2(1,-1)).rgb+texture(t,vU+d*vec2(-1,1)).rgb+texture(t,vU+d*vec2(1,1)).rgb;s/=8.;if(th>0.){float l=max(s.r,max(s.g,s.b));s*=min(1.,8./max(l,1e-4));if(!(l<6e4))s=vec3(0.);}o=vec4(s,1.);}`,{t:val(null),px:val(new THREE.Vector2()),th:val(0)});
+ constructor(r,ms){this.r=r;this.ms=ms;this.n=6;this.dn=mat(CZ+`uniform sampler2D t;uniform vec2 px;uniform float th;vec3 g(vec2 u){return cz(texture(t,u).rgb);}void main(){vec3 a=g(vU)*4.;vec2 d=px*1.;vec3 s=a+g(vU+d*vec2(-1,-1))+g(vU+d*vec2(1,-1))+g(vU+d*vec2(-1,1))+g(vU+d*vec2(1,1));s/=8.;if(th>0.){float l=max(s.r,max(s.g,s.b));s*=min(1.,8./max(l,1e-4));}o=vec4(s,1.);}`,{t:val(null),px:val(new THREE.Vector2()),th:val(0)});
   this.up=mat(`uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec2 d=px;vec3 s=texture(t,vU+vec2(-2.*d.x,0)).rgb+texture(t,vU+vec2(2.*d.x,0)).rgb+texture(t,vU+vec2(0,2.*d.y)).rgb+texture(t,vU+vec2(0,-2.*d.y)).rgb+2.*(texture(t,vU+vec2(-d.x,d.y)).rgb+texture(t,vU+d).rgb+texture(t,vU+vec2(d.x,-d.y)).rgb+texture(t,vU-d).rgb);o=vec4(s/12.*k,1.);}`,{t:val(null),px:val(new THREE.Vector2()),k:val(1)});this.up.blending=THREE.AdditiveBlending;this.up.transparent=true;
-  this.fin=mat(`uniform sampler2D t,b;uniform vec2 px;uniform float toe,exp,sat,fear,shock,fade,white,bloom,time,warm,vig,drain;uniform vec3 tint;
+  this.fin=mat(CZ+`uniform sampler2D t,b;uniform vec2 px;uniform float toe,exp,sat,fear,shock,fade,white,bloom,time,warm,vig,drain;uniform vec3 tint;
    float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
    vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
    void main(){vec2 c=vU-.5;float asp=px.y/px.x;vec2 q=c;float r2=dot(c,c);vec2 u=vU;u+=c*r2*(fear*.10+shock*.35)*sin(time*9.)*.35;float ca=(.0012+fear*.006+shock*.02)*(.3+r2*3.);
-    vec3 a;a.r=texture(t,u+c*ca).r;a.g=texture(t,u).g;a.b=texture(t,u-c*ca).b;vec3 g=texture(b,u).rgb;a=mix(a,g,bloom*(1.+fear*.5));a*=exp;
+    vec3 a;a.r=texture(t,u+c*ca).r;a.g=texture(t,u).g;a.b=texture(t,u-c*ca).b;a=cz(a);vec3 g=cz(texture(b,u).rgb);a=mix(a,g,bloom*(1.+fear*.5));a*=exp;
     float l=dot(a,vec3(.25,.65,.1));a=max(mix(vec3(l),a,sat*(1.-drain*.85)),0.);a=mix(a,vec3(l)*vec3(1.08,1.,.84),smoothstep(.35,5.,l)*.50);a*=tint;a+=vec3(.03,.0,.0)*shock;
     a=mix(aces(a*.92),1.-exp2(-a*1.51),toe);a=pow(a,vec3(1./2.2));
     float v=smoothstep(1.05,.18,length(c*vec2(1.05,.88))*(1.+fear*.45));a*=mix(1.,v,.62*vig);

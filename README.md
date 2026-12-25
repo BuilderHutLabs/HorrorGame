@@ -9,7 +9,9 @@ dziś to ruina, a w świetle latarni wciąż trwa ostatni wtorek karnawału 1914
 
 - Podniesiona latarnia odsłania tamtą noc: całe schody, zamarznięty staw, zapalone świece.
 - Goście w maskach w świetle stoją. Po ciemku idą.
-- Turoń idzie do światła. Usłyszysz go po kłapaniu szczęki.
+- Turoń idzie do światła i do hałasu. Zdradzają go kłapanie szczęki, dzwonki i żar w oczodołach. Można mu się schować,
+  stanąć po ciemku bez ruchu, uciec albo rzucić kieliszek, żeby poszedł do brzęku.
+- Przy tykającym zegarze nikt Cię nie dosięgnie.
 - Dom rusza się sam: drzwi się uchylają, lalki odwracają głowy, fortepian gra, dopóki nie podejdziesz.
 - 7 rozdziałów, 14 miejsc, 12 masek do znalezienia, 3 zakończenia.
 
@@ -22,11 +24,12 @@ dziś to ruina, a w świetle latarni wciąż trwa ostatni wtorek karnawału 1914
 | Latarnia | przycisk z płomieniem | F albo spacja |
 | Użyj | przycisk na środku | E |
 | Kucanie | przycisk ze strzałkami | C |
+| Rzut kieliszkiem | przycisk z kieliszkiem | Q |
 | Dziennik | przycisk w rogu | J albo Esc |
 
 Gra zapisuje się sama na początku każdego rozdziału, a w ogrodzie i na balu także w środku. Gdy coś Cię złapie, budzisz się
-przy ostatnim tykającym zegarze. W dzienniku są ustawienia: jasność, głośność,
-większe napisy i spokojna gra (mniej strachu, wolniejsze potwory).
+przy ostatnim tykającym zegarze i możesz tam spokojnie odetchnąć. W dzienniku są ustawienia: jasność, głośność,
+większe napisy, pełny ekran i spokojna gra (mniej strachu, wolniejsze potwory).
 
 ## Uruchomienie
 
@@ -34,7 +37,8 @@ To zwykłe pliki statyczne, bez budowania. Wymagany jest WebGL 2 i serwer HTTP:
 
     python3 -m http.server 8000
 
-Potem otwórz `http://localhost:8000`. Na GitHub Pages wystarczy włączyć Pages z gałęzi `main`, katalog `/ (root)`.
+Potem otwórz `http://localhost:8000`. Strona na GitHub Pages jest budowana z gałęzi `gh-pages`, katalog `/ (root)`;
+jej zawartość jest taka sama jak na `main`.
 
 ## Jak to jest zrobione
 

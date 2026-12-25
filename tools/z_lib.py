@@ -46,7 +46,7 @@ def build():
     # pulpit z Księgą
     lathe('wood',-15.7,G,7.3,[(.26,0),(.26,.05),(.07,.12),(.06,.85),(.10,.95)],10);box('wood',-15.7,G+1.0,7.3,.72,.04,.52,rx=-.38,ry=PI);box('trim',-15.7,G+1.05,7.28,.58,.05,.42,rx=-.38,ry=PI);mark('ledger',-15.7,G+1.12,7.3,PI);csolid(-15.7,7.3,.32,G,G+1.2)
     prop('marble_bust_01',-10.45,G+1.1,2.35,-PI/2,1.5,3,'#9a958c');box('mgreen',-10.4,G,2.35,.42,1.1,.42,sol=True)
-    rect('rug',(-18.5,G+.012,6.7),X,-Zz,5.6,5.6,uvs=5.6,lit='V',occ=0);chandelier(-15.7,G+4.9,3.9,1.15,((1.,12),(.62,6)),2,2.1,4.0);prop('Chandelier_02',-15.5,G+5.6,3.9,.3,2.2,1,'#6a6258',rz=.25)
+    rect('rug',(-18.5,G+.012,6.7),X,-Zz,5.6,5.6,uvs=5.6,lit='V',occ=0);chandelier(-15.7,G+4.9,3.9,1.15,((1.,12),(.62,6)),2,2.1,4.0);prop('Chandelier_02',-15.5,G+5.6,3.9,.3,2.2,1,'#6a6258',rz=.25);wieszak('iron',-15.972,4.046,G+7.515,sufit(-15.972,4.046,G+7.6,1) or G+10.5,1,.014)
     for s,p in(('w',4.75),('e',2.35),('e',5.35),('n',-17.95),('n',-15.1)): wscon(s,b,p,G+2.5,I=1.7)
     for s,p in(('w',2.0),('w',5.1),('e',2.2),('e',5.4),('n',-17.95),('n',-15.)): wscon(s,b,p,ge+2.4,arms=2,I=1.6)
     q=np.random.default_rng(4)
@@ -59,12 +59,16 @@ def build():
     room(*c,G,K,dict(s=[op(-12.2,1.2,2.6,d=.3)],n=W2,w=[win(-5.3,1.5,3.0,1.0,1,.6)]),wall_='damr',low='panel',hd=1.1,fl='herr',ceil='stucco',corn='wood',base='wood',door_cas='wood',wood='wood',cs=.9,crest=False)
     for o in W2: drapes('n',c,o,'velvg',G)
     table(-15.6,-5.4,G,2.4,1.1,.8,'wood');prop('ArmChair_01',-15.6,G,-6.5,0,1.1,3,'#402d24',sol=(.4,.4,1.));candelabra(-14.8,G+.8,-5.5,.45,3,.13,I=1.3);prop('book_encyclopedia_set_01',-16.6,G+.8,-5.2,2.7,1.,3,'#8a8175');box('trim',-15.7,G+.80,-5.35,.42,.006,.30,.2);mark('desk',-15.7,G+.82,-5.3)
-    fireplace('e',c,-5.3,G,1.6,1.3,'mgreen');painting('e',c,-5.3,G+2.78,1.5,2.1,'paint1',(.25,.04,.5,.4055),fw=.14);prop('vintage_grandfather_clock_01',-19.2,G,-2.05,PI,1.1,3,'#7d766b',sol=(.3,.25,2.2));prop('mantel_clock_01',-10.25,G+1.38,-5.3,-PI/2,1.8,3,'#8a7a55')
+    fireplace('e',c,-5.3,G,1.6,1.3,'mgreen');painting('e',c,-5.3,G+2.78,1.5,2.1,'paint1',(.25,.04,.5,.4055),fw=.14);prop('vintage_grandfather_clock_01',-19.2,G,-2.05,PI,1.1,3,'#7d766b',sol=(.3,.25,2.2));zegarek(-10.25,G+1.38,-5.3,-PI/2,1.3,3,'orzech')
     for p,w in((-16.4,2.4),): O,N=onwall('s',c,p,G,.2);bookcase(O[0],O[2],G,w,3.4,PI,.36,'wood')
     prop('GothicCabinet_01',-20.85,G,-7.9,PI/2,.95,3,'#7a7368',sol=(.86,.42,2.2));prop('kite_shield',-21.24,G+2.6,-3.0,PI/2,1.4,3,'#7a7368');chandelier(-15.6,G+3.1,-5.2,.62,((1.,8),),2,1.2,.9);rect('rug',(-17.8,G+.012,-3.2),X,-Zz,4.4,4.4,uvs=4.4,lit='V',occ=0)
-    for i in range(7):  # modele zegarów
-        a=-19.9+i*.55;lathe('brass',a,G+1.02,-8.45,[(.09,0),(.09,.03),(.05,.06),(.07,.16),(.03,.24),(0,.28)],10)
-    box('wood',-18.3,G+.98,-8.45,3.9,.05,.36) if False else None
+    # półka z modelami zegarów: wszystkie stoją na tej samej godzinie
+    box('wood',-18.25,G+.98,-8.62,3.9,.05,.36);box('wood',-18.25,G+.93,-8.70,3.7,.05,.20)
+    for xx in(-19.9,-18.25,-16.6): box('wood',xx,G+.66,-8.74,.09,.27,.12);box('wood',xx,G+.80,-8.66,.07,.13,.26)
+    for i,(k_,sc) in enumerate((('s',1.),('k',.62),('s',1.18),('k',.74),('s',.92),('k',.58),('s',1.1))):
+        a=-19.9+i*.55
+        if k_=='s': zegar_slup(a,G+1.03,-8.60,(i%3-1)*.12,sc,3,'brass',('mgreen','mred','mwhite')[i%3])
+        else: zegarek(a,G+1.03,-8.60,(i%2-.5)*.2,sc,3,('orzech','mgreen','orzech')[i%3],k=.6)
     for s,p in(('w',-7.0),('w',-3.4),('e',-7.6),('e',-2.8),('n',-15.7)): wscon(s,c,p,G+2.3,arms=2,I=.9)
     debrisroom(*c,G,5,63)
     return z

@@ -32,7 +32,18 @@ def ivy(T,N,Uv,I,p,d,e,nn,k=.95):
     for x,y in IVY: T.append(p+d*y+e*x*k-nn*l*.10*abs(x)*1.6);N.append(nz(nn+e/l*x*.7));Uv.append((x*.2,y*.2))
     m=len(IVY);I+=[(b,b+1+i,b+1+(i+1)%m) for i in range(m)]
 def vine(x,y,z,L,era=1,seed=0,m='leaf',n=None,sway=.12):
-    q=np.random.default_rng(seed);k=max(4,int(L/.35));P=[A3(x,y,z)+A3(sway*math.sin(i*1.1+seed),-L*i/k,sway*math.cos(i*.8+seed)) for i in range(k+1)];put('bark',tube_mesh(P,.012,3,.006),era=era);T=[];N=[];Uv=[];I=[]
+    q=np.random.default_rng(seed);k=max(4,int(L/.35))
+    # pęd zwisa z sufitu albo z krawędzi dziury: szuka najbliższego miejsca, w którym coś go trzyma
+    from arch import sufit
+    y0=None
+    for r_ in(0,.18,.36,.54,.72,.9):
+        for t_ in(np.arange(12)*PI/6 if r_ else(0.,)):
+            y0=sufit(x+r_*math.cos(t_),z+r_*math.sin(t_),y-.6,era,2.6)
+            if y0 is not None: break
+        if y0 is not None: break
+    if y0 is None: return
+    if r_: x+=(r_+.05)*math.cos(t_);z+=(r_+.05)*math.sin(t_)
+    L=L+max(0,y0-y);y=y0+.01;P=[A3(x,y,z)+A3(sway*(math.sin(i*1.1+seed)-math.sin(seed)),-L*i/k,sway*(math.cos(i*.8+seed)-math.cos(seed))) for i in range(k+1)];put('bark',tube_mesh(P,.012,3,.006),era=era);T=[];N=[];Uv=[];I=[]
     for i in range(n or int(L*7)): t=q.random();p=P[min(k-1,int(t*k))]+(P[min(k,int(t*k)+1)]-P[min(k-1,int(t*k))])*(t*k%1);a=q.random()*6.28;d=A3(math.cos(a),-.9,math.sin(a))*.105*(.7+.7*q.random());s=nz(np.cross(d,Y))*float(np.linalg.norm(d));ivy(T,N,Uv,I,p,d,s,nz(np.cross(s,d)))
     add(m,T,N,np.array(Uv)/MATS[m][2],I,era)
 def ivywall(O,U,w,h,n,era=1,seed=0,m='leaf',s=.10,bias=1.6):

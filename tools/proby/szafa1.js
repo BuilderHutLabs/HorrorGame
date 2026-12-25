@@ -1,0 +1,7 @@
+// wizyta Turonia widziana z szafy: zdjęcia w kolejnych chwilach, na wprost i ze skrętem głowy
+const KAT=process.env.KAT?+process.env.KAT:0,N=process.env.NAZWA||'sz';
+await ev(async()=>{await B.tick(30);await B.until(()=>G.goal&&document.getElementById('goal').textContent.includes('rurze'),30);await B.go(10.9,6.6);await B.use('Przyłóż',{x:10.4,z:6.9});await B.until(()=>document.getElementById('goal').textContent.includes('domku'),90);await B.go(14.9,6.1);await B.use('Zajrzyj',{x:14.9,z:4.7});await B.until(()=>document.getElementById('goal').textContent.includes('szafie')&&document.getElementById('goal').classList.contains('on'),120);await B.go(11.9,1.2,{r:.5});await B.use('Schowaj',{x:10.62,z:1.2});});
+console.log(await ev(()=>B.out()));
+const kl=[];let n=0,last='';
+for(let i=0;i<(+process.env.KROKI||44);i++){const s=await ev(async([k,i])=>{await B.tick(24);const T=G.ai.turon;if(k)G.p.yaw=G.hid?G.hid.yaw+k:G.p.yaw;await B.tick(1);return[G.t.toFixed(1),T?T.x.toFixed(1)+','+T.z.toFixed(1)+' '+T.mode+' ry '+T.ry.toFixed(2)+' oczy '+T.c.m.u.uSha.value.z.toFixed(1)+(T.fl>0?' BŁYSK':''):'brak',!!G.hid,G.dead,document.getElementById('tip').textContent];},[KAT,i]);if(s[1]==='brak'&&i>4)break;const w=s[1].match(/^([\d.-]+),([\d.-]+)/);const vis=w&&+w[1]>11.8;if(vis&&!process.env.SUCHO){await ev(()=>{G.px=1.2;G.resize();G.exT=0;G.ad=30;G.draw();G.draw();});await shot(N+'_'+n);kl.push(N+'_'+n);console.log(n,s.join(' | '));n++;}}
+console.log(kl.join(' '));console.log(await ev(()=>B.out()));

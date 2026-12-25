@@ -119,6 +119,9 @@ def bookcase(x,z,y,w,h,ry=0,d=.36,m='wood',era=3,shelves=None,gap=.12,corn=True,
             a+=l+.01
     if corn: px,pz=at(0,.04);box(m,px,y+h,pz,w+.10,.10,d+.10,ry,era,sub=1.2);box(m,px,y+h+.10,pz,w+.2,.05,d+.2,ry,era,sub=1.2)
     if sol: osolid(x,z,w/2,d/2+.02,ry,y,y+h,era)
+def polki(h,first=.42,shelves=None):
+    """górne powierzchnie półek regału bookcase o tych samych parametrach"""
+    k=shelves or max(2,int((h-first)/.42));st=(h-first-.08)/k;return [first+i*st+.010 for i in range(k+1)]
 def debrisroom(x0,x1,z0,z1,y,n=7,seed=1,leaf=True,r=1.):
     q=np.random.default_rng(seed)
     for i in range(n):
@@ -128,7 +131,7 @@ def debrisroom(x0,x1,z0,z1,y,n=7,seed=1,leaf=True,r=1.):
 M('fruit',('trim_n','#4a3a2a'),('trim','#b8241c',1,.5),1.,.1,.2);M('fruit2',('trim_n','#4a3a2a'),('trim','#d9a02c',1,.5),1.,.1,.4);M('roast',('trim_n','#3a2a1e'),('brass','#8a6a4c',1,.9),.35,.1,.25);M('soot',('velv0','#201d1a'),('velv0','#2a2420'),1.,.03,.04);M('ember',('velv0','#201c1a'),('trim','#ff6a1c'),1.,.03,.3,em=1.1)
 def fireplace(side,bx,p,y,w=1.8,h=1.3,m='mred',top='mwhite',d=.36,fire=True):
     O,N=onwall(side,bx,p,y);Uu=np.cross(Y,N);ry=math.atan2(N[0],N[2]);at=lambda a,c,dd:O+Uu*a+Y*c+N*dd
-    for s in(-1,1): c=at(s*(w/2+.02),0,d/2);box(m,c[0],y,c[2],.34,h,d,ry);c=at(s*(w/2+.02),0,d/2+.06);box(top,c[0],y,c[2],.40,.14,d+.12,ry);lathe('gold',*at(s*(w/2+.02),h*.80,d+.02),[(0,0),(.07,.02),(.09,.08),(.06,.14),(0,.15)],8)
+    for s in(-1,1): c=at(s*(w/2+.02),0,d/2);box(m,c[0],y,c[2],.34,h,d,ry);c=at(s*(w/2+.02),0,d/2+.06);box(top,c[0],y,c[2],.40,.14,d+.12,ry);c=at(s*(w/2+.02),h*.80,d);put('gold',lathe_mesh([(.092,0),(.095,.008),(.088,.016),(.080,.012),(.074,.011)],28),c[0],c[1],c[2],ry,1.,PI/2,0,3);put('gold',lathe_mesh([(.074,.008),(.070,.022),(.050,.030),(.030,.022),(.024,.022),(.026,.032),(.018,.041),(0,.044)],48,flute=(8,.34,.015,.0305)),c[0],c[1],c[2],ry,1.,PI/2,0,3)
     c=at(0,h-.28,d/2);box(m,c[0],y+h-.28,c[2],w-.28,.28,d,ry);c=at(0,h,d/2+.03);box(top,c[0],y+h,c[2],w+.60,.08,d+.14,ry,sol=False);osolid(c[0],c[2],w/2+.3,d/2+.08,ry,y,y+h)
     o=at(-w/2+.18,0,.02);rect('soot',o,Uu,Y,w-.36,h-.28,lit='V');c=at(0,.10,d*.55);
     for i in range(4): put('wood' if False else 'soot',tube_mesh([(-.32,0,0),(.32,.02,0)],.05,6),c[0],y+.10+.05*(i%2),c[2],ry+.5*(i-1.5))
@@ -180,7 +183,7 @@ def arcade(m,a,b,y0,y1,ops,th=.6,rm=None,sol=True):
             if e-s>.02: c=a+d*(s+e)/2;osolid(c[0],c[1],(e-s)/2,th/2,math.atan2(-d[1],d[0]),y0,y1)
 def cask(x,y,z,r=.42,L=1.,ry=0,era=3,lying=True):
     ms=lathe_mesh([(r*.82,0),(r*.96,L*.25),(r,L*.5),(r*.96,L*.75),(r*.82,L),(r*.74,L),(r*.74,L*.96),(0,L*.96)],12);hs=[lathe_mesh([(r*(k+.012),h-.03),(r*(k+.03),h-.02),(r*(k+.03),h+.02),(r*(k+.012),h+.03)],12) for k,h in((.86,L*.09),(.965,L*.27),(.965,L*.73),(.86,L*.91))]
-    for m,q in(('wood',ms),('iron',merge(hs))): put(m,move(q,0,-L/2,0,rx=PI/2) if lying else q,x,y+(r if lying else 0),z,ry,era=era)
+    for m,q in(('wood',ms),('iron',merge(hs))): put(m,move(q,0,0,-L/2,rx=PI/2) if lying else q,x,y+(r if lying else 0),z,ry,era=era)
 def pan(x,y,z,s=1.,m='brass',era=3,ry=0): put(m,merge([move(lathe_mesh([(0,0),(.13,0),(.15,.02),(.155,.07),(.145,.07),(.14,.025),(0,.02)],12),0,-.34,0,rx=PI/2),tube_mesh([(0,0,.02),(0,-.19,.03)],.011,5)]),x,y,z,ry,s,era=era)
 def spiral(cx,cz,y0,y1,r=1.05,n=20,a0=PI*.5,tot=2*PI*.93,m='iron',rail='wood'):
     """kręcone schody, schodzą się kątem malejąco od a0; z = cz - r sin a"""

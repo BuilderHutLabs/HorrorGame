@@ -14,8 +14,8 @@ def build():
     full=sbox(x0,z0,x1,z1).difference(hs);poly('panel',(0,Yy+H,0),X,Zz,full,q=.7);strip('wood',[(a,Yy+H,c) for a,c in list(hs.exterior.coords)],(0,AT-Yy-H,0),inward=(hc[0],AT-1,hc[1]))
     spiral(hc[0],hc[1],Yy,AT,1.05,34,PI*1.5,2*PI*1.62)
     for i,(s,p,y,r) in enumerate((('s',-11.2,2.6,.34),('s',-12.3,3.2,.26),('s',-12.4,2.1,.22),('s',-13.5,2.7,.42),('s',-14.7,3.3,.24),('s',-14.8,2.2,.30),('s',-15.9,2.8,.36),('s',-17.0,2.2,.22),('s',-17.1,3.2,.30),('n',-11.2,2.4,.38),('n',-11.4,3.4,.24),('n',-15.2,2.2,.28),('n',-15.8,3.0,.44),('n',-16.4,2.1,.22),('n',-20.4,2.6,.40),('e',-2.8,2.4,.36),('e',-7.4,2.6,.46),('e',-8.2,1.8,.22),('e',-6.6,1.9,.24),('w',-7.8,2.5,.34),('w',-8.3,3.3,.22),('w',-3.3,2.7,.36))): wclock(s,b,p,Yy+y,r,i)
-    table(-14.6,-6.1,Yy,3.0,1.1,.82,'wood');table(-19.9,-7.9,Yy,1.9,.8,.85,'wood');[put('brass',gear(.10+.05*(i%4),14,.025),-15.8+i*.27,Yy+.835,-6.1+.3*math.sin(i*2.3),i,rx=PI/2) for i in range(10)];[put('brass',gear(.22+.12*i,20,.04),-20.6+i*.7,Yy+1.15,-8.55,0) for i in range(3)]
-    candelabra(-14.0,Yy+.82,-6.2,.42,3,.13,I=1.4);candlestick(-15.6,Yy+.82,-6.4,.25,2,1.4);candlestick(-19.4,Yy+.85,-7.9,.25,2,1.4);prop('mantel_clock_01',-13.4,Yy+.82,-6.1,.4,1.6,3,'#8a7a55');box('trim',-15.0,Yy+.82,-5.8,.4,.006,.3,.3);mark('bench',-14.8,Yy+.86,-5.8)
+    table(-14.6,-6.1,Yy,3.0,1.1,.82,'wood');table(-19.9,-7.9,Yy,1.9,.8,.85,'wood');[put('brass',gear(.10+.05*(i%4),14,.025),-15.8+i*.27,Yy+.835,-6.1+.3*math.sin(i*2.3),i,rx=PI/2) for i in range(10)];[(put('brass',gear(r_,20,.04),xx,Yy+hh,z0+.06,0),put('iron',move(lathe_mesh([(.03,-.05),(.03,.05),(0,.055)],8),0,0,0,rx=PI/2),xx,Yy+hh,z0+.06)) for xx,hh,r_ in((-20.75,1.32,.22),(-20.12,1.42,.34),(-19.18,1.46,.46))]
+    candelabra(-14.0,Yy+.82,-6.2,.42,3,.13,I=1.4);candlestick(-15.6,Yy+.82,-6.4,.25,2,1.4);candlestick(-19.4,Yy+.85,-7.9,.25,2,1.4);zegarek(-13.4,Yy+.82,-6.1,.4,1.2,3,'orzech');box('trim',-15.0,Yy+.82,-5.8,.4,.006,.3,.3);mark('bench',-14.8,Yy+.86,-5.8)
     for p,r_ in((-10.45,-PI/2),): prop('vintage_grandfather_clock_01',p,Yy,-3.4+0.0,r_,1.1,3,'#7d766b',sol=(.3,.25,2.2))
     for p in(-11.8,-16.9): prop('vintage_grandfather_clock_01',p,Yy,z1-.32 if p>-13 else z1-.32,PI,1.1,3,'#7d766b',sol=(.3,.25,2.2)) if p<-13 else None
     prop('ArmChair_01',-14.6,Yy,-7.2,0,1.05,3,'#402d24',sol=(.4,.4,1.));bookcase(-16.6,z0+.2,Yy,1.4,2.6,0,.34,'wood');rect('rug',(-16.8,Yy+.012,-2.6),X,-Zz,4.0,4.0,uvs=4.,lit='V',occ=0);chandelier(-14.6,Yy+2.75,-5.0,.58,((1.,8),),2,1.2,.9)
@@ -80,10 +80,11 @@ def build():
         box('iron',-.1,PF+2.35,zz,2.1,.09,.09);box('iron',-.1,PF+1.05,zz,2.1,.07,.07)
     for n_,xx,yy,zz,r_,k in(('g0',-.1,1.7,5.85,.78,30),('g1',.62,2.25,5.98,.30,14),('g2',-.80,1.05,5.98,.36,16),('g3',.5,.85,6.30,.52,22),('g4',-.35,2.35,6.42,.42,18)):
         with obj(n_,xx,PF+yy,zz): put('brass',gear(r_,k,.07))
+        put('iron',move(lathe_mesh([(.028,0),(.028,.90)],8),0,0,0,rx=PI/2),xx,PF+yy,5.75)
     with obj('pend',-.1,PF+1.0,6.2): put('brass',tube_mesh([(0,0,0),(0,-4.4,0)],.025,6));put('brass',move((lambda m:(m[0][:,[0,2,1]],m[1][:,[0,2,1]],m[2],m[3][:,::-1]))(lathe_mesh([(0,-.07),(.30,-.05),(.36,0),(.30,.05),(0,.07)],20)),0,-4.6,0))
     with obj('bell',0,TT-2.9,6.2): put('brass',bell(.95,1.35))
     with obj('clap',0,TT-1.7,6.2): put('iron',tube_mesh([(0,0,0),(0,-1.3,0)],.03,6));put('iron',lathe_mesh([(0,-1.5),(.11,-1.4),(.12,-1.3),(0,-1.18)],10))
-    box('wood',0,TT-1.55,6.2,5.8,.24,.26);box('wood',0,TT-1.55,6.2-.7,.2,.22,.2);poly('plank',(0,TT,0),X,Zz,sbox(T0,V0,T1,V1));mark('mech',-.1,PF+1.3,5.6);mark('top',-1.8,PF,8.2)
+    box('wood',0,TT-1.55,6.2,5.8,.24,.26);poly('plank',(0,TT,0),X,Zz,sbox(T0,V0,T1,V1));mark('mech',-.1,PF+1.3,5.6);mark('top',-1.8,PF,8.2)
     for i in range(4): xx,zz=(-2.6,3.6) if i==0 else (-2.6,8.7) if i==1 else (1.4,3.55) if i==2 else(-2.6,3.7);candlestick(xx,(AT if i==3 else PF),zz,.3,2,2.4)
     candle(-.1,PF+2.9,6.2,3.);candle(0,AT+3.2,6.2,4.);[lathe('iron',xx,PF,zz,[(.10,0),(.12,.05),(.12,.3),(.05,.36),(0,.4)],8) for xx,zz in((-2.5,6.2),(-2.4,4.6))]
     # szczelność

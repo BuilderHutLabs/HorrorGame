@@ -26,14 +26,14 @@ void main(){vec2 c0=uCell.xy;float S=uCell.z;gl_Position=vec4(2.,2.,2.,1.);vC=ve
  float dF=9.;if(uR>90.)return;if(uR>0.){dF=field(b0);if(dF<0.)return;}
  vec3 dry=mix(vec3(.205,.158,.080),vec3(.135,.112,.062),r3),grn=mix(vec3(.042,.062,.020),vec3(.078,.092,.034),r2);grn=mix(grn,vec3(.13,.24,.05),uDay);
  vec3 al=mix(grn,dry,clamp(smoothstep(.28,.70,n2*.55+n1*.5+.22*(r1-.5))*(1.-.55*uDay)+stalk,0.,1.))*mix(vec3(.13,.15,.13),vec3(1.),t*(.55+.45*t));
- vec3 L=g*g*vec3(1.,uGs),V=normalize(tc);vec3 nn=normalize(vec3(d.x*.55+wd.x*sw,1.,d.y*.55+wd.y*sw));
+ vec3 L=g*g*vec3(1.,uGs),V=normalize(tc+1e-6);vec3 nn=normalize(vec3(d.x*.55+wd.x*sw,1.,d.y*.55+wd.y*sw));
  float ml=clamp(dot(nn,MD)*.72+.28,0.,1.),tr=pow(max(dot(-V,MD),0.),3.)*t,hs=pow(max(dot(nn,normalize(V+MD)),0.),14.)*.30*t;
  vec3 c=al*(uMoon*L.y*(ml*1.1+tr*2.2)+uSky*L.z*(.45+.55*t)+uAmb*.8)+uMoon*L.y*hs*(.035+.09*gu)*vec3(.9,.95,1.);
- vec3 l=uL-p;float d2=dot(l,l),q2=max(0.,1.-d2/(uLR*uLR));c+=al*uLC*q2*q2/(d2+.45)*clamp(l.y*inversesqrt(d2)*.5+.55,0.,1.)*(.35+.65*t);
+ vec3 l=uL-p;float d2=dot(l,l),q2=max(0.,1.-d2/(uLR*uLR));c+=al*uLC*q2*q2/(d2+.45)*clamp(l.y*inversesqrt(max(d2,1e-6))*.5+.55,0.,1.)*(.35+.65*t);
  if(dF<1.6)c+=vec3(2.4,.70,.13)*exp(-dF*7.)*(.3+t)*uEdge;
  vec3 f0=fogC(vec3(0.),cameraPosition,p,uFogN),f1=fogC(vec3(1.),cameraPosition,p,uFogN);vC=min(f0+c*(f1-f0),vec3(30.));
  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-const FS='precision highp float;in vec3 vC;layout(location=0) out vec4 oC;void main(){oC=vec4(vC,1.);}';
+const FS='precision highp float;in vec3 vC;layout(location=0) out vec4 oC;void main(){oC=vec4(clamp(vC,0.,30.),1.);}';
 export class Grass{
  constructor(sc,lo){this.sc=sc;this.N=lo?560:900;this.R=lo?26:32;const N=this.N,ip=new Float32Array(N*4);
   const blades=(nb,T)=>{const P=[],I=[];for(let b=0;b<nb;b++){const o=P.length/3;T.forEach((t,i)=>{P.push(-1,t,b,1,t,b);if(i)I.push(o+2*i-2,o+2*i-1,o+2*i+1,o+2*i-2,o+2*i+1,o+2*i);});const e=T.length*2;P.push(0,1,b);I.push(o+e-2,o+e-1,o+e);}return[new THREE.BufferAttribute(new Float32Array(P),3),I];};

@@ -1,5 +1,6 @@
 # przedmioty ruchome wspólne dla stref: skrzydła drzwi, latarnia, części zegara, kartki
-from rooms import *
+from things import *
+from plants import *
 M('paper1',('trim_n','#cdbf9c',1,1.),('trim','#efe2c2',1,1.),1.,.1,.2,ds=1);M('heartm',('iron_n','#8a8078',1,1,.4),('iron','#b8b0a4',1,.8,.7),1.,.1,.2)
 M('volto',('trim','#b9b09c',1,.75),('trim','#f4eee0',1,.55),1.,.08,.12,ds=1)
 M('pilb',('trim_n','#a89c86'),('trim','#f2e8d2'),1.,.1,.2);M('okl',('velv0','#3a2420'),('velv0','#7c1e20'),1.2,.06,.1)
@@ -53,5 +54,26 @@ def build():
         for t in(-1,1): box('okl',0,t*.024-.003,0,.20,.006,.28)
         box('okl',-.1,-.027,0,.008,.054,.28);box('paper1',.002,-.021,0,.186,.042,.262)
         for t in(-.07,.07): box('gold',-.105,-.022,t,.003,.044,.012)
+    # stolik z tykającym zegarem: przy nim nikt gracza nie dosięgnie; wskazówki osobno, pokazują prawdziwą godzinę
+    with obj('zeg',0,0,0):
+        lathe('orzech',0,0,0,[(0,.030),(.060,.034),(.050,.060),(.030,.085),(.024,.120),(.030,.150),(.046,.175),(.050,.200),(.040,.225),(.024,.245),(.020,.300),(.021,.420),(.026,.520),(.036,.560),(.038,.585),(.026,.610),(.024,.640),(.044,.672),(.080,.690),(.082,.697)],18)
+        for k in range(3):
+            a=2*PI*k/3+PI/6;c,q=math.cos(a),math.sin(a);put('orzech',tube_mesh([(c*r_,h_,q*r_) for r_,h_ in((.022,.118),(.060,.110),(.105,.082),(.140,.046),(.168,.020),(.192,.014))],.0165,8,.0105));lathe('gold',c*.196,0,q*.196,[(0,0),(.013,.001),(.0145,.008),(.012,.018),(0,.022)],10)
+        lathe('orzech',0,0,0,[(0,.692),(.150,.694),(.186,.700),(.197,.707),(.200,.714),(.197,.721),(.189,.725),(0,.725)],34);lathe('gold',0,0,0,[(.1905,.7255),(.1885,.7275),(.1860,.7268),(.1850,.7255)],34)
+        zegarek(-.030,.725,-.020,0,.70,3,'orzech','gold',wsk=False)
+        candlestick(.140,.725,.060,.085,3,0.,'brass','candle',.72)
+        # kluczyk do nakręcania zostawiony na blacie
+        put('brass',tube_mesh([(-.085,.7295,.120),(-.045,.7295,.132)],.0028,6));put('brass',tube_mesh([(-.098+.012*math.cos(a),.7295,.116+.009*math.sin(a)) for a in np.linspace(0,2*PI,12)],.0022,5));put('brass',tube_mesh([(-.047,.7295,.128),(-.045,.7295,.136)],.0042,6))
+    for nm_,pt in(('zegg',[(-.0030,-.012),(.0030,-.012),(.0024,.026),(.0070,.033),(0,.052),(-.0070,.033),(-.0024,.026)]),('zegm',[(-.0024,-.016),(.0024,-.016),(.0017,.052),(.0046,.058),(0,.081),(-.0046,.058),(-.0017,.052)])):
+        with obj(nm_,0,0,0): poly('ink',(0,0,0),X,Y,pt)
+    # kieliszek do rzucania i jego kawałki
+    with obj('kiel',0,0,0): lathe('szklo',0,0,0,[(0,.0),(.032,.001),(.033,.003),(.012,.007),(.0045,.014),(.0038,.040),(.0052,.062),(.0045,.078),(.012,.086),(.028,.100),(.0355,.122),(.0365,.146),(.0335,.172),(.0322,.172),(.0350,.146),(.0340,.123),(.027,.103),(.008,.090),(0,.088)],18)
+    with obj('odl',0,0,0): poly('szklo',(0,0,0),X,Y,[(-.016,-.010),(.013,-.014),(.020,.004),(.002,.017)]);poly('szklo',(0,0,-.0012),-X,Y,[(-.020,.004),(-.013,-.014),(.016,-.010),(-.002,.017)][::1])
+    # dziura w żywopłocie: ciemny otwór z połamanych gałązek i liści, można się w nim schować
+    with obj('dziura',0,0,0):
+        qd=np.random.default_rng(77);md=28;ad=np.arange(md)/md*2*PI;xd=.35*(1+.20*(qd.random(md)-.5));yd=.60*(1+.16*(qd.random(md)-.5));poly('black',(0,0,0),X,Y,[(float(xd[i]*math.cos(ad[i])),float(.96+yd[i]*math.sin(ad[i]))) for i in range(md)])
+        for i in range(84):
+            t=qd.random()*2*PI;c,s_=math.cos(t),math.sin(t);r0=1.12+.42*qd.random();r1=.50+.62*qd.random();w=(qd.random()-.5)*.9;c1,s1=math.cos(t+w*.5),math.sin(t+w*.5);put('bark',tube_mesh([(.36*c*r0,.96+.61*s_*r0,-.10),(.36*c1*(r0+r1)*.5,.96+.61*s1*(r0+r1)*.5,.055+.05*qd.random()),(.36*c1*r1,.96+.61*s1*r1,.015+.05*qd.random())],.0062,4,.0022))
+        td=qd.random(260)*2*PI;rd=1.02+.42*qd.random(260);Pd=np.stack([.37*np.cos(td)*rd,.96+.62*np.sin(td)*rd,.0+.05*qd.random(260)],1);Nd=np.stack([np.cos(td)*.5,np.sin(td)*.5,np.ones(260)],1);fluff('hedge',Pd,Nd,330,(.05,.13),.55,3,78)
     probes(-1,1,-1,1,(1.,),2.);z.box=[-1,-1,-1,1,1,1];z.cam=[0,0,0];return z
 if __name__=='__main__': build();finish(.3)

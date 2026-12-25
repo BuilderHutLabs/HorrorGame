@@ -5,7 +5,7 @@ Horror z perspektywy pierwszej osoby (telefon, pionowo). Pałac Zawilskich w Gł
 TERAZ (ruina, księżyc, mgła) i WTEDY (bal maskowy, ostatki, wtorek 24 lutego 1914, śnieg, setki świec).
 Podniesiona latarnia = kula, w której widać i czuć WTEDY (schody całe, drzwi otwarte, staw zamarznięty). Opuszczona = TERAZ.
 Światło kończy się (ładunek 16 s, rośnie po każdej części zegara, odnawia się po opuszczeniu).
-Turoń: rogaty stwór z zapustów, kłapie drewnianą szczęką. W TERAZ niewidzialny (słychać kłapanie, dzwonki, ślady), widać go tylko w kuli. Światło go wabi, ciemność chroni.
+Turoń: rogaty stwór z zapustów, kłapie drewnianą szczęką. W TERAZ to ciemna, zgarbiona sylwetka z popękaną czaszką, żarem w oczodołach i otwartymi żebrami; słychać kłapanie, dzwonki i kroki kopyt. Światło i hałas go wabią, ciemność i bezruch chronią.
 
 ## Prawda (odkrywana stopniowo)
 - Hrabia Ambroży Zawilski zatrzymał zegar o 23:57, żeby jego córka Helena (8 lat, suchoty) nie umarła. Dopóki zegar stoi, trwa bal, nikt nie umiera i nikt nie wychodzi. Obyczaj: Turoń pada i wstaje, wtedy może przyjść wiosna. Tamtej nocy padł i nie zdążył wstać.
@@ -44,7 +44,7 @@ Dziedziniec z[9.5,50], fontanna (0,30), aleja z[50,128], brama z=128. Ogród na 
 
 
 ## Zasady gry (ustalone)
-- "W ŚWIETLE STOJĄ. PO CIEMKU IDĄ." Światło latarni zatrzymuje gości w maskach, ale wabi Turonia. Ciemność chowa przed Turoniem, ale goście wtedy idą. Turoń w TERAZ niewidzialny: kłapanie, dzwonki, ślady szronu; widać go tylko w kuli i w lustrach.
+- "W ŚWIETLE STOJĄ. PO CIEMKU IDĄ." Światło latarni zatrzymuje gości w maskach, ale wabi Turonia. Ciemność chowa przed Turoniem, ale goście wtedy idą. Turoń słyszy bieg, szkło i drzwi: nasłuchuje, przychodzi, węszy, szuka. Po ciemku wyczuwa tylko ruch z bliska. Można kucać, stać bez ruchu, schować się (szafy, konfesjonał, pranie, dziury w żywopłotach), rzucić kieliszek albo uciec do tykającego zegara, przy którym nikt nie łapie. Kto chowa się na jego oczach, tego wyciąga.
 - Karteczki ręką gracza: "Podnieś ją, gdy nie ma drogi. Zgaś ją, gdy usłyszysz kłapanie.", "TU ZAWSZE SKRĘCAM ŹLE", "W ŚWIETLE STOJĄ. PO CIEMKU IDĄ.", "NIE PATRZ NA NICH DWA RAZY".
 - Latarnia 16 s, odnawia się ~14 s po opuszczeniu, po częściach zegara 22/28/34 s. Zgaśnięcie na podłodze tylko-WTEDY = upadek i powrót na ostatni pewny grunt. Złapanie = zdmuchnięta latarnia, pobudka przy ostatnim tykającym zegarze.
 - Wybór na starcie: Zosia mówi do Ciebie [Mama] [Tata].

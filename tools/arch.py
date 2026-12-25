@@ -17,16 +17,34 @@ M('fac',('fac_n',),('fac',),3.4,.28,.55);M('brick',('brick',),('brick','#dcb8a8'
 M('gravel',('gravel','#a4a9ae'),('snow',),3.,.16,.8,u=3.);M('leaves',('leaves',),('snow',),2.4,.10,.8);M('snow',('snow',),('snow',),3.,.8,.8);M('cobble',('cobble',),('snow',W1,.6),2.2,.14,.8);M('flag',('flag',),('flag','#ece6da'),2.4,.22,.32,gl=1)
 M('debris',('debris',),('debris',),1.8,.24,.24);M('mosaic',('mosaic',),('mosaic2',),2.2,.16,.3,gl=1);M('tiles',('tiles','#8d8a80'),('tiles',),1.8,.2,.55,gl=1);M('plank',('plank',),('plank2','#d8b48f'),2.,.10,.2);M('ground',('ground','#93a598'),('snow',),2.6,.09,.8,u=2.6);M('plaster',('plaster','#b9b4ab'),('stucco','#efe6d2'),2.4,.26,.6)
 M('water',('trim','#05080c',1,.05),('trim','#0a1016',1,.1),1.,.02,.05,tr='water');M('icet',('trim','#05080c',1,.05),('trim','#9fb4c4',1,.2),1.,.02,.3,tr='ice');M('ice',('trim','#7a8c9a',1,.2),('trim','#b9cbd8',1,.25),3.,.1,.5,gl=1);M('leaf',('leafs','#54523a'),('leafs','#5f8a3e'),.8,.06,.14,ds=1);M('leafd',('leafs','#4a4632'),('leafs','#3f6a3a'),.8,.05,.10,ds=1);M('bark',('bark','#a8a094'),('bark','#c0a88c'),1.2,.10,.16);M('twig',('bark','#6f675c'),('bark','#8d7a66'),1.2,.08,.12,ds=1);M('trzcina',('leafs','#6b6240'),('leafs','#a8925e'),1.6,.08,.18,ds=1);M('palka',('bark','#5a3a22'),('bark','#6a4426'),.5,.05,.12);M('lisc',('leaves','#dcc6a8'),('snow',),2.4,.10,.8,ds=1);M('hedge',('hedge','#4d5a52',1,1),('hedge','#86a87c'),1.6,.05,.12,sn=1);M('spruce',('leafs','#1e241c'),('leafs','#26382c'),1.,.03,.06,ds=1,sn=1);M('paper',('velv0','#5a5248'),('velv0','#ffb060'),1.,.15,.5,em=1.6,ds=1);M('mirrorP',('mirror_n',W1,1,1,.9),('mirror',W1,1,1,1),1.,.1,.6,sp=1,pm=1);M('winlit',('mirror_n','#26303a',1,1,.6),('velv0','#ffc070'),1.,.04,.3,em=2.2,sp=1);M('candle',('trim_n','#8f8878'),('trim','#ffe9b8'),1.,.4,.8,em=.55);M('crystal',('trim_n','#5c646c',1,.3),('trim','#fff2d8',1,.05),.3,.3,.8,sp=1);M('black',('velv0','#000000'),('velv0','#000000'),1.,.0,.0);M('ink',('velv0','#282420'),('velv0','#30261c'),1.,.04,.04)
-M('mirror',('mirror_n',W1,1,1,.9),('mirror',W1,1,1,1),1.,.12,.6,sp=1);M('glass',('trim_n','#6d7884',1,.4),('trim','#ffd9a0',1,.1),1.,.0,.0,2,tr='glass');M('web',('trim_n','#9aa0a8'),('trim_n','#9aa0a8'),1.,.0,.0,2,tr='web',ds=1);M('rose',('rose',),('rose',),1.,.05,.05,2,em=.9,ds=1)
+M('mirror',('mirror_n',W1,1,1,.9),('mirror',W1,1,1,1),1.,.12,.6,sp=1);M('szklo',('trim','#c8d4dc',1,.05),('trim','#fff2d8',1,.05),1.,.0,.0,tr='szk');M('glass',('trim_n','#6d7884',1,.4),('trim','#ffd9a0',1,.1),1.,.0,.0,2,tr='glass');M('web',('trim_n','#9aa0a8'),('trim_n','#9aa0a8'),1.,.0,.0,2,tr='web',ds=1);M('rose',('rose',),('rose',),1.,.05,.05,2,em=.9,ds=1)
 M('gwiaz',('gwiaz_n',),('gwiaz',),3.0,.16,.34);M('coff',('coff_n',),('coff','#fff4e2'),2.4,.26,.70);M('dial',('dial_n',),('dial',),1.,.2,.6,em=.30)
 M('sunf',('sunf_n',),('sunf',),1.,.1,.25)
 M('starv',('starv_n',),('starv',),3.4,.10,.22);M('paint1',('paint1','#66625a'),('paint1',),1.,.10,.22);M('paint3',('paint3','#66625a'),('paint3',),1.,.10,.22);M('posk',('posk_n',),('posk',),1.8,.16,.34,gl=1);M('poch',('poch_n',),('poch',),1.5,.16,.34,gl=1);M('kotara',('kotara_n',),('kotara',),1.55,.12,.30);M('fresk',('fresk_n',),('fresk',),1.,.2,.4);M('plyta',('plyta_n','#8d8a86'),('plyta',),1.,.07,.18);M('chor',('chor_n',),('chor',),1.,.16,.34,ds=1);M('cyna',('iron_n','#c2c8cc',1,1,.6),('trim','#dcdde0',1,.42,1),.8,.2,.5,sp=1)
 _pc={}
+DY_={'Rockingchair_01':-.103}   # model, którego płozy nie sięgają zera
 STAT={};CNT={}
+def sufit(x,z,y,era=2,mx=9.):
+    """najniższa powierzchnia nad punktem (x,z) powyżej y: do niej sięga łańcuch"""
+    b=None
+    for p in cur().parts:
+        if not p['era']&era or p['mode']=='H' or p.get('obj'): continue
+        P=p['pos'];lo=P.min(0);hi=P.max(0)
+        if x<lo[0]-1e-6 or x>hi[0]+1e-6 or z<lo[2]-1e-6 or z>hi[2]+1e-6 or hi[1]<y+.01 or lo[1]>y+mx: continue
+        A,B,C=(P[p['idx'][:,k]] for k in(0,1,2));d=(B[:,0]-A[:,0])*(C[:,2]-A[:,2])-(C[:,0]-A[:,0])*(B[:,2]-A[:,2]);k=np.abs(d)>1e-9
+        if not k.any(): continue
+        A,B,C,d=A[k],B[k],C[k],d[k];u=((x-A[:,0])*(C[:,2]-A[:,2])-(C[:,0]-A[:,0])*(z-A[:,2]))/d;v=((B[:,0]-A[:,0])*(z-A[:,2])-(x-A[:,0])*(B[:,2]-A[:,2]))/d;q=(A[:,1]+u*(B[:,1]-A[:,1])+v*(C[:,1]-A[:,1]))[(u>=-1e-6)&(v>=-1e-6)&(u+v<=1+1e-6)];q=q[(q>y+.01)&(q<y+mx)]
+        if len(q) and(b is None or q.min()<b): b=float(q.min())
+    return b
+def wieszak(m,x,z,y0,y1,era,r=.018):
+    """łańcuch od y0 do sufitu y1 z rozetą"""
+    n=max(1,int((y1-y0)/.075));lathe(m,x,y0,z,[(r*.55,0),(r*.55,y1-y0)],5,era)
+    for i in range(0,n): lathe(m,x,y0+(i+.5)*(y1-y0)/n-.022,z,[(r*.5,0),(r*1.25,.012),(r*1.25,.032),(r*.5,.044)],5,era)
+    lathe(m,x,y1-.10,z,[(.012,0),(.03,.012),(.045,.045),(.10,.075),(.125,.10)],12,era)
 def prop(n,x,y,z,ry=0,s=1.,era=3,tN='#a89f92',tT=W1,met=0,rx=0,rz=0,rN=1.3,rT=1.,sol=None,only=None,ds=0,key=None,clip=None):
     """model Poly Haven jako część strefy; sol=(pół-x,pół-z,wys)"""
     if n not in _pc: _pc[n]=np.load(W+'p/'+n+'.npz',allow_pickle=True)
-    d=_pc[n]
+    d=_pc[n];y=y+DY_.get(n,0)*s
     for i in range(int(d['M'].max())+1):
         if only is not None and i not in only: continue
         t=d['I'][d['M']==i]
@@ -151,16 +169,22 @@ def flight(x0,x1,z0,z1,y0,y1,n,axis,m='mwhite',era=3,run=None,runw=1.6,fl=True,s
             if axis==2: a,b=z0+(z1-z0)*i/n,z0+(z1-z0)*j/n;ramp(x0,x1,min(a,b),max(a,b),ya if a<b else yb,yb if a<b else ya,2,e,'stone')
             else: a,b=x0+(x1-x0)*i/n,x0+(x1-x0)*j/n;ramp(min(a,b),max(a,b),z0,z1,ya if a<b else yb,yb if a<b else ya,1,e,'stone')
 def candlestick(x,y,z,h=.24,era=2,I=1.,m='brass',c='candle',s=1.):
-    lathe(m,x,y,z,[(.05*s,0),(.052*s,.01),(.02*s,.03),(.012*s,.06),(.018*s,h*.55),(.012*s,h*.8),(.03*s,h),(.012*s,h)],7,era);lathe(c,x,y+h,z,[(.011,0),(.011,.13),(0,.135)],6,era)
+    lathe(m,x,y,z,[(.050*s,0),(.053*s,.004),(.052*s,.010),(.043*s,.014),(.024*s,.024),(.013*s,.040),(.011*s,.055),(.019*s,.064),(.011*s,.074),(.012*s,h*.45),(.018*s,h*.56),(.017*s,h*.62),(.010*s,h*.72),(.010*s,h-.022),(.017*s,h-.014),(.030*s,h-.004),(.031*s,h),(.014*s,h-.002)],14,era);lathe(c,x,y+h-.004,z,[(.0115,0),(.0110,.120),(.0095,.131),(.006,.133),(0,.131)],9,era)
     if era&2: lit(x,y+h+.16,z,I)
 def candelabra(x,y,z,h=.55,arms=4,r=.17,era=2,I=1.,m='gold',ry=0,both=True):
     """kandelabr stołowy lub stojący (h>1.2)"""
-    e=3 if both else era;k=max(1.,h*1.1);lathe(m,x,y,z,[(.075*k,0),(.078*k,.015),(.03*k,.05),(.016*k,.10*h/.55),(.03*k,h*.35),(.016*k,h*.5),(.032*k,h*.72),(.014*k,h*.82),(.014*k,h)],9,e)
+    # toczona noga z gałkami, liście pod ramionami, miseczki z rantem; dość boków, żeby z bliska nie było kantów
+    e=3 if both else era;k=max(1.,h*1.1);n=16 if h<1.2 else 20;f=lambda t:h*t
+    lathe(m,x,y,z,[(.075*k,0),(.080*k,.005),(.080*k,.012),(.070*k,.018),(.058*k,.022),(.040*k,.034),(.024*k,.052),(.018*k,max(.075,f(.13))),(.026*k,max(.088,f(.155))),(.026*k,max(.096,f(.17))),(.015*k,max(.110,f(.20))),
+        (.018*k,f(.27)),(.029*k,f(.35)),(.031*k,f(.39)),(.024*k,f(.45)),(.014*k,f(.50)),(.013*k,f(.60)),(.022*k,f(.65)),(.033*k,f(.70)),(.034*k,f(.735)),(.026*k,f(.78)),(.015*k,f(.82)),(.012*k,f(.88)),(.0125*k,h+.058)],n,e)
     P=[(x,z)]+[(x+r*math.cos(ry+i*2*PI/arms),z+r*math.sin(ry+i*2*PI/arms)) for i in range(arms)]
     for i,(a,b) in enumerate(P):
         t=y+h+(.06 if i==0 else 0)
-        if i: put(m,tube_mesh(flora((x,y+h*.80,z),((x+a)/2,y+h*.80-r*.5,(z+b)/2),(a,y+h*.80-r*.35,b),(a,y+h,b),9),.010*k**.5,5,.007*k**.5),era=e)
-        lathe(m,a,t-.004,b,[(.008,0),(.030,.010),(.034,.018),(.011,.022),(.013,.045)],7,e);lathe('candle',a,t+.03,b,[(.0105,0),(.0105,.13),(0,.135)],5,era);lit(a,t+.205,b,I) if era&2 else None
+        if i:
+            put(m,tube_mesh(flora((x,y+h*.75,z),((x+a)/2,y+h*.80-r*.52,(z+b)/2),(a,y+h*.80-r*.38,b),(a,y+h+.004,b),13),.0105*k**.5,8,.0070*k**.5),era=e)
+            # zawinięty listek na grzbiecie ramienia
+            u,w=(a-x)/r,(b-z)/r;q_=A3(x+u*r*.52,y+h*.80-r*.285,z+w*r*.52);S=[q_+A3(u,0,w)*(.020*k**.5*math.cos(v)*(1-v/7.5))+Y*(.020*k**.5*math.sin(v)*(1-v/7.5)) for v in np.linspace(-.4,5.2,11)];put(m,tube_mesh(S,.0040*k**.5,5,.0026*k**.5),era=e)
+        lathe(m,a,t-.006,b,[(.006,0),(.014,.004),(.029,.011),(.0355,.017),(.0360,.021),(.030,.0205),(.014,.018),(.0125,.024),(.0155,.036),(.0150,.046),(.0115,.047)],12,e);lathe('candle',a,t+.03,b,[(.0110,0),(.0106,.121),(.0092,.131),(.0055,.133),(0,.131)],8,era);lit(a,t+.205,b,I) if era&2 else None
 def flora(P0,P1,P2,P3,n=14): t=np.linspace(0,1,n)[:,None];P=[np.asarray(p,float) for p in(P0,P1,P2,P3)];return (1-t)**3*P[0]+3*(1-t)**2*t*P[1]+3*(1-t)*t*t*P[2]+t**3*P[3]
 def tube_mesh(P,r,n=6,r1=None):
     P=np.asarray(P,float);k=len(P);T=np.gradient(P,axis=0);T=nz(T);ref=A3(0,1,0) if abs(T[0][1])<.9 else A3(1,0,0);B=nz(np.cross(T,ref));N=np.cross(B,T);pos=[];nn=[];uv=[];I=[];R=np.linspace(r,r1 if r1 is not None else r,k)
@@ -188,7 +212,7 @@ def chandelier(x,y,z,R=1.2,tiers=((1.,12),(.6,6)),era=2,I=1.,chain=1.5,tf=None,m
     for ti,(rr,n) in enumerate(tiers):
         y0=R*(.30+.42*ti);rad=R*rr
         for i in range(n):
-            a=i*2*PI/n+ti*PI/n;d=A3(math.cos(a),0,-math.sin(a));P=flora(d*R*.08+Y*y0,d*rad*.45+Y*(y0-R*.34),d*rad*1.02+Y*(y0-R*.30),d*rad+Y*(y0+R*.05),11);ms.append(tube_mesh(P,.016*R+.004,5,.010*R+.003))
+            a=i*2*PI/n+ti*PI/n;d=A3(math.cos(a),0,-math.sin(a));P=flora(d*R*(.08 if ti<2 else .035)+Y*y0,d*rad*.45+Y*(y0-R*.34),d*rad*1.02+Y*(y0-R*.30),d*rad+Y*(y0+R*.05),11);ms.append(tube_mesh(P,.016*R+.004,5,.010*R+.003))
             e=P[-1];ms.append(move(lathe_mesh([(.012,0),(.045,.012),(.050,.022),(.014,.028),(.016,.06)],7),*e));cs.append(move(lathe_mesh([(.011,.05),(.011,.17),(0,.175)],5),*e));fl.append(e+Y*.20)
             for k in range(3): kr.append(e-Y*(.05+.055*k))
             b=(i+1)*2*PI/n+ti*PI/n;e2=A3(math.cos(b),0,-math.sin(b))*rad+Y*(y0+R*.05)
@@ -198,7 +222,7 @@ def chandelier(x,y,z,R=1.2,tiers=((1.,12),(.6,6)),era=2,I=1.,chain=1.5,tf=None,m
     ms=merge(ms);cs=merge(cs);kr=drops(kr,.034*cr*(R/1.2)**.5) if cr else None;f=tf or(lambda q:q)
     put(m,f(ms),x,y,z,era=era);put('candle',f(cs),x,y,z,era=era)
     if kr is not None: put('crystal',f(kr),x,y,z,era=era)
-    if chain: lathe(m,x,y+H,z,[(.018,0),(.018,chain)],5,era)
+    if chain: c_=sufit(x,z,y+H*1.04,era);wieszak(m,x,z,y+H,c_ if c_ and c_<y+H+chain+1.5 else y+H+chain,era)
     if lights and era&2:
         for e in fl: lit(x+e[0],y+e[1],z+e[2],I)
 def sconce(O,N,era=2,arms=3,I=.8,m='gold',s=1.):

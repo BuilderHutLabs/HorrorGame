@@ -20,7 +20,7 @@ export async function garden(X){const {G,W,A,L,p,H,PI,bg,cl}=X;let part=G.f.b5||
  await G.until(()=>p.z<-10.1);
  // ---------- sala balowa w ruinie: po ciemku tańczą dalej ----------
  A.clear();X.cp(0,1.6,-10.9,0);ui.card('Sala balowa');S.music(null,{fade:3});W.need('gar');G.quiet=1;
- D=await dancers(X,[['pair1',.02,8.4,4.7],['pair2',.21,8.1,4.5],['pair3',.40,8.5,4.8],['pair1',.60,8.2,4.6],['pair2',.80,8.4,4.7],['pair3',.12,4.2,2.3],['pair1',.62,4.3,2.4]]);
+ D=await dancers(X,[['pair1',.02,8.4,4.7],['pair2',.21,8.1,4.5],['pair3',.40,8.5,4.8],['pair1',.60,8.2,4.6],['pair2',.80,8.4,4.7],['pair3',.12,4.2,2.3],['pair1',.62,4.3,2.4]]);for(const m of D.D)m.sh=[9,3.4,.85];
  X.guests([['vol1',-11.3,-13.2],['dom2',11.,-14.4],['vol4',-11.4,-22.4]],{face:1,range:0});X.guests([['vol3',-5.6,-22.6],['vol2',5.,-22.8]],{act:true,range:9,sp:.9});
  G.guide('Wyjdź do ogrodu',[[1.9,-14.4],[1.8,-20.],[0,-24.7],[0,-27]]);bg(async()=>{await G.until(()=>L.up&&L.r>2);S.cue('reveal');G.shock=.3;await G.wait(.8);ui.tip('Co chwilę stoją w innym miejscu.',4);});
  await G.until(()=>W.cur==='gar'&&p.z<-27.3);G.f.b5=part=1;G.save(5);}
@@ -28,12 +28,13 @@ export async function garden(X){const {G,W,A,L,p,H,PI,bg,cl}=X;let part=G.f.b5||
  const mz=W.Z.gar?.J||(await W.need('gar')).J,mm=mz.extra.find(e=>e[0]==='maze'),cell=(i,j)=>[mm[1]+mm[3]*(i+.5),mm[2]+mm[3]*(j+.5)],PT=mm[7].map(q=>cell(...q)),RT=mm[8].map(q=>cell(...q)),ed=(a,b)=>{const e=mm[6].find(e=>e[2]===(a[0]!==b[0]?0:1)&&e[0]===Math.min(a[0],b[0])&&e[1]===Math.min(a[1],b[1]));return e?e[3]:3;},cp=mm[7],gap=[];for(let i=1;i<cp.length;i++)if(ed(cp[i-1],cp[i]))gap.push([i-1,ed(cp[i-1],cp[i])]);
  if(part<2){D.on=0;A.clear();W.D.gar.slam=1;W.shut('gar',1);S.at('trzask',{x:0,y:3,z:-25.8},{vol:.9,ref:5});G.quiet=0;X.cp(0,1.6,-28.6,0);ui.card('Ogród');S.music('groza',{vol:.35,fade:5});
  X.sheet('labirynt',4.6,1.5,-41.585,0);G.guide('Przejdź przez labirynt do stawu',[[0,-34.4],[0,-38.2],[1.75,-41.2],...PT,[-1.75,-71.2]]);
- await G.until(()=>p.z<-40.6);X.cp(1.75,0,-41.1,0);S.at('chichot',{x:-6,y:1.4,z:-52},{vol:.9,ref:9});
+ await G.until(()=>p.z<-40.6);X.rz.auto=1;X.cp(1.75,0,-41.1,0);S.at('chichot',{x:-6,y:1.4,z:-52},{vol:.9,ref:9});
  const far=PT[gap[2][0]],mid=PT[gap[1][0]+2],T=await A.spawn(far[0],far[1],0,PT.slice(gap[1][0]+1,gap[3][0]+1).filter((_,i)=>i%2===0).map(q=>[...q,1.1]),{see:11,run:2.85,sp:1.2});
  X.guests([['vol2',...cell(2,4),0],['dom2',...cell(6,6),0],['vol1',...cell(9,3),0],['vol3',...cell(8,0),0]],{act:true,range:9.5,sp:.92,foot:'sn'});
+ bg(async()=>{const L_=mz.extra.filter(e=>e[0]==='hide');await G.until(()=>p.z<-70||L_.some(e=>H(p.x-e[1],p.z-e[3])<4.4&&W.los(p.x,p.z,e[1]+Math.sin(e[4])*.6,e[3]+Math.cos(e[4])*.6,1.2,1)));if(p.z>-70)A.raz('dziura','W takiej dziurze można się schować.',5);});
  let tp=0;bg(()=>G.until(()=>{for(const[i,e]of gap){const q=PT[i];if(H(p.x-q[0],p.z-q[1])<1.8){if(e===1&&!L.up&&!(tp&1)){tp|=1;ui.tip('Te ciernie wyrosły później. Wtedy było tu przejście.',5);}if(e===2&&L.up&&!(tp&2)){tp|=2;ui.tip('Ten żywopłot dawno usechł. Zgaś światło.',5);}}}return p.z<-70;}));
- bg(async()=>{for(const i of[gap[1][0],gap[1][0]+3,gap[3][0]]){const q=PT[i];await G.until(()=>H(p.x-q[0],p.z-q[1])<1.5);if(p.z>-70)X.cp(q[0],0,q[1],p.yaw,1);}});
- await G.until(()=>p.z<-70.7);A.kill();A.clear();G.f.b5=part=2;G.save(5);S.music(null,{fade:4});}else{W.D.gar.to=W.D.gar.open=0;W.D.gar.lock=1;}
+ bg(async()=>{for(const i of[gap[1][0],gap[1][0]+3,gap[3][0]]){const q=PT[i];await G.until(()=>H(p.x-q[0],p.z-q[1])<1.5);if(p.z>-70)X.cp(q[0],0,q[1],p.yaw);}});
+ await G.until(()=>p.z<-70.7);X.rz.auto=0;A.kill();A.clear();G.f.b5=part=2;G.save(5);S.music(null,{fade:4});}else{W.D.gar.to=W.D.gar.open=0;W.D.gar.lock=1;}
  X.cp(-1.3,0,-71.6,-.1);
  // ---------- staw: lód jest tylko w świetle, a pod lodem są oni ----------
  ui.card('Staw');G.guide('Idź po lodzie do altany',[[0,-74.4],[0,-84],[0,-93.4],[0,-96.2]]);bg(async()=>{await G.until(()=>p.z<-73.6);if(!L.up)ui.tip('Wtedy był tu lód.',4);});
@@ -64,8 +65,10 @@ export async function garden(X){const {G,W,A,L,p,H,PI,bg,cl}=X;let part=G.f.b5||
 // Hrabia: idzie Twoim śladem, a razem z nim idzie złote światło. W tym świetle wszystko jest całe.
 async function hunter(X,x,y,z,o={}){const {G,p,H,cl,PI}=X,c=await G.act('count',x,y,z,0,'idle',2),C={c,x,y,z,on:0,R:o.R||4.8,T:[],ry:0,sd:0,d:99,k:1};C.put=(x,y,z)=>{Object.assign(C,{x,y,z,T:[[p.x,p.y,p.z]]});c.o.position.set(x,y,z);if(G.gold)Object.assign(G.gold,{x,y,z,R:.01,k:0});};G.gold={x,y,z,R:.01,k:0};C.put(x,y,z);
  c.tick=dt=>{const g=G.gold;if(!g||C.end)return;g.R+=(C.R-g.R)*Math.min(1,dt*1.1);g.k+=(C.k-g.k)*Math.min(1,dt*1.4);const l=C.T[C.T.length-1]||[1e3,0,0];if(H(l[0]-p.x,l[2]-p.z)>.5||Math.abs(l[1]-p.y)>.35)C.T.push([p.x,p.y,p.z]);const d=C.d=H(p.x-C.x,p.z-C.z)+Math.abs(p.y-C.y)*1.3;let s=0;
-  if(C.on&&!G.dead&&!G.falling){s=cl(.5+d*.21,1.2,C.hi||2.5)*(opt.calm?.7:1);let m=s*dt;while(m>0&&C.T.length){const q=C.T[0],a=q[0]-C.x,b=q[1]-C.y,e=q[2]-C.z,n=Math.hypot(a,b,e);if(n<=m){[C.x,C.y,C.z]=q;m-=n;if(C.T.length>1)C.T.shift();else break;}else{C.x+=a/n*m;C.y+=b/n*m;C.z+=e/n*m;m=0;if(H(a,e)>.02)C.ry=Math.atan2(a,e);}}C.sd+=s*dt;if(C.sd>.78){C.sd=0;S.at('st',{x:C.x,y:C.y+.1,z:C.z},{vol:.7,ref:4,rate:.85,occ:0});}}
-  if(d<3.4)C.ry=Math.atan2(p.x-C.x,p.z-C.z);c.play(s?(d<2.8?'reach':'walk'):C.clip||'idle',.3,s?Math.max(.8,s/1.327):1);c.o.position.set(C.x,C.y,C.z);c.o.rotation.y+=wr(C.ry-c.o.rotation.y)*Math.min(1,dt*6);g.x=C.x;g.y=C.y;g.z=C.z;G.fearMin=C.on?cl(1-d/9,0,1)*.7:0;if(C.on&&d<1.1&&!G.dead)G.caught('count',c);};return C;}
+  // po złapaniu rusza dopiero, kiedy gracz zrobi pierwszy krok
+  if(C.sl&&!G.dead&&H(p.x-C.sl[0],p.z-C.sl[1])>.7)C.sl=null;
+  if(C.on&&!C.sl&&!G.dead&&!G.falling){s=cl(.5+d*.21,1.2,C.hi||2.5)*(opt.calm?.7:1);let m=s*dt;while(m>0&&C.T.length){const q=C.T[0],a=q[0]-C.x,b=q[1]-C.y,e=q[2]-C.z,n=Math.hypot(a,b,e);if(n<=m){[C.x,C.y,C.z]=q;m-=n;if(C.T.length>1)C.T.shift();else break;}else{C.x+=a/n*m;C.y+=b/n*m;C.z+=e/n*m;m=0;if(H(a,e)>.02)C.ry=Math.atan2(a,e);}}C.sd+=s*dt;if(C.sd>.78){C.sd=0;S.at('st',{x:C.x,y:C.y+.1,z:C.z},{vol:.7,ref:4,rate:.85,occ:0});}}
+  if(d<3.4)C.ry=Math.atan2(p.x-C.x,p.z-C.z);c.play(s?(d<2.8?'reach':'walk'):C.sl?'open':C.clip||'idle',.3,s?Math.max(.8,s/1.327):1);c.o.position.set(C.x,C.y,C.z);c.o.rotation.y+=wr(C.ry-c.o.rotation.y)*Math.min(1,dt*6);g.x=C.x;g.y=C.y;g.z=C.z;G.fearMin=C.on?cl(1-d/9,0,1)*.7:0;if(C.on&&d<1.1&&!G.dead)G.caught('count',c);};return C;}
 // ---------- 6. Bal ----------
 export async function ball(X){const {G,W,A,L,p,H,PI,bg,cl}=X;const say=(id,o)=>G.line(id,o);let part=G.f.b6||0;
  if(!part){X.doors(['gar','ves']);await Promise.all([W.need('ball'),W.need('gar')]);if(X.fresh)await G.place(0,1.6,-27.4,PI,['gar','ball']);W.open('gar',1);S.waltz();G.setFull(true);L.have=true;L.up=false;ui.veil(0,1.2);ui.play(1);S.music(null,{fade:1});X.cp(0,1.6,-24.2,PI,1);
@@ -101,7 +104,7 @@ export async function ball(X){const {G,W,A,L,p,H,PI,bg,cl}=X;const say=(id,o)=>G
   const ld=lead(X,T,R,{sp:2.05,hi:3.,far:5.8,at:i=>{if(i===1)W.open('ves');if(i===2)W.open('ball');if(i===17)W.open('tow');}});bg(()=>G.until(()=>{G.gp=[T.x,null,T.z];return p.x<-10.6&&p.y>7;}));
   // punkty powrotu: [warunek, punkt, gdzie Hrabia, od którego punktu Turoń]
   let k=0;const CP=[[()=>p.z>-6.9&&p.y<2,[0,1.6,-7.4,PI],[0,1.6,-17.5],2],[()=>p.y>4.4&&p.z<-3.6,[0,4.6,-4.9,PI/2],[-2.8,1.6,3.2],12]];let cur=[null,X.G.cp,[11.2,1.92,-17.75],0];
-  bg(()=>G.until(()=>{const q=CP[k];if(!q)return true;if(q[0]()){cur=q;k++;X.cp(...q[1],1);}return false;}));G.oncaught=()=>{C.put(...cur[2]);ld.set(cur[3],cur[1][1]);C.on=1;G.gp=null;};G.onfell=()=>ld.back();
+  bg(()=>G.until(()=>{const q=CP[k];if(!q)return true;if(q[0]()){cur=q;k++;X.cp(...q[1],1);}return false;}));G.oncaught=()=>{C.put(...cur[2]);C.sl=[p.x,p.z];ld.set(cur[3],cur[1][1]);C.on=1;G.gp=null;};G.onfell=()=>ld.back();
   bg(async()=>{await G.until(()=>p.z<2.6&&p.y>1.9&&p.z>-1);ui.tip('Turoń zna te stopnie. Trzymaj się śladów.',5);});
   await G.until(()=>p.x<-10.7&&p.y>7);G.oncaught=G.onfell=null;W.D.tow.slam=1;W.shut('tow',1);S.at('trzask',{x:-9.7,y:9,z:-4.8},{vol:1.2,ref:5});G.shake=.4;C.on=0;C.end=1;G.goal('');G.gp=null;S.music(null,{fade:3});G.fearMin=0;await G.until(dt=>(G.gold.R-=dt*6)<=0);G.gold=null;G.rm(C.c);for(let i=0;i<3;i++){await G.wait(.7);S.at('puka',{x:-9.7,y:9,z:-4.8},{vol:1.2,ref:4});G.shake=.2;}delete G.f.prints;G.f.b6=part=2;G.save(6);}
  // ---------- pracownia, strych, wieża ----------
@@ -110,8 +113,8 @@ export async function ball(X){const {G,W,A,L,p,H,PI,bg,cl}=X;const say=(id,o)=>G
   G.guide('Wejdź na wieżę krętymi schodami',[[-15.6,-3.4],[-18.6,-2.4],[-19.5,-2.6]]);await G.until(()=>p.y>13.7);
   // strych
   A.kill();X.cp(-17.6,14.2,-1.9,-PI/2);T=await A.spawn(-13.,-1.8,14.2,null,{calm:true,era:3,nofl:1});T.mode='go';T.go=[-13.,-1.8];T.ry=-PI/2;const ld=lead(X,T,[[-13,-1.8],[-8,-1.8],[-4.4,-1.8],[-2.7,-1.4],[-2.5,1.],[-2.3,2.7]],{sp:1.8,far:4.4});G.goal('Idź za Turoniem',[-13,null,-1.8]);bg(()=>G.until(()=>{if(A.turon===T)G.gp=[T.x,null,T.z];return p.z>3.2||p.y>15;}));
-  await G.until(()=>p.x>-5.8);X.cp(p.x,14.2,cl(p.z,-2.6,-1.2),-PI/2,1);X.snuff(1);L.ban=1;L.out=true;const C=await hunter(X,-17.4,14.2,-2.2);C.clip='open';G.look(-17.4,15.7,-2.2,1.);S.play('cue_reveal',{vol:1});G.shock=.4;S.music('final',{vol:.8,fade:1});await say('h14',{o:C.c.o,ref:9});C.on=1;C.hi=2.7;G.oncaught=()=>{C.put(-15.5,14.2,-1.9);C.on=1;};W.open('att');G.guide('Uciekaj na wieżę',[[-2.6,.6],[-2.3,2.6],[-2.35,4.6],[-2.35,8.4,16.6],[2.3,8.5,19],[2.35,3.75,21.4],[-.1,4.4,21.4]]);
-  bg(async()=>{await G.until(()=>p.z>3.7);A.kill();W.D.att.slow=.7;});await G.until(()=>p.y>16.4);X.cp(-2.3,16.6,8.5,-PI/2,1);G.oncaught=()=>{C.put(-2.3,14.2,3.6);C.on=1;};
+  await G.until(()=>p.x>-5.8);X.cp(p.x,14.2,cl(p.z,-2.6,-1.2),-PI/2,1);X.snuff(1);L.ban=1;L.out=true;const C=await hunter(X,-17.4,14.2,-2.2);C.clip='open';G.look(-17.4,15.7,-2.2,1.);S.play('cue_reveal',{vol:1});G.shock=.4;S.music('final',{vol:.8,fade:1});await say('h14',{o:C.c.o,ref:9});C.on=1;C.hi=2.7;G.oncaught=()=>{C.put(-15.5,14.2,-1.9);C.sl=[p.x,p.z];C.on=1;};W.open('att');G.guide('Uciekaj na wieżę',[[-2.6,.6],[-2.3,2.6],[-2.35,4.6],[-2.35,8.4,16.6],[2.3,8.5,19],[2.35,3.75,21.4],[-.1,4.4,21.4]]);
+  bg(async()=>{await G.until(()=>p.z>3.7);A.kill();W.D.att.slow=.7;});await G.until(()=>p.y>16.4);X.cp(-2.3,16.6,8.5,-PI/2,1);G.oncaught=()=>{C.put(-2.3,14.2,3.6);C.sl=[p.x,p.z];C.on=1;};
   await G.until(()=>p.y>21.1&&p.x<1.7);G.oncaught=null;C.on=0;C.end=1;G.fearMin=0;C.T=[];S.music(null,{fade:4});G.goal('Włóż klucz w zegar',[-.1,null,5.6]);bg(()=>G.until(dt=>{const g=G.gold;if(!g)return true;if(C.end!==1)return true;const tx=2.35,tz=3.85;if(C.y<21.3){C.y=Math.min(21.4,C.y+dt*1.6);C.x+=(tx-C.x)*Math.min(1,dt*1.4);C.z+=(tz-C.z)*Math.min(1,dt*1.4);}g.x=C.x;g.y=C.y;g.z=C.z;C.c.o.position.set(C.x,C.y,C.z);C.c.o.rotation.y=-PI/2;return false;}));
   // mechanizm
   const Z=W.Z.tow,O=Z.objs,M={sp:0,t:0,b:0,a:0};const mech=dt=>{M.t+=dt;const s=M.sp*dt;O.g0.rotation.z+=s*.5;O.g1.rotation.z-=s*1.3;O.g2.rotation.z-=s*1.08;O.g3.rotation.z+=s*.75;O.g4.rotation.z-=s*.93;O.pend.rotation.z=.15*Math.min(1,M.sp*1.4)*Math.sin(M.t*3.14);M.a*=Math.exp(-dt*.55);O.bell.rotation.z=M.a*.34*Math.sin(M.t*2.9);O.clap.rotation.z=M.a*.5*Math.sin(M.t*2.9-.6);return M.off;};bg(()=>G.until(mech));

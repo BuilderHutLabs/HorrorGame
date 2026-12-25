@@ -10,11 +10,11 @@ export function loadChar(name){if(CA.has(name))return CA.get(name);const p=bin(`
  J.raw=b.slice(o);return J;});CA.set(name,p);return p;}
 const v=new V3();
 export class Char{ // jedna postać w scenie
- constructor(J,era=2,pose){this.J=J;const sk=!!J.m[0].sk;const hand=J.name==='hand';this.m=charMat(era,sk,!hand);this.o=new THREE.Mesh();this.o.userData={ch:this.m,era};this.o.matrixAutoUpdate=true;if(!hand){this.o.layers.enable(3);this.sh=blob(era);this.o.add(this.sh);}this.pose(pose||J.m[0].n);this.vis=true;this.set(1);}
+ constructor(J,era=2,pose){this.J=J;const sk=!!J.m[0].sk;const hand=J.name==='hand';this.m=charMat(era,sk,!hand,J.name==='turon');this.o=new THREE.Mesh();this.o.userData={ch:this.m,era};this.o.matrixAutoUpdate=true;if(!hand){this.o.layers.enable(3);this.sh=blob(era);this.o.add(this.sh);}this.pose(pose||J.m[0].n);this.vis=true;this.set(1);}
  pose(n){const g=this.J.g[n]||Object.values(this.J.g)[0];this.pn=n;this.o.geometry=g.g;const u=this.m.u;u.uLo.value.copy(g.lo);u.uSz.value.copy(g.sz);u.uUm.value.set(g.um,1);if(this.sh&&g.fp){const[x,z,a,b]=g.fp;this.sh.position.set(x,.012,z);this.sh.scale.set(a*1.55+.10,1,b*1.55+.10);}}
  at(x,y,z,ry,Z){this.o.position.set(x,y,z);this.o.rotation.y=ry;if(Z){this.Z=Z;this.m.zone(Z);this.light();}return this;}
  light(h=1.15){const p=this.o.position,P=this.m.u.uP.value;if(!this.Z)return;this.Z.probe(p.x,p.y+h,p.z,P);const x=P[2].z-P[3].z,y=P[0].z-P[1].z,z=P[4].z-P[5].z,l=Math.hypot(x,y,z),s=P.reduce((a,q)=>a+q.z,1e-6);this.m.u.uKd.value.set(x/(l+1e-6),y/(l+1e-6),z/(l+1e-6),Math.min(.85,l/s*3.2));}
- set(vr){const m=this.m.mats[vr];this.o.visible=this.vis&&!!m&&this.m.u.uDis.value<1;if(m)this.o.material=m;if(this.sh)this.sh.visible=this.m.u.uDis.value<.35;}
+ set(vr){const m=this.m.mats[vr];this.o.visible=this.vis&&!!m&&this.m.u.uDis.value<1&&(vr||this.m.era!==2||this.m.u.uSha.value.x>.004);if(m)this.o.material=m;if(this.sh)this.sh.visible=this.m.u.uDis.value<.35;}
 }
 
 // ---------- postać ze szkieletem i klipami ruchu ----------
@@ -30,12 +30,18 @@ export class Actor extends Char{
 // ---------- Turoń: ruch liczony w biegu ----------
 const E=new THREE.Euler(),qa=new THREE.Quaternion(),ta=new M4(),tb=new M4();
 export class Turon extends Char{
- constructor(J,era=2){super(J,era,'a');this.pv=J.pv.map(p=>new V3(...p));this.ph=0;this.sp=0;this.jaw=0;this.jv=0;this.yaw=0;this.pit=0;this.rol=0;this.rear=0;this.t=0;this.low=0;this.ty=0;this.tp=0;this.m.u.uSw.value.x=.05;this.sn=0;}
+ constructor(J,era=2){super(J,era,'a');this.pv=J.pv.map(p=>new V3(...p));this.ph=0;this.sp=0;this.jaw=0;this.jv=0;this.yaw=0;this.pit=0;this.rol=0;this.rear=0;this.t=0;this.low=0;this.ty=0;this.tp=0;this.m.u.uSw.value.x=.05;this.rr=0;this.jh=0;this.hn=0;this.hu=0;this.rl=0;this.tw=[0,0,0];this.tg=[0,0,0];this.tn=1.5;this.tq=0;}
  bn(i,par,x,y,z,tx=0,ty=0,tz=0){const p=this.pv[i],B=this.m.u.uBn.value;E.set(x,y,z,'YXZ');qa.setFromEuler(E);ta.makeRotationFromQuaternion(qa);tb.makeTranslation(-p.x,-p.y,-p.z);ta.multiply(tb);tb.makeTranslation(p.x+tx,p.y+ty,p.z+tz);ta.premultiply(tb);if(par>=0)ta.premultiply(B[par]);B[i].copy(ta);}
  snap(){this.jv=1;}
- up(dt,speed=0){this.t+=dt;const t=this.t;this.sp+=(speed-this.sp)*Math.min(1,dt*6);const s=this.sp,a=cl(s/2.2,0,1);this.ph+=dt*(1.2+s*2.5)*(s>.03?1:.0);const ph=this.ph,S=Math.sin,C=Math.cos;if(this.jv>0){this.jv-=dt*2.6;}const j=this.jv>0?(this.jv>.28?cl((1-this.jv)*2.2,0,1)*.62:cl((this.jv-.16)/.12,0,1)*.62):.05+.04*S(t*1.7);this.jaw+=(j-this.jaw)*Math.min(1,dt*30);
+ // nagłe szarpnięcie łbem w stronę a
+ jerk(a){this.tg=[cl(a,-1.1,1.1)*.8,-.1,(Math.random()-.5)*.5];this.tq=1;this.tn=.45;}
+ up(dt,speed=0){this.t+=dt;const t=this.t;this.sp+=(speed-this.sp)*Math.min(1,dt*6);const s=this.sp,a=cl(s/2.2,0,1);this.ph+=dt*(1.2+s*2.5)*(s>.03?1:.0);const ph=this.ph,S=Math.sin,C=Math.cos;if(this.jv>0){this.jv-=dt*2.6;}
+  // za szybkie, urywane ruchy głowy: chwilę wisi krzywo i wraca
+  if((this.tn-=dt)<0){const r=Math.random;if(this.tq){this.tq=0;this.tg=[0,0,0];this.tn=.6+r()*(this.hn?.9:3.2);}else{this.tq=1;this.tg=[(r()-.5)*.9,(r()-.6)*.34,(r()-.5)*1.05];this.tn=.09+r()*.34;}}
+  const tw=this.tw,tk=Math.min(1,dt*(this.tq?26:9));for(let i=0;i<3;i++)tw[i]+=(this.tg[i]-tw[i])*tk;this.rear+=(this.rr-this.rear)*Math.min(1,dt*8.5);this.hu+=(this.hn-this.hu)*Math.min(1,dt*5);const hu=this.hu;this.rol+=(this.rl-this.rol)*Math.min(1,dt*10);
+  const j=this.jh>0?this.jh:this.jv>0?(this.jv>.28?cl((1-this.jv)*2.2,0,1)*.62:cl((this.jv-.16)/.12,0,1)*.62):.05+.04*S(t*1.7);this.jaw+=(j-this.jaw)*Math.min(1,dt*30);
   this.yaw+=(this.ty-this.yaw)*Math.min(1,dt*3.5);this.pit+=(this.tp-this.pit)*Math.min(1,dt*3.5);const R=this.rear,br=S(t*1.25)*.018;
-  this.lw=(this.lw||0)+(this.low-(this.lw||0))*Math.min(1,dt*2.2);this.bn(0,-1,-.62*R+.04*a*S(ph*2)+.10*this.lw,.05*a*S(ph),.05*a*S(ph)+.02*S(t*.8),0,.03*a*Math.abs(S(ph))+br*.5+.12*R-this.lw,-.1*R);this.bn(1,0,.25*R+br,this.yaw*.45,0);this.bn(2,1,this.pit+.35*R+.06*a*S(ph*2+.6)+.03*S(t*.9),this.yaw*.55,this.rol+.10*S(t*.7)*(1-a)+.09*a*S(ph));this.bn(3,2,this.jaw,0,0);
+  this.lw=(this.lw||0)+(this.low-(this.lw||0))*Math.min(1,dt*2.2);this.bn(0,-1,-.62*R+.05*a*S(ph*2)+.10*this.lw+.05*a+.17*hu,.07*a*S(ph),.085*a*S(ph)+.02*S(t*.8),0,.045*a*Math.abs(S(ph))+br*.5+.12*R-this.lw-.05*hu,-.1*R);this.bn(1,0,.25*R+br-.08*hu,this.yaw*.45+tw[0]*.35,tw[2]*.2);this.bn(2,1,this.pit+tw[1]+.35*R-.14*hu+.07*a*S(ph*2+.6)+.03*S(t*.9),this.yaw*.55+tw[0]*.65,this.rol+tw[2]*.8+.10*S(t*.7)*(1-a)+.11*a*S(ph));this.bn(3,2,this.jaw,0,0);
   for(const g of[1,-1]){const o=g>0?0:Math.PI,k=g>0?4:6,q=g>0?8:10,u=S(ph+o),lift=Math.max(0,C(ph+o));this.bn(k,0,-.42*a*u-1.15*R,0,g*(.05*a+.45*R));this.bn(k+1,k,.30*a*u-.55*a*lift+.2*R,0,0);this.bn(q,0,.45*a*u+.62*R,0,0);this.bn(q+1,q,-.2*a*u+.65*a*Math.max(0,-C(ph+o))-.1*R,0,0);}
   this.m.u.uSw.value.x=.022+.05*a;}
 }

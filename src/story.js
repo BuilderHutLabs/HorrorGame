@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as GL from './gl.js';
 import {S} from './audio.js';
-import {ui,store,touch,inp} from './ui.js';
+import {ui,ekran,store,touch,inp} from './ui.js';
 import {P} from './post.js';
 import {STOP} from './game.js';
 import {loadChar,Char,Turon} from './chars.js';
@@ -11,6 +11,7 @@ import {N} from './text.js';
 import {east,west} from './story2.js';
 import {garden,ball} from './story3.js';
 import {duchy} from './duchy.js';
+import {rzut} from './rzut.js';
 const {U}=GL,V3=THREE.Vector3,H=Math.hypot,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,sst};
  // ---------- narzędzia ----------
@@ -20,7 +21,7 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  let props=[];X.prop=(n,x,y,z,ry=0,rx=0,rz=0,s=1)=>{const g=W.item(n);g.position.set(x,y,z);g.rotation.set(rx,ry,rz,'YXZ');g.scale.setScalar(s);const Z=W.Z[X.za(x,y,z)]||W.Z[W.cur];if(Z)g.zone(Z);props.push(g);return g;};X.drop=g=>{W.kill(g);props=props.filter(q=>q!==g);};
  let sparks=[];X.spark=(x,y,z,s=.3)=>{const f=G.spark(s);f.position.set(x,y,z);sparks.push(f);return f;};X.unspark=f=>{G.unspark(f);sparks=sparks.filter(q=>q!==f);};
  X.za=(x,y,z)=>GLz(x,y+.3,z);
- X.clean=()=>{for(const g of props)W.kill(g);props=[];for(const f of sparks)G.unspark(f);sparks=[];X.du?.reset();A.clear(1);A.kill();for(const a of[...G.actors])G.rm(a);if(X.zk)for(const f of X.zk)f();X.zk=[];X.mk={};for(const k of['onlamp','onban','ondoor','onlocked','oncaught','onfell','ontspot','zoneCb','pushX','iceAt','oncrunch','onhide'])G[k]=null;Object.assign(G,{gold:null,ghost:null,sit:0,beacon:null,cold:0,mir:null,camF:null,nowaltz:0,crowd:1,quiet:0,snowIn:0,snowNow:0,nohand:0,slow:0,roll:0,fovA:0,fearMin:0,lockMove:0,lockLook:0,lockUse:0,expMul:1,hid:null});L.ban=0;L.hold=0;L.out=false;A.still=false;A.wipe();W.keepVis=[];ui.slit(null);ui.goal('');G.gp=G.gpL=null;for(const k of['tyka','nuci','pozy','ogien','zeg'])S.stop(k);};
+ X.clean=()=>{for(const g of props)W.kill(g);props=[];for(const f of sparks)G.unspark(f);sparks=[];X.du?.reset();if(X.rz)X.rz.auto=0;X.zegar(null);A.clear(1);A.kill();for(const a of[...G.actors])G.rm(a);if(X.zk)for(const f of X.zk)f();X.zk=[];X.mk={};A.grace=3;for(const k of['onheard','tspot','onlamp','onban','ondoor','onlocked','oncaught','onfell','ontspot','zoneCb','pushX','iceAt','oncrunch','onhide'])G[k]=null;Object.assign(G,{gold:null,ghost:null,sit:0,beacon:null,cold:0,mir:null,camF:null,nowaltz:0,crowd:1,quiet:0,snowIn:0,snowNow:0,nohand:0,slow:0,roll:0,fovA:0,fearMin:0,lockMove:0,lockLook:0,lockUse:0,expMul:1,hid:null,bl:null});G.szp.off();X.rz?.clean();L.ban=0;L.hold=0;L.out=false;A.still=false;A.wipe();W.keepVis=[];ui.slit(null);ui.goal('');G.gp=G.gpL=null;for(const k of['tyka','nuci','pozy','ogien','zeg'])S.stop(k);};
  X.zk=[];
  // kartka: treść do przeczytania i na stałe w dzienniku
  X.note=async(id,...a)=>{const[t,h,c]=N[id](...a);S.play('kartka',{vol:.6,wet:.2});await ui.note(h,c,t);G.f['n_'+id]=1;};
@@ -40,8 +41,24 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  // maska: w świetle można ją zdjąć; gość opowiada i znika
  X.mask=async(id,x,y,z,ry,q={})=>{if(G.masks.includes(id))return null;const m=await A.guest(id,x,y,z,ry,{face:1,...q});m.u=G.on('Zdejmij maskę',x,y+1,z,1.75,()=>bg(async()=>{if(m.busy)return;m.busy=1;G.off(m.u);m.gone=true;L.hold=(L.hold||0)+1;A.still=true;G.lockMove=99;const o=m.c.o;G.look(o.position.x,o.position.y+1.5,o.position.z,.7);S.play('cue_odkryc',{vol:.7});await G.wait(.5);await G.line(id+'1',{o});await G.line(id+'2',{o});G.lockMove=0;S.at('burn',o.position,{vol:.8});await G.until(dt=>(m.c.m.u.uDis.value+=dt/1.7)>=1);A.rm(m);L.hold--;A.still=false;G.masks.push(id);ui.masks(G.masks.length);if(G.masks.length===1)ui.tip('Ta maska już nie musi tańczyć. Szukaj pozostałych.',5);store.set('masks',G.masks);X.savem();q.after?.();}),{lit:1,o:m.c.o,cos:.45,ry:1.6});return m;};
  X.savem=()=>{const s=store.get('save');if(s){s.masks=G.masks;s.log=ui.log;store.set('save',s);}};
- // punkt powrotu: tykający zegar
- X.cp=(x,y,z,yaw,quiet)=>{G.check(x,y,z,yaw);if(!quiet){S.stop('tyka',.3);S.loop('tyka','tyka',{vol:.5,pos:{x:x??p.x,y:(y??p.y)+1.4,z:z??p.z},ref:1.2,bus:'sfx'});}X.savem();};
+ // punkt powrotu: stolik z tykającym zegarem. Stoi pod ścianą, świeci, pokazuje prawdziwą godzinę, a tam, gdzie go słychać, nikt gracza nie dosięgnie
+ let zg=null,zt=0;const kat=(x,y,z,yaw)=>{let b=null,bd=1e9;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);for(const r of[1.05,1.3,1.55,1.8,2.05])for(let i=0;i<28;i++){const a=i*PI/14,X_=x+Math.sin(a)*r,Z_=z+Math.cos(a)*r;let bad=0;for(const h of[1,2])if(!bad&&(Math.abs(W.ground(X_,Z_,y+.1,h,.4)-y)>.05||W.blocked(X_,Z_,y,.23,h)||W.blocked(X_,Z_,y-.35,.23,h)))bad=1;if(bad||!W.los(x,z,X_,Z_,y+.7,1))continue;for(const k in W.D){const d=W.D[k];if(Math.abs(d.y-y)<1.6&&H(d.x-X_,d.zz-Z_)<d.w/2+.75)bad=1;}if(bad)continue;
+   let w=1.2,wa=null;for(let k=0;k<16;k++){const c=k*PI/8;for(let q=.24;q<w;q+=.06)if(W.blocked(X_+Math.sin(c)*q,Z_+Math.cos(c)*q,y,.02,1)&&W.blocked(X_+Math.sin(c)*q,Z_+Math.cos(c)*q,y,.02,2)){w=q;wa=c;break;}}
+   const to=Math.atan2(x-X_,z-Z_);let ry=to,e=0;if(wa!=null){e=Math.atan2(Math.sin(to-wa-PI),Math.cos(to-wa-PI));ry=wa+PI+cl(e,-.6,.6);}const c=w*1.5+Math.abs(r-1.3)*.35+(1-((X_-x)*fx+(Z_-z)*fz)/r)*.30+Math.max(0,Math.abs(e)-1.1)*2;if(c<bd){bd=c;b=[X_,Z_,ry];}}return b;};
+ const STOI=[[0,1.6,7.4,-2.55,6.75,PI/2],[12.4,7.6,3.2,10.42,2.62,1.27],[10.9,7.6,4,10.40,5.55,2.15],[10.7,1.6,3.6,10.42,2.42,.85],[10.7,-2.6,-2.9,10.27,-3.47,.69],[51.6,2.22,3,50.55,3.92,2.29],[0,1.6,-28.6,-1.85,-26.5,PI-.3]];
+ const miejsce=([x,y,z,yaw])=>{const w=STOI.find(e=>H(e[0]-x,e[2]-z)<.3&&Math.abs(e[1]-y)<.5);return w?w.slice(3):kat(x,y,z,yaw||0);};
+ X.zegar=(c,q)=>{zt++;X.zw=null;if(zg){for(const g of zg.g)W.kill(g);G.unspark(zg.s);zg=null;}G.zeg=G.safe=null;S.stop('tyka',.3);if(!c){X.rz?.przy(null);return;}const[x,y,z]=c,b=q||miejsce(c);if(!b){X.rz?.przy(null);return console.warn('zegar: brak miejsca',c);}const[a,e,ry]=b,s=Math.sin(ry),k=Math.cos(ry),at=(u,h,v)=>[a+u*k+v*s,y+h,e-u*s+v*k],Z=W.Z[X.za(a,y,e)]||W.Z[W.cur],it=(n,P)=>{const g=W.item(n);g.position.set(...P);g.rotation.set(0,ry,0,'YXZ');g.userData.py=.9;if(Z)g.zone(Z);return g;};
+  const g0=it('zeg',[a,y,e]),h=it('zegg',at(-.030,.725+.187*.7,-.020+.0605*.7)),m=it('zegm',at(-.030,.725+.187*.7,-.020+.0628*.7));h.scale.setScalar(.7);m.scale.setScalar(.7);h.userData.py=m.userData.py=.05;const f=G.spark(.115);f.position.set(...at(.140,.951,.060));const me=zg={g:[g0,h,m],s:f};
+  const ust=()=>{const d=new Date(),u=d.getMinutes()+d.getSeconds()/60;h.rotation.z=-(d.getHours()%12+u/60)*PI/6;m.rotation.z=-u*PI/30;};ust();let t=0;bg(()=>G.until(dt=>{if(zg!==me)return true;if((t+=dt)>5){t=0;ust();}return false;}));
+  G.zeg={x:a,y,z:e,k:.62,f:[s,k]};G.safe={x:a,y,z:e,r:Math.max(2.7,H(a-x,e-z)+1.2)};S.loop('tyka','tyka',{vol:.62,pos:{x:a,y:y+.9,z:e},ref:1.3,bus:'sfx'});X.rz?.przy(G.zeg);return b;};
+ // zegar staje: na czas sceny nie chroni
+ X.stanal=v=>{if(!zg||!G.zeg)return;if(v){X.sf0=G.safe;G.safe=null;G.zeg.k=.10;S.stop('tyka',.05);zg.s.visible=false;}else{G.safe=X.sf0||G.safe;G.zeg.k=.62;zg.s.visible=true;S.loop('tyka','tyka',{vol:.62,pos:{x:G.zeg.x,y:G.zeg.y+.9,z:G.zeg.z},ref:1.3,bus:'sfx'});}};
+ // zegar nie wyrasta na oczach: czeka, aż gracz odwróci wzrok; po złapaniu (ekran jest czarny) staje od razu
+ const widac=(a,y,e)=>{const dx=a-p.x,dz=e-p.z,d=H(dx,dz);if(d>13||Math.abs(y-p.y)>3.4)return false;if(d<.8)return true;return-(dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw))/d>.45&&W.los(p.x,p.z,a,e,Math.max(y,p.y)+1.1,1);};
+ X.cp=(x,y,z,yaw,quiet)=>{G.check(x,y,z,yaw);X.savem();if(quiet)return;const c=G.cp,b=miejsce(c);if(!b||G.t-(X.t0||0)<1.5){X.zegar(c,b);return;}const n=++zt,wd=()=>widac(b[0],c[1],b[1])||!!zg&&!!G.zeg&&widac(G.zeg.x,G.zeg.y,G.zeg.z),go=()=>{if(n===zt)X.zegar(c,b);};if(!wd()){go();return;}X.zw=go;bg(async()=>{await G.until(()=>n!==zt||!wd());go();});};
+ // co zrobić inaczej: podpowiedź po złapaniu, za każdym razem inna; potem goście i Turoń trochę łagodnieją
+ const FF=touch?'Dotknij płomienia':'Naciśnij F';
+ G.onhelp=(kind,n,w)=>{const T=A.turon,L_=kind==='guest'?[`Goście łapią tylko po ciemku. ${FF}, a w świetle zastygną.`,G.safe?'Przy tykającym zegarze nikt Cię nie dosięgnie. Zaczekaj tu, aż latarnia się napełni.':'Zaczekaj, aż latarnia się napełni, i dopiero wtedy idź.','Zanim światło zgaśnie, odejdź od nich jak najdalej.']:kind==='turon'&&T&&!T.calm?[w==='kryjówka'?'Widział, gdzie się chowasz. Najpierw zgub go z oczu.':w==='światło'?'Zobaczył światło. Kiedy słychać dzwonki, zgaś latarnię.':w==='kroki'||w==='drzwi'?'Usłyszał kroki. Kucnij, wtedy idziesz prawie bezgłośnie.':'Po ciemku wyczuwa tylko z bliska. Omiń go szerokim łukiem.',X.rz?.n?(touch?'Rzuć kieliszek. Pobiegnie do brzęku, a Ty przejdziesz.':'Rzuć kieliszek klawiszem Q. Pobiegnie do brzęku, a Ty przejdziesz.'):'Kiedy ryczy, masz sekundę. Biegnij, zniknij za rogiem i dopiero wtedy się schowaj.','Obserwuj, którędy chodzi, i idź za jego plecami.']:kind==='count'?['Hrabia rusza dopiero, kiedy Ty ruszysz. Złap oddech i nie stawaj w drodze.',touch?'Biegnij: przesuń palec do samego brzegu kółka.':'Biegnij: trzymaj Shift.','Idź po śladach kopyt i nie oglądaj się.']:[];const t=L_[(n-1)%3];if(t&&n<7)bg(async()=>{await G.wait(1.5);ui.tip(t,8);});};
  X.fade=async(o,s=.6)=>{ui.veil(o,s);await G.wait(s+.05);};
  X.free=async(f,t)=>{G.lockMove=99;try{await f();}finally{G.lockMove=0;}};
  // Turoń prowadzony krok po kroku
@@ -60,8 +77,11 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
   front(Z){const d=W.D.front,l=Z.objs.doorL,r=Z.objs.doorR;d.nosol=0;d.fn=e=>{const a=e*e*(3-2*e)*1.75;l.rotation.y=a;r.rotation.y=-a;};X.tally(Z);},
   nurs(Z){Z.J.extra.push(['hide',10.62,7.6,1.2,PI/2,'szafa']);},
   lib(Z){const d=W.D.por,g=Z.objs.regal,z0=g.position.z;d.fn=e=>{const a=e*e*(3-2*e);g.position.z=z0+a*1.62;g.position.x=-21.3+.2-.30*Math.min(1,e*4);};},
-  cha(Z){X.sinkInit?.(Z);},cry(Z){}};
- W.hook=(n,Z)=>{zi[n]?.(Z);X.onload?.[n]?.(Z);bg(()=>X.masksIn(n));};W.unhook=n=>{for(const id in X.mk)if(MASK[id]&&MASK[id][0]===n&&X.mk[id].c){A.rm(X.mk[id]);G.off(X.mk[id].u);delete X.mk[id];}if(n==='hall'&&X.ck){W.kill(X.ck.h);X.ck.m&&W.kill(X.ck.m);X.ck=null;}if(n==='front'&&X.tl){W.sc.remove(X.tl);X.tl=null;}const d=W.D[n];};
+  cha(Z){X.sinkInit?.(Z);},cry(Z){},
+  // dziury w żywopłotach na szlaku Turonia: kryjówki
+  gar(Z){const e=Z.J.extra.find(e=>e[0]==='maze');if(!e)return;const[,x0,z0,cs,nx,nz,E,PT]=e,ed=(a,b)=>{const k=E.find(k=>k[2]===(a[0]!==b[0]?0:1)&&k[0]===Math.min(a[0],b[0])&&k[1]===Math.min(a[1],b[1]));return k?k[3]:3;},g=[];for(let i=1;i<PT.length;i++)if(ed(PT[i-1],PT[i]))g.push(i-1);
+   const cp=[g[1],g[1]+3,g[3]];let l=-9;for(let i=g[0]+1;i<=g[3]+1&&i<PT.length;i++){if(cp.includes(i)||i-l<2)continue;const c=PT[i];for(const[a,b,ry]of[[1,0,-PI/2],[-1,0,PI/2],[0,1,PI],[0,-1,0]]){const n=[c[0]+a,c[1]+b],out=n[0]<0||n[0]>=nx||n[1]<0||n[1]>=nz;if(out?c[0]===4&&c[1]===0&&b<0||c[0]===5&&c[1]===nz-1&&b>0:ed(c,n)!==3)continue;const x=x0+cs*(c[0]+.5+a*.5),z=z0+cs*(c[1]+.5+b*.5),d=W.item('dziura');Z.J.extra.push(['hide',x-a*.17,0,z-b*.17,ry,'zywoplot']);d.position.set(x-a*.475,0,z-b*.475);d.rotation.set(0,ry,0);d.zone(Z);(X.dz=X.dz||[]).push(d);l=i;break;}}}};
+ W.hook=(n,Z)=>{zi[n]?.(Z);X.onload?.[n]?.(Z);bg(()=>X.masksIn(n));};W.unhook=n=>{if(n==='gar'&&X.dz){for(const d of X.dz)W.kill(d);X.dz=null;}for(const id in X.mk)if(MASK[id]&&MASK[id][0]===n&&X.mk[id].c){A.rm(X.mk[id]);G.off(X.mk[id].u);delete X.mk[id];}if(n==='hall'&&X.ck){W.kill(X.ck.h);X.ck.m&&W.kill(X.ck.m);X.ck=null;}if(n==='front'&&X.tl){W.sc.remove(X.tl);X.tl=null;}const d=W.D[n];};
  // kreski na słupie bramy: tyle, ile zim
  X.tally=Z=>{const n=7+X.loops();const c=document.createElement('canvas');c.width=256;c.height=192;const g=c.getContext('2d');g.lineCap='round';let s=11;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<n;i++){const row=Math.floor(i/12),k=i%12,x=20+k*18+(r()-.5)*5,y=20+row*56;for(const[w,a,q]of[[6,.55,'#000'],[2.2,.95,'#c9c2b0']]){g.strokeStyle=q;g.globalAlpha=a;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*4,y+20);g.lineTo(x+(r()-.5)*7,y+42);g.stroke();}}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.46),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,uniforms:{t:{value:t},uL:U.uL,uLC:U.uLC},vertexShader:'out vec2 vU;out vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'precision highp float;in vec2 vU;in vec3 vW;out vec4 o;uniform sampler2D t;uniform vec3 uL,uLC;void main(){vec4 c=texture(t,vU);vec3 l=uL-vW;o=vec4(c.rgb*(vec3(.26,.33,.44)+uLC*.5/(1.+dot(l,l))),c.a);}'}));const M=Z.J.marks.tally2;m.position.set(M[0],1.62,M[2]+.012);W.sc.add(m);X.tl=m;};
  const GLz=zoneAt;
@@ -70,13 +90,13 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
   const nx=document.getElementById('new'),go=document.getElementById('go');const pick=new Promise(r=>{for(const b of document.querySelectorAll('#who button'))b.onclick=()=>r({who:b.dataset.w});go.onclick=()=>r({cont:1});nx.onclick=()=>{document.getElementById('cont').hidden=true;document.getElementById('who').hidden=false;};});
   document.addEventListener('pointerdown',()=>{S.init().then(()=>S.decode()).then(()=>{if(G.titleCam)S.music('tytul',{vol:.8});});},{once:true});
   G.run++;bg(async()=>{G.quiet=1;for(;;){await G.wait(3.2);S.play('burn',{vol:.25});await G.wave(1,5.5,[0,1,46]);await G.wait(5.5);await G.wave(0,3.2,[0,6,14]);await G.wait(1.5);}});
-  const q=await pick;await S.init();S.decode();ui.veil(1,.9);await new Promise(r=>setTimeout(r,1000));ui.title(0);G.titleCam=false;G.camF=null;G.reset();S.music(null,{fade:1.5});G.lockMove=0;
+  const q=await pick;ekran.enter();await S.init();S.decode();ui.veil(1,.9);await new Promise(r=>setTimeout(r,1000));ui.title(0);G.titleCam=false;G.camF=null;G.reset();S.music(null,{fade:1.5});G.lockMove=0;
   if(q.cont){Object.assign(G.f,sv.f);G.masks=sv.masks||[];G.who=sv.who;ui.log=sv.log||[];L.sec=sv.sec||16;return play(sv.ch);}
   G.f={};G.masks=[];G.who=q.who;ui.log=[];L.sec=16;return play(0);}
  const CH=[avenue,hall,nursery,()=>east(X),()=>west(X),()=>garden(X),()=>ball(X)];
- async function play(ch){let fresh=true;for(;;){try{X.clean();G.paused=false;X.fresh=fresh;if(ch>0)G.save(ch);else G.ch=0;X.du.start(ch);for(const n in W.Z)bg(()=>X.masksIn(n));const r=await CH[ch](fresh);if(r==='title')return title();ch=typeof r==='number'?r:ch+1;fresh=false;}catch(e){if(e===STOP)return;console.error(e);throw e;}}}
- X.play=play;ui.onback=()=>{if(G.cp&&!G.dead&&!G.titleCam)bg(async()=>{ui.veil(1,.3);await new Promise(r=>setTimeout(r,400));const c=G.cp;L.up=false;L.q=1;G.hid=null;ui.slit(null);await G.place(c[0],c[1],c[2],c[3]);A.home();G.oncaught?.('back');ui.veil(0,.8);});};
- ui.onpause=v=>{if(S.ctx)S.out?.gain.setTargetAtTime(v?.0:1,S.ctx.currentTime,.05);};
+ async function play(ch){let fresh=true;for(;;){try{X.clean();G.paused=false;X.fresh=fresh;X.t0=G.t;if(ch>0)G.save(ch);else G.ch=0;X.du.start(ch);for(const n in W.Z)bg(()=>X.masksIn(n));const r=await CH[ch](fresh);if(r==='title')return title();ch=typeof r==='number'?r:ch+1;fresh=false;}catch(e){if(e===STOP)return;console.error(e);throw e;}}}
+ X.play=play;ui.onback=()=>{if(G.cp&&!G.dead&&!G.titleCam)bg(async()=>{ui.veil(1,.3);await new Promise(r=>setTimeout(r,400));await G.back('back');ui.veil(0,.8);});};
+ ui.onpause=v=>S.hold(v);
  X.title=title;
  // ---------- 0. Aleja ----------
  async function avenue(){X.doors([]);L.have=false;L.q=1;L.up=false;G.setFull(false);ui.veil(1,0);G.lockMove=99;ui.play(0);await G.place(-1.6,0,136.4,.02,['front']);const z=await G.act('zosia',.5,0,103,0,'idle',3);z.vis=false;A.turon&&A.kill();
@@ -113,11 +133,18 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
   W.need('nurs');bg(async()=>{const d=W.D.nurs;await G.go(z,[[7.6,-4.9],[8.35,-4.2],[8.35,2.6]],3.7,'run',null);S.at('door',{x:9.7,y:8.8,z:4},{vol:1,ref:5});d.slam=0;d.sd=-1;d.to=1;await G.go(z,[[8.45,4]],2.4,'run',null);await G.until(()=>d.open>.4);await G.go(z,[[11.6,4]],3.4,'run',null);z.vis=false;d.to=0;await G.until(()=>d.open<.03);S.at('door',{x:9.7,y:8.8,z:4},{vol:.8,rate:.85,ref:5});});c.play('hush');await G.wait(1.2);await G.line('h4',{o:c.o,ref:6});G.look(0,5.9,-4.5,.7);c.play('bow');await G.line('h5',{o:c.o,ref:6});await G.wait(.5);
   // światło gaśnie: ruina
   S.play('blow',{vol:1.2});G.slow=0;G.wave(0,1.5,[p.x,p.y+1,p.z]).catch(()=>{});await G.wait(1.7);G.pushX=null;G.rm(c);G.full=false;W.ph=1;S.play('cue_reveal',{vol:.8});G.crowd=1;await G.wait(1.4);G.quiet=0;G.nowaltz=0;G.save(1);S.music('groza',{vol:.35,fade:6});
-  G.guide('Znajdź Zosię na piętrze',[[0,3.2],[0,-4.6,4.6],[8,-4.7,7.6],[8.4,3.4,7.6],[9.6,4,7.6]]);W.D.nurs.lock=0;W.need('nurs');
+  X.cp(0,1.6,7.4,0);W.D.nurs.lock=0;W.need('nurs');
   G.on('Otwórz drzwi',0,2.8,9,1.9,()=>{S.at('locked',{x:0,y:2.8,z:9},{vol:.9});ui.tip('Z tej strony nie ma klamki.',4);},{if:()=>W.D.front.open<.02});
-  // w ciemności podchodzą, ale jeszcze nie sięgają
+  // w ciemności podchodzą, ale tutaj jeszcze nie sięgają
   for(const m of[...gs,...gu]){m.face=0;m.act=true;m.stop=2.1+Math.random()*1.3;m.sp=1.15;m.range=0;}
-  bg(async()=>{await G.until(()=>p.z<1.4&&p.y<3.4&&!L.up&&Math.abs(p.x)<2);ui.tip('Dalej nie ma schodów. Dawniej były.',5);});bg(async()=>{await G.until(()=>L.up);await G.wait(1.);ui.tip('Latarnia gaśnie po chwili. Opuszczona nabiera sił.',5);});G.onfell=()=>ui.tip('Bez światła tych stopni nie ma.',4);
+  // najpierw światło: dopiero w nim widać, co tu robić
+  const jak=touch?'Dotknij płomienia, żeby podnieść latarnię.':'Naciśnij F, żeby podnieść latarnię.',dr=[[0,3.2],[0,-4.6,4.6],[8,-4.7,7.6],[8.4,3.4,7.6],[9.6,4,7.6]];let lt=0;
+  G.guide('Podnieś latarnię',dr.map(q=>[...q]));ui.tip(jak,9);
+  bg(async()=>{for(;;){await G.wait(12);if(lt)return;ui.tip(jak,8);}});
+  bg(async()=>{await G.until(()=>L.up&&L.r>3);lt=1;G.guide('Znajdź Zosię na piętrze',dr);await G.wait(.7);ui.tip('W świetle latarni wraca dawny dom. Goście zastygają, a schody są całe.',7);await G.until(()=>!L.up);await G.wait(.6);if(p.y<3.4)ui.tip('Opuszczona latarnia nabiera sił.',4);});
+  // kto stoi w miejscu albo krąży na dole, dostaje jeszcze raz to samo, tylko krócej
+  bg(async()=>{let t=0;await G.until(dt=>{if(p.y>5)return true;t=L.up||p.sp>2.6?Math.max(0,t-dt*.5):t+dt;if(lt&&t>22){t=0;ui.tip('Podnieś latarnię i wejdź po schodach, zanim zgaśnie.',7);}return false;});});
+  bg(async()=>{await G.until(()=>p.z<1.4&&p.y<3.4&&!L.up&&Math.abs(p.x)<2);ui.tip('Schody runęły dawno temu. W świetle latarni wciąż stoją.',6);});G.onfell=()=>ui.tip('Bez światła tych stopni nie ma.',4);
   await G.until(()=>p.y>7&&p.x>6.6);S.at('chichot',{x:11,y:8.6,z:4},{vol:1,ref:5});await G.until(()=>p.x>10.4&&p.y>7);G.onfell=null;}
  // ---------- 2. Pokój Helenki ----------
  async function nursery(fresh){X.doors(['nurs']);await W.need('nurs');if(fresh){await G.place(10.9,7.6,4,-PI/2,['nurs','hall']);S.waltz();}L.have=true;G.setFull(false);ui.veil(0,1);ui.play(1);S.music('groza',{vol:.28,fade:3});await G.wait(.1);
@@ -137,18 +164,36 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
   const eye=mkEye();eye.position.set(18.2,9.75,9.75);eye.rotation.y=PI;G.sc.add(eye);G.fxs.push(eye);X.zk.push(()=>{G.sc.remove(eye);const i=G.fxs.indexOf(eye);if(i>=0)G.fxs.splice(i,1);});G.expMul=1;S.play('cue_near',{vol:.9});G.fearMin=.35;await G.wait(.7);
   p.x=17.05;p.z=5.7;p.yaw=Math.atan2(-(18.2-p.x),-(8.8-p.z));p.pitch=.2;G.camF=null;G.cold=0;G.fear=.6;G.shock=.5;G.shake=.3;S.play('cue_reveal',{vol:1});G.look(18.2,9.75,8.8,2.6);const eu=eye.material.uniforms;eu.op.value=1;await G.wait(1.1);await G.until(dt=>(eu.pu.value-=dt*1.1)<=.13);await G.wait(.7);await G.until(dt=>(eu.op.value-=dt/.10)<=0);await G.until(dt=>(eu.op.value+=dt/.16)>=1);await G.wait(1.1);await G.until(dt=>{eye.position.x+=dt*3.2;eye.position.z+=dt*1.5;return eye.position.x>21.5;});eye.visible=false;G.fearMin=0;G.lockLook=0;G.rm(mt);X.unspark(f);
   // wizyta
-  for(;;){X.vis=0;let bad=false;G.oncaught=()=>{bad=true;};G.lockMove=0;A.kill();await W.need('hall');const T=await A.spawn(0,-4.6,4.6,null,{calm:true});T.mode='go';T.go=[0,-4.6];T.arr=true;L.up=false;G.goal('Schowaj się w szafie',[10.9,8.5,1.2]);bg(()=>G.line('hel9',V));
-   G.hideOK=1;const run=bg_(async()=>{await X.tgo(T,[[7.7,-4.8],[8.35,-4.1],[8.35,3.6],[9.1,4]],1.55);W.D.nurs.slow=.8;S.at('door',{x:9.8,y:8.8,z:4},{vol:1,ref:3});await W.open('nurs');await G.wait(1.6);if(!G.hid){T.calm=false;T.mode='chase';T.tx=p.x;T.tz=p.z;T.lost=0;T.los=true;T.run=3.4;S.at('roar',{x:T.x,y:9.6,z:T.z},{vol:1});await G.until(()=>bad);return 0;}
-    G.hid.lock=1;const fl=(d,v=1)=>{T.ct=d+.7;T.fl=T.fd=d;T.c.snap();S.at('clack',{x:T.x,y:9.3,z:T.z},{vol:v});};
-    // najpierw kroki i błyski z boku, potem cały w szparze, na końcu pysk przy drzwiach
-    await X.tgo(T,[[11.2,4],[13.4,2.9]],1.25);T.c.ty=.8;await G.wait(1.1);await X.tgo(T,[[14.9,1.25]],1.);G.fearMin=.4;fl(.8);await G.wait(1.3);T.c.ty=-.6;S.at('snort',{x:T.x,y:9.4,z:T.z},{vol:1});await G.wait(1.3);T.c.ty=0;await X.tgo(T,[[14.5,1.2]],.6);fl(.7);G.fearMin=.6;await G.wait(.9);await X.tgo(T,[[12.95,1.2]],.7);T.c.low=.40;T.c.tp=-.12;G.fearMin=.8;T.ct=9;await G.wait(1.4);S.at('snort',{x:11.5,y:9.1,z:1.2},{vol:1.3});await G.wait(1.5);
-    fl(1.7,1.4);G.shock=.55;G.shake=.25;await G.wait(2.5);S.at('snort',{x:11.5,y:9.1,z:1.2},{vol:.8});T.ct=9;await G.wait(1.);T.c.low=0;T.c.tp=0;G.fearMin=.1;await X.tgo(T,[[13.4,2.9],[11,4],[8.4,4],[8.35,-4.2]],1.35);return 1;});
-   const ok=await Promise.race([run,G.until(()=>bad).then(()=>0)]);G.fearMin=0;if(ok){A.kill();break;}await G.until(()=>!G.dead);A.kill();W.shut('nurs',1);await G.wait(1.2);}
+  for(;;){let bad=false;G.oncaught=()=>{bad=true;};G.lockMove=0;A.kill();await W.need('hall');const T=await A.spawn(0,-4.6,4.6,[[15.6,1.6,.7],[17.4,5.6,.8],[12.6,6.4,.6],[12.2,2.6,.6]],{calm:true,run:3.3});T.mode='go';T.go=[0,-4.6];T.arr=true;L.up=false;
+   // zegar przestaje tykać: od tej chwili nic nie chroni
+   X.stanal(1);S.play('cue_zegar',{vol:.35,rate:.6});await G.wait(.8);G.goal('Schowaj się w szafie',[10.9,8.5,1.2]);bg(()=>G.line('hel9',V));
+   const run=bg_(async()=>{await X.tgo(T,[[7.7,-4.8],[8.35,-4.1],[8.35,3.6],[9.1,4]],1.5);W.D.nurs.slow=.8;S.at('door',{x:9.8,y:8.8,z:4},{vol:1,ref:3});await W.open('nurs');await G.wait(1.3);
+    // nieukryty: poluje w pokoju, aż złapie albo zgubi trop
+    if(!G.hid){T.calm=false;T.tx=p.x;T.tz=p.z;T.los=true;A.spot(T,'blisko',1);await G.until(()=>bad||G.hid&&!T.hot&&T.mode!=='sniff');if(bad)return 0;T.calm=true;poz(T);}
+    G.hid.lock=1;await wizyta(T);return 1;});
+   const ok=await Promise.race([run,G.until(()=>bad).then(()=>0)]);G.fearMin=0;if(ok){A.kill();break;}await G.until(()=>!G.dead);A.kill();X.stanal(0);W.shut('nurs',1);await G.wait(2.2);}
+  X.stanal(0);
   G.oncaught=null;if(G.hid)G.hid.lock=0;G.goal('');W.D.nurs.slow=1;await G.wait(.8);await G.line('hel10',V);await G.until(()=>!G.hid);await G.line('hel11',V);W.D.nurs.lock=0;}
+ const poz=T=>{T.c.rr=T.c.jh=T.c.hn=T.c.low=T.c.rl=T.c.tp=T.c.ty=0;};
+ // Turoń przed szafą. Szpara patrzy prosto na wschód, więc wszystko, co ważne, dzieje się na jej osi (z = 1,2)
+ async function wizyta(T){const c=T.c,at=(n,v,r=1,h=1.7)=>S.at(n,{x:T.x,y:T.y+h,z:T.z},{vol:v,rate:r}),fl=(d,v=1)=>{T.ct=d+.9;T.fl=T.fd=d;c.snap();at('clack',v);};T.ct=9;G.fearMin=.25;
+  // przechodzi przez szparę, znika i wraca
+  await X.tgo(T,[[11.9,4.1],[13.9,3.4]],1.25);c.ty=-.5;await G.wait(.7);c.ty=0;await X.tgo(T,[[15.3,1.3],[15.7,-.7]],1.15);G.fearMin=.4;await G.wait(1.5);at('snort',.9);await G.wait(1.1);
+  await X.tgo(T,[[15.5,1.12]],.8);T.go=[15.44,1.14];await G.wait(.5);
+  // staje bokiem i nagle odwraca łeb prosto w stronę szafy
+  await obrot(T,PI-.1,.9);await G.wait(.9);c.jerk(-1.3);c.ty=-1.1;at('snort',1.1,.86);G.shock=Math.max(G.shock,.45);G.fearMin=.55;await G.wait(1.5);fl(.8);await G.wait(.9);c.ty=0;await obrot(T,-PI/2,.8);
+  await X.tgo(T,[[14.1,1.2]],.55);await G.wait(.7);fl(.5,.8);await G.wait(.8);G.fearMin=.75;
+  // podchodzi pod samą szparę, zniża łeb i patrzy
+  await X.tgo(T,[[12.62,1.2]],.6);T.ct=30;c.low=.36;c.tp=-.10;await G.wait(1.3);at('snort',1.3,.9,1.35);G.shake=Math.max(G.shake,.12);await G.wait(1.);await X.tgo(T,[[12.16,1.155]],.32);await G.wait(1.7);at('oddech',1.1,.8,1.3);await G.wait(1.5);
+  G.fearMin=.9;T.fl=T.fd=1.7;c.jh=.9;at('roar',.35,.7,1.4);await G.wait(.75);c.jh=0;c.snap();at('clack',1.5,.84,1.4);G.shock=.6;G.shake=.28;await G.wait(1.4);at('snort',.8,.95,1.4);await G.wait(1.2);
+  c.low=0;c.tp=0;G.fearMin=.2;T.ct=3;await tyl(T,[13.4,1.3],.9);await X.tgo(T,[[14.2,2.6],[12.2,4],[8.4,4],[8.35,-4.2]],1.35);}
+ const obrot=(T,a,s)=>G.until(dt=>{const e=Math.atan2(Math.sin(a-T.ry),Math.cos(a-T.ry));T.ry+=cl(e,-dt/s*2.4,dt/s*2.4);return Math.abs(e)<.05;});
+ // cofa się, nie odwracając łba
+ const tyl=(T,q,sp)=>{const ry=T.ry;return G.until(dt=>{const a=q[0]-T.x,b=q[1]-T.z,d=H(a,b),s=Math.min(d,sp*dt);if(d<.05)return true;T.x+=a/d*s;T.z+=b/d*s;T.go=[T.x,T.z];T.arr=true;T.ry=ry;T.v=.7;return false;});};
  const bg_=f=>{const q=f();q.catch(()=>{});return q;};
  function mkEye(){const m=new THREE.Mesh(new THREE.PlaneGeometry(4.6,4.6),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{uT:U.uT,op:{value:0},pu:{value:.30},tNoise:U.tNoise},vertexShader:'out vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`precision highp float;in vec2 vU;out vec4 o;uniform float uT,op,pu;uniform sampler2D tNoise;void main(){vec2 p=vU*1.5;vec2 g=vec2(.10*sin(uT*.9)+.05*sin(uT*7.),.05*sin(uT*1.3));vec2 q=p-g;float r=length(q),a=atan(q.y,q.x);float n=texture(tNoise,vec2(a*.9,r*.12)).r,n2=texture(tNoise,vec2(a*2.7,r*.3)).g;vec3 w=vec3(.44,.42,.40)*(1.-.75*smoothstep(.45,1.5,length(p)));float v=smoothstep(.022,.0,abs(texture(tNoise,p*.23+3.).r-.5)*.5)*smoothstep(.55,1.1,r);w=mix(w,vec3(.42,.06,.05),v*.7);vec3 ir=mix(vec3(.03,.06,.06),vec3(.22,.29,.24),smoothstep(.2,.8,n*.7+n2*.5))*(1.-.5*smoothstep(.45,.62,r));ir+=vec3(.26,.15,.04)*smoothstep(.40,.2,r)*n;vec3 c=mix(ir,w,smoothstep(.58,.64,r));c*=1.-.8*smoothstep(.07,.0,abs(r-.61));float pp=pu+.012*sin(uT*2.);c=mix(vec3(.002),c,smoothstep(pp,pp+.03,r));c+=vec3(1.3,1.2,1.)*smoothstep(.09,.05,length(q-vec2(-.16,.19)));c+=vec3(.9,.45,.12)*smoothstep(.06,.0,length((q-vec2(.10,-.10))*vec2(2.2,1.)))*.9;float lid=.95*op-.62*p.x*p.x*op;float sh=smoothstep(lid,lid-.35,p.y)*smoothstep(-lid*.8,-lid*.8+.25,p.y);vec3 sk=vec3(.034,.019,.014)*(.6+.6*texture(tNoise,p*.4).r)*(1.-.45*smoothstep(.0,.5,abs(abs(p.y)-lid)));float in_=step(p.y,lid)*step(-lid*.8,p.y);c=mix(sk,c*(.25+.75*sh),in_);float la=smoothstep(.05,.0,abs(p.y-lid)-.03*sin(p.x*70.+sin(p.x*31.)*2.));c=mix(c,vec3(.004),la*.8);o=vec4(c*.5,1.);}`}));return m;}
  async function dev(h){const m=h.match(/dev=([^&]+)/),a=m?m[1].split(',').map(Number):[0,1.6,7.6,0];ui.title(0);G.who='m';L.have=true;await G.place(a[0],a[1],a[2],a[3]||0);if(/full/.test(h))G.setFull(true);G.paused=false;ui.play(1);G.start();document.title='ok';}
  // #ch=N: start od rozdziału (do prób)
  async function from(ch,who='m',b=0){if(b)G.f['b'+ch]=b;ui.title(0);G.who=who;L.have=ch>0;L.sec=[16,16,16,16,22,28,34][ch];if(ch>3)G.f.hand=1;if(ch>4)G.f.heart=1;if(ch>5)G.f.key=1;G.paused=false;if(!G.running)G.start();document.title='ok';return play(ch);}
- G.X=X;X.du=duchy(X);
+ G.X=X;X.du=duchy(X);X.rz=rzut(X);
  X.mkEye=mkEye;return{dev,title,from,X};}

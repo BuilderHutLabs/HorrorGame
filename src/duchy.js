@@ -21,7 +21,7 @@ export function duchy(X){
  const own=async(q,rm)=>{const t=tok,v=await q;if(t!==tok){rm(v);throw STOP;}return v;};
  const hard=()=>G.lockMove>0||G.dead||G.falling||G.hid||G.sit||G.full||G.wv||G.gold||G.camF||G.mir||G.loading||G.titleCam||L.out||G.quiet;
  let z0='';const Q=f=>U(dt=>hard()||W.cur!==z0?'x':f(dt)).then(v=>{if(v==='x')throw STOP;return v;}),qt=s=>{let t=0;return Q(dt=>(t+=dt)>=s);};
- const tur=r=>{const T=A.turon;return T&&!T.off&&(T.mode==='chase'||(T.near??99)<r);},any=()=>A.turon&&!A.turon.off;
+ const tur=r=>{const T=A.turon;return T&&!T.off&&(T.hot||(T.near??99)<r);},any=()=>A.turon&&!A.turon.off;
  // ---------- miejsca ----------
  const sees=(x,y,z,k=.55)=>{const c=G.cam,e=c.matrixWorld.elements,dx=x-c.position.x,dy=y-c.position.y,dz=z-c.position.z,d=H(dx,dy,dz)||1;return-(dx*e[8]+dy*e[9]+dz*e[10])/d>k;};
  const back=(d,a=0)=>({x:p.x+Math.sin(p.yaw+a)*d,z:p.z+Math.cos(p.yaw+a)*d}),fore=(d,a=0)=>back(-d,a);

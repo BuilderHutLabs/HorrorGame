@@ -61,7 +61,8 @@ def bunting(a,b,sag=.45,n=22,h=.24,era=3,cols=('toy','trim','toy2','gold')):
         for sg in(1,-1): add(cols[i%len(cols)],[p,q_,c],[N*sg]*3,[(0,0),(.3,0),(.15,.4)],[(0,1,2)] if np.dot(np.cross(q_-p,c-p),N*sg)>0 else [(0,2,1)],era if i%5!=3 else 2)
 def oillamp(x,y,z,s=.62,I=1.6,ry=0): prop('vintage_oil_lamp',x,y,z,ry,s,3,'#8a8272',ds=1);lit(x,y+.40*s,z,I,.8)
 def lampion(x,y,z,s=1.,yt=None,I=2.4,m='paper',ruin=True):
-    """papierowy lampion; y = środek, yt = wysokość zaczepu sznurka"""
+    """papierowy lampion; y = środek, yt = wysokość zaczepu sznurka (sięga do tego, co jest nad nim)"""
+    if yt: yt=sufit(x,z,yt-.12,2,3.) or yt
     R,H=.25*s,.21*s;k=7;pr=[]
     for i in range(2*k+1): t=i/(2*k);a=(t-.5)*PI*.80;pr.append((R*(math.cos(a)**.72)*(1. if i%2 else .955),H*math.sin(a)/math.sin(PI*.4)))
     lathe(m,x,y,z,pr,18,2,ang=70);r0=pr[0][0]
@@ -71,7 +72,7 @@ def lampion(x,y,z,s=1.,yt=None,I=2.4,m='paper',ruin=True):
     if ruin and yt:
         q=np.random.default_rng(int(abs(x*31+z*17)));a=.25+.35*q.random();put('iron',tube_mesh([(x,y+H*.6,z),(x,yt,z)],.003,3),era=1)
         for j in(-.62,-.1,.45): rr=R*math.sqrt(1-j*j)*.98;put('iron',tube_mesh([(x+rr*math.cos(t),y+j*H+rr*math.sin(t)*a*.5,z+rr*math.sin(t)) for t in np.linspace(0,2*PI,11)],.0035,3),era=1)
-        for t in(0.,2.1,4.2): put('iron',tube_mesh([(x+R*math.cos(b)*math.cos(t),y+H*math.sin(b)+R*math.cos(b)*math.sin(t)*a*.5,z+R*math.cos(b)*math.sin(t)) for b in np.linspace(-1.2,1.3,7)],.003,3),era=1)
+        for t in(0.,2.1,4.2): put('iron',tube_mesh([(x+R*math.cos(b)*math.cos(t),y+H*math.sin(b)+R*math.cos(b)*math.sin(t)*a*.5,z+R*math.cos(b)*math.sin(t)) for b in np.linspace(-1.2,1.52,8)],.003,3),era=1)
         for t in(q.random()*6,): w=.9;P=[(x+R*math.cos(b)*math.cos(u),y+H*math.sin(b),z+R*math.cos(b)*math.sin(u)) for b in(-.5,0,.6) for u in(t,t+w*.5,t+w)];N=[nz(A3(math.cos(u),.2,math.sin(u))) for b in range(3) for u in(t,t+w*.5,t+w)];add('sack',P,N,[(i%3*.1,i//3*.1) for i in range(9)],[(a_,a_+1,a_+4) for a_ in(0,1,3,4)]+[(a_,a_+4,a_+3) for a_ in(0,1,3)],1)
 M('nuty',('nuty','#8d8474'),('nuty',),1.,.4,.6);M('lak',('wood_n','#4a4440'),('trim','#0b0909',.10,.30,.0),1.2,.05,.04,sp=1);M('struny',('brass_n','#6a5f48',1),('gold','#c9a050',1),.6,.2,.4)
 def crom(P,n=4):
@@ -115,7 +116,7 @@ def fortepian(x,y,z,ry,ku='kl'):
     for a,b in((-.60,.40),(.60,.40),(-.32,-.92)): lathe('lak',*at(a,.05,b),[(.028,0),(.045,.04),(.040,.10),(.062,.42),(.075,.52),(.060,.55),(.085,.61)],12);lathe('brass',*at(a,0,b),[(.0,0),(.026,.01),(.030,.03),(.022,.055)],8)
     for t in(-1,1): put('lak',tube_mesh([at(t*.05,.64,.20),at(t*.085,.45,.20),at(t*.05,.16,.20)],.014,6));put('brass',tube_mesh([at(t*.045,.075,.20),at(t*.045,.055,.33)],.012,5))
     bx('lak',0,.06,.20,.22,.10,.09)
-    q=at(.02,0,1.02);lathe('lak',*q,[(.17,0),(.17,.02),(.04,.07),(.034,.36),(.10,.42)],14);lathe('velvet',*q,[(.17,.42),(.185,.45),(.17,.49),(0,.505)],16);csolid(q[0],q[2],.17,y,y+.5)
+    q=at(.02,0,1.02);lathe('lak',*q,[(.17,0),(.17,.02),(.04,.07),(.034,.36),(.10,.40),(.172,.422)],14);lathe('velvet',*q,[(.17,.42),(.185,.45),(.17,.49),(0,.505)],16);csolid(q[0],q[2],.17,y,y+.5)
     for a0,b0,ha,hb in((0,.10,.74,.55),(-.22,-.70,.52,.50)): e=at(a0,0,b0);osolid(e[0],e[2],ha,hb,ry,y,y+1.05)
     mark(ku+'_kl',*at(0,.76,.53),ry)
 def girlanda(a,b,sag=.45,n=16,era=2,r=.055):
@@ -124,3 +125,41 @@ def girlanda(a,b,sag=.45,n=16,era=2,r=.055):
     for i in range(n): t=(i+.5)/n;p=pt(t)+S*(.035 if i%2 else -.035)*(r/.055)+Y*(q.random()-.5)*.05;rr=(.034+.016*q.random())*r/.055;put('flo%d'%(1+int(q.integers(3))),lathe_mesh([(0,-.7*rr),(rr,-.1*rr),(.8*rr,.5*rr),(0,.75*rr)],7,70),*p,ry=q.random()*6,rx=(q.random()-.5)*1.2,era=era)
     for i in range(n*2):
         t=(i+.5)/(n*2);p=pt(t);a_=q.random()*6.28;d=nz(u*(.5-q.random())+S*math.cos(a_)+Y*math.sin(a_)*.8);w=nz(np.cross(d,u+Y*.2))*.022;L=.10+.05*q.random();m=nz(np.cross(w,d));add('leafd' if i%3 else 'leaf',[p,p+d*L*.5+w,p+d*L,p+d*L*.5-w],[m]*4,np.array([(0,0),(.03,.05),(0,.1),(-.03,.05)])/MATS['leafd'][2]*1.,[(0,1,2),(0,2,3)],era)
+
+M('orzech',('wood_n','#6f5a4c'),('wood','#a8714e'),.9,.10,.16,sp=1);M('emal',('trim_n','#9a958a'),('trim','#f1e9d6'),.8,.4,.6)
+def zegarek(x,y,z,ry=0,s=1.,era=3,m='orzech',g='gold',t=(11,57),k=1.,wsk=True):
+    """zegar kominkowy: profilowana skrzynia o łukowym zwieńczeniu, cokół, mosiężna oprawa, tarcza i wskazówki; przód +z, szerokość .46*s"""
+    zone_=cur();n0=len(zone_.parts);O=A3(0,0,0);nq=lambda n:max(6,int(n*k))
+    # obrys skrzyni: łuk nad tarczą przechodzi wklęsłymi ramionami w cokół
+    R,cy=.125,.187;a0=math.radians(-11.5);p3=(R*math.cos(a0),cy+R*math.sin(a0));sh=[(float(p[0]),float(p[1])) for p in flora((.205,.050,0),(.155,.054,0),(p3[0]+.012,.105,0),(p3[0],p3[1],0),nq(12))]
+    arc=[(R*math.cos(a),cy+R*math.sin(a)) for a in np.linspace(a0,PI-a0,nq(30))][1:-1];top=sh+arc+[(-a,b) for a,b in sh[::-1]];ring=top+[(-.205,.050)][:0]
+    D=.056;poly(m,(0,0,D),X,Y,ring,era=era,lit='V');strip(m,[(a,b,-D) for a,b in ring],(0,0,2*D),era);sweep(m,(0,0,D),X,Y,ring,[(0,0),(-.003,.005),(.001,.011),(.008,.012),(.013,.007),(.014,0)],False,era,9)
+    # intarsja: cienka złota nitka równoległa do brzegu
+    ins=[];P=np.array(ring)
+    for i in range(len(P)):
+        d=P[min(i+1,len(P)-1)]-P[max(i-1,0)];d=d/np.linalg.norm(d);ins.append(P[i]+np.array([-d[1],d[0]])*.021)
+    ins=[(a,b) for a,b in ins if b>.066];sweep(g,(0,0,D),X,Y,ins,[(-.0012,0),(-.0012,.0010),(.0012,.0010),(.0012,0)],False,era,9)
+    # cokół: trzy stopnie i mosiężna listwa, cztery nóżki
+    for w,h,d,b,mm in((.470,.020,.158,.018,m),(.452,.007,.146,.038,g),(.440,.009,.138,.045,m)): box(mm,0,b,0,w,h,d,era=era,sub=.3)
+    for a in(-.195,.195):
+        for c in(-.055,.055): lathe(g,a,0,c,[(.010,0),(.018,.005),(.019,.011),(.013,.018),(0,.019)],nq(10),era)
+    # oprawa, tarcza, wskazówki zatrzymane trzy minuty przed północą
+    put(g,lathe_mesh([(.112,0),(.114,.006),(.109,.013),(.103,.015),(.099,.011),(.095,.012),(.0905,.009),(.0885,.002)],nq(36),30),0,cy,D,0,1.,PI/2,0,era)
+    poly('dial',(0,cy,D+.003),X,Y,ellip(0,0,.090,.090,nq(36)),era=era,uvs=.180,uvo=(.5,.5),lit='V')
+    hm=t[0]%12*30+t[1]*.5,t[1]*6.
+    for an,pt,dz in () if not wsk else ((hm[0],[(-.0026,-.012),(.0026,-.012),(.0020,.026),(.0062,.033),(0,.050),(-.0062,.033),(-.0020,.026)],.0050),(hm[1],[(-.0022,-.016),(.0022,-.016),(.0015,.052),(.0042,.058),(0,.079),(-.0042,.058),(-.0015,.052)],.0066)):
+        b=math.radians(an);u=A3(math.cos(b),-math.sin(b),0);v=A3(math.sin(b),math.cos(b),0);poly('ink',(0,cy,D+dz),u,v,pt,era=era,lit='V')
+    put(g,lathe_mesh([(.0062,0),(.0062,.002),(.003,.0045),(0,.005)],nq(9)),0,cy,D+.0060,0,1.,PI/2,0,era)
+    # ozdoby: ślimacznice na ramionach, plakietka, zwieńczenie w kształcie urny i gałki
+    for sg in(-1,1):
+        th=np.linspace(0,2.1*2*PI/1.35,nq(22));rr=.0205*(1-th/th[-1])+.0035;c0=(.156,.0895);S=[(sg*(c0[0]+rr_*math.cos(-t_-.6)),c0[1]+rr_*math.sin(-t_-.6)) for rr_,t_ in zip(rr,th)];tail=[(sg*a,b) for a,b in((.1225,.150),(.127,.128),(.138,.107),(.152,.0985))];put(g,tube_mesh([(a,b,D+.003) for a,b in tail+S],.0027,5,.0018),era=era)
+        put(g,lathe_mesh([(.0062,0),(.0062,.004),(0,.007)],nq(9)),sg*c0[0],c0[1],D,0,1.,PI/2,0,era);lathe(g,sg*.197,.052,.0,[(.012,0),(.013,.004),(.006,.009),(.005,.015),(.012,.022),(.013,.029),(.007,.036),(.003,.039),(.004,.043),(0,.049)],nq(10),era)
+    box(g,0,.058,D,.074,.011,.004,era=era,sub=1.);lathe(g,0,cy+R-.002,0,[(.026,0),(.028,.005),(.013,.011),(.010,.018),(.022,.030),(.0245,.040),(.015,.049),(.0065,.053),(.0085,.059),(.0040,.066),(0,.072)],nq(12),era)
+    for p in zone_.parts[n0:]: p['pos']=rot(p['pos']*s,0,ry)+A3(x,y,z);p['nrm']=rot(p['nrm'],0,ry)
+def zegar_slup(x,y,z,ry=0,s=1.,era=3,g='brass',m='mgreen'):
+    """mały zegar na kolumience: model z kolekcji hrabiego"""
+    zone_=cur();n0=len(zone_.parts);box(m,0,0,0,.13,.022,.13,era=era,sub=1.);lathe(g,0,.022,0,[(.050,0),(.052,.006),(.026,.014),(.018,.030),(.016,.080),(.024,.092),(.020,.100),(0,.102)],12,era)
+    put(g,lathe_mesh([(0,-.020),(.058,-.018),(.064,-.008),(.064,.010),(.060,.016),(.054,.014),(.052,.008)],24,30),0,.158,0,0,1.,PI/2,0,era);poly('dial',(0,.158,.0085),X,Y,ellip(0,0,.053,.053,24),era=era,uvs=.106,uvo=(.5,.5),lit='V')
+    for an,pt,dz in((358.5,[(-.0018,-.006),(.0018,-.006),(0,.028)],.0102),(342.,[(-.0014,-.008),(.0014,-.008),(0,.045)],.0112)): b=math.radians(an);poly('ink',(0,.158,dz),A3(math.cos(b),-math.sin(b),0),A3(math.sin(b),math.cos(b),0),pt,era=era,lit='V')
+    lathe(g,0,.220,0,[(.010,0),(.012,.004),(.005,.010),(.008,.018),(0,.028)],8,era)
+    for p in zone_.parts[n0:]: p['pos']=rot(p['pos']*s,0,ry)+A3(x,y,z);p['nrm']=rot(p['nrm'],0,ry)

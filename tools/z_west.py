@@ -95,7 +95,7 @@ def cha():
         groin('starv',E[i],E[i+1],na+.35,nb_-.35,G+6.2,3.0,5,14,r=.09);groin('starv',E[i],E[i+1],z0,na-.35,G+3.7,2.3,4,12);groin('starv',E[i],E[i+1],nb_+.35,z1,G+3.7,2.3,4,12);lathe('gold',(E[i]+E[i+1])/2,G+9.0,3.,[(0,0),(.16,.03),(.22,.12),(0,.2)],10)
     # prezbiterium i ołtarz
     for k,(d,h) in enumerate(((2.9,.16),(2.45,.32),(2.0,.48))): box('mwhite',x0+d/2,G+h-.16,3.,d,.16,6.4-.7*k);floor(x0,x0+d,3-(6.4-.7*k)/2,3+(6.4-.7*k)/2,G+h,3,'stone')
-    ay=G+.48;box('mwhite',x0+1.15,ay,3.,.9,.95,2.6,sol=True);box('mwhite',x0+1.15,ay+.95,3.,1.05,.09,2.9);curtain((x0+1.69,ay+1.0,4.2),-Zz,2.4,.62,'trim',era=2,folds=11,amp=.02,ny=2,nx=40);box('wood',x0+.35,ay,3.,.5,1.5,3.4,sol=True)
+    ay=G+.48;box('mwhite',x0+1.15,ay,3.,.9,.95,2.6,sol=True);box('mwhite',x0+1.15,ay+.95,3.,1.05,.09,2.9);box('trim',x0+1.17,ay+1.040,3.,1.085,.008,2.44,era=2);curtain((x0+1.70-.02,ay+1.046,4.2),-Zz,2.4,.66,'trim',era=2,folds=11,amp=.02,ny=2,nx=40);box('wood',x0+.35,ay,3.,.5,1.5,3.4,sol=True)
     for s in(-1,1): column(x0+.62,ay+1.5,3+s*1.35,2.3,.13,'mred');[candlestick(x0+1.05,ay+1.04,3+s*(.5+.3*j),.42+.08*j,3,1.1) for j in range(3)];candelabra(x0+.7,G+.48,3+s*2.6,1.7,7,.3,I=1.);prop('gothic_statue',x0+.6,ay+.0,3+s*3.1,PI/2,.85,3,'#8d877c','#e9e2d2')
     box('gold',x0+.62,ay+3.8,3.,.5,.16,3.3);poly('gold',(x0+.60,ay+3.96,3.),-Zz,Y,[(-1.6,0),(1.6,0),(0,.85)],lit='V');lathe('gold',x0+.66,ay+4.05,3,[(0,0),(.22,.05),(.28,.2),(.2,.36),(0,.42)],12)
     box('gold',x0+.42,ay+1.7,3,.05,1.7,.12);box('gold',x0+.42,ay+2.7,3,.05,.12,.95);rect('velvb',(x0+.36,ay+1.5,4.2),-Zz,Y,2.4,2.3,lit='V')
@@ -130,8 +130,9 @@ def cha():
             zc=3+s*2.75
             if s>0 and i in(1,2): zc=3+s*2.95
             for e in(1,2):
-                t=(q.random()-.5)*.5*(e==1);tip=e==1 and (i+(s>0))%4==2;c=(xx+(.2 if tip else 0),G+(.32 if tip else 0),zc)
-                box('wood',c[0],c[1]+.42,c[2],.36,.05,2.5,t,e,rz=1.2 if tip else 0);box('wood',c[0]+.2,c[1]+.45,c[2],.05,.5,2.5,t,e,rz=1.2 if tip else -.12);[box('wood',c[0],c[1],c[2]+d,.38,.42,.06,t,e,rz=1.2 if tip else 0) for d in(-1.15,0,1.15)]
+                t=(q.random()-.5)*.5*(e==1);tip=e==1 and (i+(s>0))%4==2;rz_=-1.52 if tip else 0.
+                # przewrócona ławka leży na oparciu: wszystkie części obracają się razem
+                for lx,ly,lz,sx,sy,sz in((0,.42,0,.36,.05,2.5),(.2,.45,0,.05,.5,2.5),*((0,0,d,.38,.42,.06) for d in(-1.15,0,1.15))): o_=rot(A3(lx,ly,lz)[None],0,t,rz_)[0];box('wood',xx+o_[0],G+o_[1]+(.238 if tip else 0),zc+o_[2],sx,sy,sz,t,e,rz=rz_ if tip else (-.12 if lx else 0))
             osolid(xx+.06,zc,.24,1.28,0,G,G+.95)
     # konfesjonał (kryjówka)
     for d in(-.75,0,.75): box('panel',-46.5+d*1.25,G,z0+.62,.08,2.5,1.0)
@@ -188,7 +189,7 @@ def cry():
         for i_ in range(16): a_=i_*PI/8;l_=.15 if i_%2 else .10;poly('gold',(0,.106,0),X,-Zz,[(math.cos(a_-.09)*.20,math.sin(a_-.09)*.20),(math.cos(a_+.09)*.20,math.sin(a_+.09)*.20),(math.cos(a_)*(.21+l_),math.sin(a_)*(.21+l_))])
         for s_ in(-1,1): box('gold',0,.10,s_*.41,1.66,.008,.022);box('gold',s_*.83,.10,0,.022,.008,.84)
     for s in(-1,1): candelabra(cx+s*1.7,CR,cz+1.5,1.3,3,.16,I=1.2)
-    mark('tomb',cx,CR+.85,cz);O,N=onwall('w',(x0,x1,z0,z1),cz,CR+1.55,.02);add('plqz',[O+Zz*.7-Y*.35+N*.03,O-Zz*.7-Y*.35+N*.03,O-Zz*.7+Y*.35+N*.03,O+Zz*.7+Y*.35+N*.03],[N]*4,[(0,-1),(1,-1),(1,0),(0,0)],[(0,1,2),(0,2,3)]);box('wood',x0+.25,CR+.88,cz,.4,.06,1.7);mark('plaque',x0+.05,CR+1.55,cz,PI/2)
+    mark('tomb',cx,CR+.85,cz);O,N=onwall('w',(x0,x1,z0,z1),cz,CR+1.55,.02);add('plqz',[O+Zz*.7-Y*.35+N*.03,O-Zz*.7-Y*.35+N*.03,O-Zz*.7+Y*.35+N*.03,O+Zz*.7+Y*.35+N*.03],[N]*4,[(0,-1),(1,-1),(1,0),(0,0)],[(0,1,2),(0,2,3)]);box('wood',x0+.21,CR+.88,cz,.44,.06,1.7);[box('wood',x0+.12,CR+.64,cz+d,.26,.24,.07) for d in(-.62,.62)];box('stone',x0+.018,CR+1.16,cz,.052,.78,1.50);mark('plaque',x0+.05,CR+1.55,cz,PI/2)
     for i in range(9): a,c=x0+.25+q.random()*.14,cz-.7+1.4*q.random();lathe('leaf',a,CR+.94,c,[(.02,0),(.004,.04),(.004,.12)],4);lathe('trim',a,CR+1.05,c,[(0,0),(.035,.01),(.045,.03),(0,.02)],6)
     for (i,j) in((4,2),(3,1),(2,3),(1,3),(0,3),(3,4),(4,0)): a,c=x0+(i+.5)*S,z0+(j+.5)*S;beam(a+.4,CR+3.1,c-.3,.16,(.2,-1,-.1),.03,1.0);shaft((a+.4,CR+3.0,c-.3),(a+.95,CR,c-.6),.3,.5,.8)
     beam(cx,CR+3.1,cz,.5,(.05,-1,-.05),.05,.85);shaft((cx,CR+3.1,cz),(cx+.1,CR+.8,cz),.9,1.1,1.1)

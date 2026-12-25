@@ -34,6 +34,8 @@ export class World{
  // ---------- klatka ----------
  see(p){const n=zoneAt(p.x,p.y+.4,p.z);if(n!==this.cur&&this.Z[n]){this.last=this.cur;this.cur=n;this.Z[n].use=performance.now();this.onzone?.(n);}
   const S=new Set([this.cur]);let F=[this.cur];for(let q=0;q<2;q++){const N=[];for(const k in this.D){const d=this.D[k];if(d.inner||d.open<.02)continue;for(const[a,b]of[[d.z[0],d.z[1]],[d.z[1],d.z[0]]])if(F.includes(a)&&!S.has(b)&&this.Z[b]){if(q&&H(d.x-p.x,d.zz-p.z)>26)continue;S.add(b);N.push(b);}}F=N;}
+  // przez dziurę w podłodze strychu widać sień
+  if(this.cur==='tow'&&p.y>13.5&&p.y<17&&this.Z.hall)S.add('hall');
   for(const b of this.keepVis||[])if(this.Z[b])S.add(b);this.vis=S;for(const n in this.Z){const Z=this.Z[n],v=S.has(n);Z.g.visible=v;Z.fx.visible=v;}}
  tick(dt,p){for(const k in this.D){const d=this.D[k];if(d.open!==d.to){const s=d.slow||1;d.open=d.to>d.open?Math.min(d.to,d.open+dt*1.1*s):Math.max(d.to,d.open-dt*(d.slam?5:1.6)*s);if(d.open===0&&d.to===0)d.shutcb?.();}d.fn?.(d.open);if(d.g){const e=d.open,a=(e*e*(3-2*e))*1.82*d.sd,vis=this.vis.has(d.z[0])||this.vis.has(d.z[1]);d.g.visible=vis;if(vis){d.L[0].rotation.y=(d.ax==='x'?1:1)*a;d.L[1].rotation.y=-a;const Zn=this.vis.has(this.cur)&&d.z.includes(this.cur)?this.cur:this.vis.has(d.z[0])?d.z[0]:d.z[1];if(d.zn!==Zn&&this.Z[Zn]){d.zn=Zn;const Z=this.Z[Zn],s=d.ax==='x'?Math.sign((Z.b0.value.x+Z.b1.value.x)/2-d.x):0,t=d.ax==='z'?Math.sign((Z.b0.value.z+Z.b1.value.z)/2-d.zz):0;for(const q of d.L){const o=q.position.clone();q.position.set(d.x+s*.7,d.y+1.3,d.zz+t*.7);q.zone(Z);q.position.copy(o);}}}}}
  }

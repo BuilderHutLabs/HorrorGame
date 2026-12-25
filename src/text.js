@@ -124,6 +124,7 @@ export const HINT={
 'Wróć po latarnię':['Latarnia świeci na drodze, między aleją a fontanną.'],
 'Weź latarnię':['Podejdź do światła na drodze. Na dole ekranu pojawi się przycisk.'],
 'Zosia weszła do środka':['Drzwi pałacu są otwarte. Wejdź po schodach.'],
+'Podnieś latarnię':['Płomień jest na dole ekranu, po prawej. Na komputerze to klawisz F.'],
 'Znajdź Zosię na piętrze':['Schody są całe tylko w świetle latarni. Podnieś ją przy pierwszym stopniu.','Zaczekaj, aż płomień odzyska siły, i wejdź na górę bez postoju.'],
 'Ktoś mówi w rurze na ścianie':['Mosiężna rura wystaje ze ściany, w której są drzwi.'],
 'Zajrzyj do domku dla lalek':['Domek stoi na stole na środku pokoju.'],
