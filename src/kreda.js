@@ -1,0 +1,25 @@
+// Rysunki kredą i kredkami na murze: przezroczysta kartka, którą oświetla lampa.
+import * as THREE from 'three';
+import {U} from './gl.js';
+const PI=Math.PI,los=s=>()=>{s=(s*16807)%2147483647;return s/2147483647;};
+// drżąca kreska: kilka pociągnięć obok siebie
+const kr=(g,r,P,k,w,n=3,d=5)=>{g.strokeStyle=k;for(let q=0;q<n;q++){g.globalAlpha=.36+.22*r();g.lineWidth=w*(.55+.6*r());g.beginPath();P.forEach(([a,b],i)=>{const x=a+(r()-.5)*d,y=b+(r()-.5)*d;if(!i)g.moveTo(x,y);else{const[c,e]=P[i-1];g.quadraticCurveTo((a+c)/2+(r()-.5)*d*2,(b+e)/2+(r()-.5)*d*2,x,y);}});g.stroke();}g.globalAlpha=1;};
+const luk=(x,y,a,b,f,t,n=16)=>Array.from({length:n+1},(_,i)=>{const q=f+(t-f)*i/n;return[x+Math.cos(q)*a,y+Math.sin(q)*b];});
+const B='#d8d4c8',CZ='#b8402c',CR='#0b0a0c',N='#8fa8d8';
+const RYS={
+ // w brzuchu tego z rogami siedzi ktoś mały
+ kryj:[1150,800,(g,r)=>{const x=440,y=720;/* mur osmolony świecą: na nim widać kredę */for(const[a,b,q,k]of[[430,430,400,.80],[300,300,280,.45],[860,320,330,.86],[600,560,260,.5]]){const e=g.createRadialGradient(a,b,q*.15,a,b,q);e.addColorStop(0,`rgba(9,7,6,${k})`);e.addColorStop(.6,`rgba(9,7,6,${k*.72})`);e.addColorStop(1,'rgba(9,7,6,0)');g.fillStyle=e;g.fillRect(0,0,1150,800);}kr(g,r,[[x-190,y],[x-215,y-250],[x-150,y-430],[x+150,y-430],[x+215,y-250],[x+190,y]],B,15,5,9);kr(g,r,[[x-190,y],[x-215,y-250],[x-150,y-430],[x+150,y-430],[x+215,y-250],[x+190,y],[x-190,y]],'#e0523a',16,5,8);
+  for(const s of[-1,1]){kr(g,r,[[x+s*105,y-430],[x+s*190,y-530],[x+s*150,y-650]],'#e0523a',19,5,8);kr(g,r,[[x+s*80,y-355],[x+s*48,y-330]],'#ffe9b0',15,5);kr(g,r,[[x+s*200,y-250],[x+s*300,y-190],[x+s*330,y-90]],'#e0523a',16,4,8);}kr(g,r,[[x-70,y-285],[x-40,y-268],[x,y-288],[x+40,y-268],[x+70,y-285]],B,10,4);
+  kr(g,r,luk(x,y-150,26,26,0,6.6),B,9,4);kr(g,r,[[x,y-122],[x-30,y-42],[x+30,y-42],[x,y-122]],B,9,4);kr(g,r,[[x-34,y-95],[x,y-108],[x+34,y-95]],B,8,4);kr(g,r,[[x-14,y-42],[x-14,y-14]],B,8,4);kr(g,r,[[x+14,y-42],[x+14,y-14]],B,8,4);kr(g,r,luk(x,y-146,11,7,.3,2.8,7),B,5,3,2);
+  g.fillStyle='#f4efe0';g.font='600 104px Caveat';g.textAlign='center';g.globalAlpha=.96;g.save();g.translate(860,250);g.rotate(-.07);g.fillText('Tu mnie',0,0);g.fillText('nie znajdzie.',10,92);g.restore();}],
+ strz:[420,300,(g,r)=>{kr(g,r,[[350,160],[210,140],[70,158]],B,9,4,7);kr(g,r,[[130,92],[62,158],[138,214]],B,9,4,7);}],
+ strzp:[420,300,(g,r)=>{kr(g,r,[[70,160],[210,140],[350,158]],B,9,4,7);kr(g,r,[[290,92],[358,158],[282,214]],B,9,4,7);}],
+ dom:[400,400,(g,r)=>{kr(g,r,[[200,330],[200,120]],B,9,4,7);kr(g,r,[[130,190],[200,110],[270,190]],B,9,4,7);kr(g,r,luk(200,60,26,26,0,6.6),B,6,3);kr(g,r,[[200,60],[200,42]],B,4,2,2);kr(g,r,[[200,60],[214,66]],B,4,2,2);}],
+ // cztery rysy po pazurach na podłodze
+ szpony:[640,420,(g,r)=>{for(let i=0;i<4;i++){const y=70+i*82+(r()-.5)*16,d=(r()-.5)*40;kr(g,r,[[40+r()*50,y-14],[220,y+d*.3],[420,y+d],[570+r()*50,y+26+d]],'#0a0705',15-2*i%5,4,6);kr(g,r,[[60+r()*50,y-23],[230,y-9+d*.3],[420,y-9+d],[560,y+16+d]],'#b9a48a',3.2,2,4);}}],
+ // obluzowana deska, która skrzypi
+ deska:[900,300,(g,r)=>{for(const y of[62,238]){kr(g,r,[[24,y],[300,y+(r()-.5)*8],[600,y+(r()-.5)*8],[876,y]],'#050403',15,4,4);kr(g,r,[[30,y+11],[450,y+10],[870,y+11]],'#a8957a',3,2,3);}kr(g,r,[[30,58],[36,150],[28,242]],'#050403',13,3,5);kr(g,r,[[612,60],[600,130],[622,180],[604,240]],'#050403',10,3,9);for(const[x,y]of[[70,100],[74,204],[820,98],[826,206]]){g.globalAlpha=.9;g.fillStyle='#0a0808';g.beginPath();g.arc(x,y,9,0,7);g.fill();}g.globalAlpha=.30;g.fillStyle='#000';g.fillRect(34,70,566,160);g.globalAlpha=1;for(let i=0;i<5;i++)kr(g,r,[[60+r()*200,84+r()*130],[330,90+r()*120],[560-r()*60,84+r()*130]],'#c0ab8c',1.6,1,6);}],
+ kot:[400,400,(g,r)=>{kr(g,r,luk(200,240,74,70,0,6.6),B,8,4,7);for(const s of[-1,1])kr(g,r,[[200+s*50,185],[200+s*92,130],[200+s*70,70]],B,8,4,7);kr(g,r,[[130,250],[270,232]],B,12,4,7);}]};
+export function pismo(X,n,x,y,z,w,h,ry=0,o={}){const[a,b,f]=RYS[n],c=document.createElement('canvas');c.width=a;c.height=b;const g=c.getContext('2d');g.lineCap=g.lineJoin='round';const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;const rys=()=>{g.clearRect(0,0,a,b);f(g,los(a+b+n.length*7));t.needsUpdate=true;};rys();document.fonts?.load?.('90px Caveat').then(rys).catch(()=>{});
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,uniforms:{t:{value:t},uL:U.uL,uLC:U.uLC},vertexShader:'out vec2 vU;out vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'precision highp float;in vec2 vU;in vec3 vW;out vec4 o;uniform sampler2D t;uniform vec3 uL,uLC;void main(){vec4 c=texture(t,vU);vec3 l=uL-vW;o=vec4(c.rgb*(vec3(.030,.038,.052)+uLC*.60/(1.+dot(l,l))),c.a*.92);}'}));
+ m.position.set(x,y,z);m.rotation.set(o.rx||0,ry,0,'YXZ');m.renderOrder=2;X.W.sc.add(m);X.G.fxs.push(m);X.zap(()=>{X.W.sc.remove(m);const i=X.G.fxs.indexOf(m);if(i>=0)X.G.fxs.splice(i,1);t.dispose();m.geometry.dispose();m.material.dispose();});return m;}

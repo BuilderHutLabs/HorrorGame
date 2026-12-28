@@ -3,7 +3,7 @@ import {zoneAt} from './world.js';
 import {opt} from './ui.js';
 import {uparcie} from './pliki.js';
 const H=Math.hypot,cl=(x,a,b)=>x<a?a:x>b?b:x,rnd=Math.random;
-const ROOM={hall:[2.9,.34,3200],dining:[1.2,.22,3000],nurs:[.8,.18,2800],lib:[1.1,.18,2400],mir:[1.6,.30,4200],ora:[2.4,.30,3800],por:[1.6,.26,2600],cha:[4.2,.42,2800],cry:[2.6,.44,1500],kit:[1.7,.32,2000],ball:[3.0,.34,3200],tow:[1.9,.28,2300],front:[1.4,.07,1500],gar:[1.4,.06,1400]};
+const ROOM={hall:[2.9,.34,3200],dining:[1.2,.22,3000],nurs:[.8,.18,2800],lib:[1.1,.18,2400],mir:[1.6,.30,4200],ora:[2.4,.30,3800],por:[1.6,.26,2600],cha:[4.2,.42,2800],cry:[2.6,.44,1500],taj:[.9,.30,1100],kit:[1.7,.32,2000],ball:[3.0,.34,3200],tow:[1.9,.28,2300],front:[1.4,.07,1500],gar:[1.4,.06,1400]};
 export const S={ctx:null,b:{},n:{},loops:{},mn:null,V:{},vp:null,era:0,muted:false,
  async init(){if(this.ctx)return;const C=this.ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});const g=(v,to)=>{const n=C.createGain();n.gain.value=v;n.connect(to);return n;};const lim=C.createDynamicsCompressor();lim.threshold.value=-9;lim.knee.value=8;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.18;lim.connect(C.destination);this.out=g(opt.vol,lim);this.duck=g(1,this.out);this.mus=g(.8,this.duck);this.amb=g(1,this.duck);this.sfx=g(1,this.out);this.vox=g(1.15,this.out);this.wetIn=g(1,this.sfx);this.rv=[0,1].map(()=>{const c=C.createConvolver(),i=g(1,c),o=g(0,this.sfx);c.connect(o);this.wetIn.disconnect();return{c,i,o};});this.wetIn=C.createGain();for(const r of this.rv)this.wetIn.connect(r.i);this.ri=0;C.resume?.();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)C.suspend();else if(!this.held)C.resume();});for(const[k,f]of this.wantL||[])this.loop(k,...f);},
@@ -46,13 +46,13 @@ export const S={ctx:null,b:{},n:{},loops:{},mn:null,V:{},vp:null,era:0,muted:fal
   if(this.vs?.p&&this.vs.o)this.pos(this.vs.p,{x:this.vs.o.position.x,y:this.vs.o.position.y+1.3,z:this.vs.o.position.z});
   const z=G.W.cur,out=z==='front'||z==='gar',R=G.wv?cl(H(1,0)*(G.r_=((G.wv.a+(G.wv.b-G.wv.a)*Math.min(1,G.wv.t)))/20),0,1):G.full?1:G.gold?cl(1.05-H(G.gold.x-p.x,G.gold.z-p.z)/13,0,.85)*G.gold.k:G.lamp.r>1?.8:0;this.era+=(R-this.era)*Math.min(1,dt*4);const E=this.era,q=G.quiet?0:1;
   if(!this.loops.wind)this.loop('wind','wiatr',{vol:0});if(!this.loops.dr)this.loop('dr','dron',{vol:0});if(!this.loops.crowd)this.loop('crowd','gwar',{vol:0});
-  this.vol('wind',(out?.55:z==='tow'?.4:.16)*(1-E*.7)*(z==='cry'?.1:1));this.vol('dr',(z==='cry'?.8:.42)*(1-E*.75)*q*(out?.45:1));this.vol('crowd',E*q*(z==='ball'?.55:z==='hall'?.42:out?.14:.2)*(G.crowd??1));
+  this.vol('wind',(out?.55:z==='tow'?.4:.16)*(1-E*.7)*(z==='cry'||z==='taj'?.1:1));this.vol('dr',(z==='cry'||z==='taj'?.8:.42)*(1-E*.75)*q*(out?.45:1));this.vol('crowd',E*q*(z==='ball'?.55:z==='hall'?.42:out?.14:.2)*(G.crowd??1));
   const w=this.wz;if(w){const dz=G.nowaltz?0:1,d=H(p.x,p.z+17.7),inb=z==='ball';w.g.gain.setTargetAtTime(E*dz*(inb?0:z==='hall'?.5:.42)*(out?.85:1),C.currentTime,.12);w.dry.gain.setTargetAtTime(E*dz*(inb?.62:0),C.currentTime,.12);w.f.frequency.setTargetAtTime(inb?16000:z==='hall'?1900+Math.max(0,14-d)*160:out?1300:760,C.currentTime,.3);}
   // serce i pościg
   const f=G.fear;this.hb-=dt;if(f>.18&&this.hb<0){this.hb=1.05-.55*f;this.play('serce',{vol:.25+.75*f,wet:0});}
   const T=G.ai?.turon,ch=T&&!T.off&&!T.calm&&T.hot&&!G.dead;this.cv=this.cv||0;this.cv+=((ch?1:0)-this.cv)*Math.min(1,dt*(ch?3:.35));if(ch&&!this.loops.chase)this.loop('chase','poscig',{vol:0,in:.1,off:0,bus:'mus'});if(this.loops.chase){this.vol('chase',this.cv*.66,.15);if(!ch&&this.cv<.03)this.stop('chase');}
   if(T&&!T.off&&T.near<16){if(!this.loops.br)this.loop('br','oddech',{vol:0,pos:{x:T.x,y:T.y+1.7,z:T.z},ref:1.4});const b=this.loops.br;if(b){this.pos(b.pn,{x:T.x,y:T.y+1.7,z:T.z});this.vol('br',.7);}}else if(this.loops.br)this.stop('br');
   // przypadkowe odgłosy domu
-  this.ev-=dt;if(this.ev<0&&!G.quiet){this.ev=9+rnd()*17;const a=rnd()*6.28,r=6+rnd()*9,pp={x:p.x+Math.sin(a)*r,y:p.y+(rnd()<.4?4:1),z:p.z+Math.cos(a)*r};const L=E>.4?(out?['sanie']:['smiech','kieliszki']):out?['sowa','gust','galaz']:z==='cry'?['kapie','kapie','kamyk','kapie']:z==='kit'?['kapie','skrzyp','garnek']:['skrzyp','skrzyp','kroki','kapie','gust'];this.at(L[rnd()*L.length|0],pp,{vol:.35+rnd()*.35,ref:3,occ:1});}
+  this.ev-=dt;if(this.ev<0&&!G.quiet){this.ev=9+rnd()*17;const a=rnd()*6.28,r=6+rnd()*9,pp={x:p.x+Math.sin(a)*r,y:p.y+(rnd()<.4?4:1),z:p.z+Math.cos(a)*r};const L=E>.4?(out?['sanie']:['smiech','kieliszki']):out?['sowa','gust','galaz']:z==='cry'||z==='taj'?['kapie','kapie','kamyk','kapie']:z==='kit'?['kapie','skrzyp','garnek']:['skrzyp','skrzyp','kroki','kapie','gust'];this.at(L[rnd()*L.length|0],pp,{vol:.35+rnd()*.35,ref:3,occ:1});}
  }
 };

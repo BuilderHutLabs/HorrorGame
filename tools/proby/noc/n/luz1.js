@@ -1,0 +1,3 @@
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+console.log(await ev(async()=>{G.god=true;await B.tick(10);const{PKT}=await import('./src/drogi.js');const W=G.W,PI=Math.PI,o={};const z={h:'hall',g:'hall',p:'hall',d:'dining',k:'dining',c:'kit',r:'kit',n:'nurs',b:'nurs',l:'lib',s:'lib',o:'por',a:'cha',e:'cry'};
+for(const s of new Set(Object.values(z))){await W.need(s);W.vis=new Set([s]);for(const k in PKT)if(z[k[0]]===s){const a=PKT[k];let n=0;for(let i=0;i<8;i++){const x=a[0]+Math.sin(i*PI/4)*1.25,q=a[1]+Math.cos(i*PI/4)*1.25,g=W.ground(x,q,a[2],1,.5,1);if(Math.abs(g-a[2])<.3&&!W.blocked(x,q,g,.28,3))n++;}if(n>5)(o[s]=o[s]||[]).push(k);}}return JSON.stringify(o);}));

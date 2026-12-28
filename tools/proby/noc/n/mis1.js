@@ -1,0 +1,5 @@
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+await ev(async()=>{G.god=true;await B.tick(20);G.f.nies=1;await G.place(-2,1.6,3,0,['hall']);await B.tick(10);G.f.nies=1;const{mis}=await import('./src/mis.js');G.f.misn=0;await G.place(5.2,1.6,7.6,0,['hall']);await B.tick(6);window.ST=mis(G.X,{miejsce:()=>[5.4,2.6,1.6],gdzie:()=>'hall',zajety:()=>false,blok(){},cd:0});for(let i=0;i<50;i++){await B.tick(1);await new Promise(r=>setTimeout(r,8));}G.p.pitch=0;});await sh('ciemno');
+await ev(async()=>{await B.lamp(true);for(let i=0;i<70;i++){await B.tick(1);await new Promise(r=>setTimeout(r,5));}});await sh('lampa');
+await ev(async()=>{G.lamp.q=.12;for(let i=0;i<60;i++){G.lamp.q=.14;await B.tick(1);await new Promise(r=>setTimeout(r,5));}});await sh('blisko');
+await ev(async()=>{const m=G.X.A.mobs.find(q=>q.n==='bear');G.p.x=m.x+Math.sin(m.ry)*1.35;G.p.z=m.z+Math.cos(m.ry)*1.35;B.face(m.x,m.z);G.p.pitch=.12;for(let i=0;i<14;i++){G.lamp.q=.5;await B.tick(1);}});await sh('twarz');

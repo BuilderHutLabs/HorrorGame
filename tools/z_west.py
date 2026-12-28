@@ -156,6 +156,8 @@ def cry():
         nonlocal zn
         a=np.array(a,float);c=np.array(c,float);L=np.linalg.norm(c-a);d=(c-a)/L;Uu=A3(d[0],0,d[1]);N=np.cross(Uu,Y);r=np.random.default_rng(seed);k=r.random()
         ops=[dict(u=L/2,w=2.0,h=.72,y=yy,arch=.22,d=.7 if deep else .34,kind='window') for yy in((.38,1.32) if k<.72 else ())]
+        if seed==700:   # nisza bez trumny i bez tylnej ściany: za nią zaczyna się tunel
+            O=A3(a[0],CR,a[1])+Uu*L/2;wall('cellar',a,c,CR,CR+3.3,[dict(u=L/2,w=1.1,h=.74,y=.36,d=.62,kind='window'),dict(u=L/2,w=2.0,h=.72,y=1.36,arch=.22,d=.34,kind='window')]);rect('black',O-Uu*.6+Y*.3-N*.62,Uu,Y,1.2,.9,lit='V');rect('cellar',O-Uu*1.+Y*1.36-N*.34,Uu,Y,2.,.74,lit='V');[box('wood',*(O+Uu*u_+Y*.02+N*v_),1.05,.05,.16,math.atan2(-Uu[2],Uu[0])+r_,3,sub=.6) for u_,v_,r_ in((-.1,.45,.35),(.25,.62,-.5))];return
         wall('cellar',a,c,CR,CR+3.3,ops)
         for o in ops:
             O=A3(a[0],CR,a[1])+Uu*o['u']+Y*o['y'];rect('cellar',O-Uu*1.-N*(.7 if deep else .34),Uu,Y,2.0,.74,lit='V');t=r.random() if deep else .6
@@ -183,13 +185,19 @@ def cry():
     for i in range(6):   # filary
         for j in range(6): lathe('stone',x0+i*S,CR,z0+j*S,[(.42,0),(.42,.18),(.32,.30),(.30,1.45),(.36,1.55),(.46,1.72)],8);csolid(x0+i*S,z0+j*S,.40,CR,CR+3)
     # komora Helenki: biały sarkofag dziecka, świeże zawilce, dzwon
-    cx,cz=x0+S*.52,z0+S*1.5;box('mwhite',cx,CR,cz,2.4,.18,1.5,sol=True);box('mwhite',cx,CR+.18,cz,1.7,.62,.85);frame('gold',(cx-.85,CR+.18,cz+.425),X,Y,.12,.12,1.46,.38,[(p*.5,v*.5) for p,v in FR]);osolid(cx,cz,.95,.52,0,CR,CR+1.)
+    cx,cz=x0+S*.52,z0+S*1.5;box('mwhite',cx,CR,cz,2.4,.18,1.5,sol=True);[box('mwhite',cx,CR+.18,cz+t*.385,1.7,.62,.08) for t in(-1,1)];[box('mwhite',cx+t*.81,CR+.18,cz,.08,.62,.69) for t in(-1,1)];box('velvb',cx,CR+.18,cz,1.54,.09,.69,sub=.2);[box('velvb',cx,CR+.27,cz+t*.340,1.54,.42,.010,sub=.3) for t in(-1,1)];[box('velvb',cx+t*.765,CR+.27,cz,.010,.42,.67,sub=.3) for t in(-1,1)];put('trim',lathe_mesh([(0,-.05),(.12,-.045),(.17,-.02),(.175,.0),(.15,.03),(0,.045)],18),cx+.52,CR+.32,cz,s=(.8,1,1.45));frame('gold',(cx-.85,CR+.18,cz+.425),X,Y,.12,.12,1.46,.38,[(p*.5,v*.5) for p,v in FR]);osolid(cx,cz,.95,.52,0,CR,CR+1.)
     with obj('lid',cx,CR+.80,cz):
         box('mwhite',0,0,0,1.8,.10,.95);lathe('gold',0,.10,0,[(.17,0),(.165,.012),(.08,.022),(0,.026)],28)
         for i_ in range(16): a_=i_*PI/8;l_=.15 if i_%2 else .10;poly('gold',(0,.106,0),X,-Zz,[(math.cos(a_-.09)*.20,math.sin(a_-.09)*.20),(math.cos(a_+.09)*.20,math.sin(a_+.09)*.20),(math.cos(a_)*(.21+l_),math.sin(a_)*(.21+l_))])
         for s_ in(-1,1): box('gold',0,.10,s_*.41,1.66,.008,.022);box('gold',s_*.83,.10,0,.022,.008,.84)
     for s in(-1,1): candelabra(cx+s*1.7,CR,cz+1.5,1.3,3,.16,I=1.2)
-    mark('tomb',cx,CR+.85,cz);O,N=onwall('w',(x0,x1,z0,z1),cz,CR+1.55,.02);add('plqz',[O+Zz*.7-Y*.35+N*.03,O-Zz*.7-Y*.35+N*.03,O-Zz*.7+Y*.35+N*.03,O+Zz*.7+Y*.35+N*.03],[N]*4,[(0,-1),(1,-1),(1,0),(0,0)],[(0,1,2),(0,2,3)]);box('wood',x0+.21,CR+.88,cz,.44,.06,1.7);[box('wood',x0+.12,CR+.64,cz+d,.26,.24,.07) for d in(-.62,.62)];box('stone',x0+.018,CR+1.16,cz,.052,.78,1.50);mark('plaque',x0+.05,CR+1.55,cz,PI/2)
+    mark('tomb',cx,CR+.85,cz);O,N=onwall('w',(x0,x1,z0,z1),cz,CR+1.55,.02);box('wood',x0+.21,CR+.88,cz,.44,.06,1.7);[box('wood',x0+.12,CR+.64,cz+d,.26,.24,.07) for d in(-.62,.62)];box('stone',x0+.018,CR+1.16,cz,.052,.78,1.50);mark('plaque',x0+.05,CR+1.55,cz,PI/2)
+    # rura głosowa: z tunelu, nad niszami północnej ściany, aż do sarkofagu
+    yr=CR+2.18;P=[(x1-.02,CR+1.68,-2.86),(x1-.10,CR+1.68,-2.86),(x1-.10,yr,-2.9),(x1-.10,yr,z0+.10),(x0+.10,yr,z0+.08),(x0+.08,yr,z0+.12),(x0+.08,yr,-1.36),(x0+.08,CR+.42,-1.38),(x0+.08,CR+.42,cz-.02),(x0+.12,CR+.42,cz),(cx-.80,CR+.42,cz)]
+    for a,b in zip(P[:-1],P[1:]): put('brass',tube_mesh([a,b],.034,8),bias=.01)
+    for a in P[1:-1]: put('brass',lathe_mesh([(0,-.043),(.030,-.03),(.043,0),(.030,.03),(0,.043)],10),*a)
+    for i in range(10): box('iron',x0+.9+i*1.6,yr-.05,z0+.05,.03,.10,.12)
+    put('brass',move(lathe_mesh([(.030,0),(.032,.05),(.045,.09),(.072,.125),(.078,.13),(.070,.13),(.040,.095),(0,.07)],20),0,0,0,rz=-PI/2),cx-.80,CR+.42,cz)
     for i in range(9): a,c=x0+.25+q.random()*.14,cz-.7+1.4*q.random();lathe('leaf',a,CR+.94,c,[(.02,0),(.004,.04),(.004,.12)],4);lathe('trim',a,CR+1.05,c,[(0,0),(.035,.01),(.045,.03),(0,.02)],6)
     for (i,j) in((4,2),(3,1),(2,3),(1,3),(0,3),(3,4),(4,0)): a,c=x0+(i+.5)*S,z0+(j+.5)*S;beam(a+.4,CR+3.1,c-.3,.16,(.2,-1,-.1),.03,1.0);shaft((a+.4,CR+3.0,c-.3),(a+.95,CR,c-.6),.3,.5,.8)
     beam(cx,CR+3.1,cz,.5,(.05,-1,-.05),.05,.85);shaft((cx,CR+3.1,cz),(cx+.1,CR+.8,cz),.9,1.1,1.1)

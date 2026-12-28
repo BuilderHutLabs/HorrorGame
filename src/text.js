@@ -9,6 +9,7 @@ he9:['hel','Idzie po nią. Zamknij się i czekaj do rana.'],
 he12:['hel','Tu jestem! Tutaj!'],
 he13:['hel','Nie śpisz? To dobrze. Ja też już nie śpię.'],
 he14:['hel','Kogut! Słyszysz? Jest rano!'],
+he15:['hel','Tu mnie nie ma. Stąd tylko mnie słychać.'],
 zo1:['zosia','{Mamo|Tato}?'],
 };
 const H=s=>`<p class="me">${s}</p>`,G=(w,a,b)=>w==='t'?b:a;

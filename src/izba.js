@@ -27,7 +27,7 @@ export function izba(X){const{G,W,A,L,p,H,PI,cl,sst,bg}=X,q={};let I=null;const 
    G.on('Postaw świecę',-14.96,8.6,-5.70,2.1,()=>{X.eq.zabierz('swieca');G.f.zyc++;S.at('zapal',{x:-14.8,y:8.7,z:-5.7},{vol:1,ref:2.2,occ:0});q.swiece();X.zapis?.();},{cos:.5,w:.8,if:()=>X.eq.ma('swieca')&&!!G.f.lat&&G.f.zyc<3&&!G.camF&&G.ch!==4});
    J.kd=X.kartka('dzwignia',-13.6,8.40,-3.765,{w:.17,h:.132,ry:PI,l:'Obejrzyj kartkę',r:1.5,cos:.8,v:1,wg:.9,if:()=>G.ch===2&&!G.f.dzk,cb:()=>{G.f.dzk=1;}});ustaw();
    G.on(()=>J.s?G.ch===2?'Odrygluj drzwi':'Zamknij kratę':'Zarygluj drzwi',-13.6,7.95,-3.72,2,()=>{if(Math.abs(J.a-J.s)>.05)return;q.dzwignia(J.s?0:1);},{cos:.35,v:G.ch===2,if:()=>G.ch!==4});});
-  X.zk.push(()=>{J.on=0;if(I===J)q.I=I=null;U.uHr.value.w=0;});
+  X.pj.zegar();X.zk.push(()=>{J.on=0;if(I===J)q.I=I=null;U.uHr.value.w=0;});
   bg(()=>G.until(dt=>{if(!J.on)return true;if(J.a!==J.s)J.a=J.s?Math.min(1,J.a+dt/.55):Math.max(0,J.a-dt/.55);ustaw();return false;}));
   // klatka wokół schodów na strych: pręty dookoła, a od strony pokoju brama między dwoma słupkami
   const B0=-.419,B1=.628,PR=1.24;G.pushX=e=>{const h=e.y-7.6;if(h<-1.2||h>2.2)return;const o=(r,k)=>{e.x=-19.6+r*Math.cos(k);e.z=-3.5-r*Math.sin(k);};let a=e.x+19.6,b=e.z+3.5,r=H(a,b),k=Math.atan2(-b,a);if(r<.01||r>1.56)return;

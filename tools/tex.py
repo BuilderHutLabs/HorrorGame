@@ -319,7 +319,7 @@ def _plq(name,L,w,h,cols,rows,big=1.):
         x=(i%cols)*cw+cw/2;y=(i//cols)*ch;f1=ImageFont.truetype('/home/user/w/f/cinzel-700.ttf',int(ch*.24*big));f2=ImageFont.truetype('/home/user/w/f/cormi.ttf',int(ch*.20*big));d.rectangle([x-cw/2+7,y+7,x+cw/2-7,y+ch-7],outline=90,width=3);d.text((x,y+ch*.36),a,font=f1,fill=255,anchor='mm');d.text((x,y+ch*.70),c,font=f2,fill=235,anchor='mm')
     m=np.asarray(im,float)/255;b=b*(1-.72*m[...,None]);save(name,b,h2n(-m*2.5+fn(1024,1.3,672)*.12),.7,1024,512)
 @job
-def j_plq(): _plq('plq',[('Franciszek Dudek','został 1919'),('Eleonora Zawilska','została 1914'),('Jadwiga Morwa','została 1946'),('Ignacy Bielak','został 1914'),('Rozalia i Jan','zostali 1931'),('Teodor Lis, zegarmistrz','został 1914'),('Marianna Sowa','została 1958'),('Adam Kruk','został 1967'),('Helena Paw','została 1972'),('Piotr, lat 11','został 1981'),('Danuta Księżyc','została 1997'),('Bezimienny','przyszedł sam')],0,0,2,6)
+def j_plq(): _plq('plq',[('Franciszek Dudek','został 1914'),('Eleonora Zawilska','została 1914'),('Jadwiga Morwa','została 1914'),('Ignacy Bielak','został 1914'),('Rozalia i Jan','zostali 1914'),('Teodor Lis','został 1914'),('Marianna Sowa','została 1914'),('Adam Kruk','został 1914'),('Anna Paw','została 1914'),('Piotr, lat 11','został 1914'),('Bezimienny','przychodzi sam'),('','1934')],0,0,2,6)
 @job
 def j_plqz():
     b=np.ones((1024,1024,3))*col('#a59f92')*(1+.10*fn(1024,1.7,671)[...,None]);im=Image.new('L',(2048,1024),0);d=ImageDraw.Draw(im);f=lambda n,s:ImageFont.truetype('/home/user/w/f/'+n,s)

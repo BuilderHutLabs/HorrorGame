@@ -142,6 +142,14 @@ def _(): return [rev(flt(s,300),1.8,.35)[:int(1.6*SR)] for s in ons(es('4-188293
 def _(): S=ons(es('3-94344-A-25'),3,.12);return [rev(lay(*[(flt(nm(pit(S[(i+k)%len(S)],1.5+.2*k)),900),.0+.11*k+.02*k*k,.8*.6**k) for k in range(4)]),1.4,.4)[:int(1.5*SR)] for i in range(2)]
 @sfx('skrzyp',.6)
 def _(): return [fade(flt(pit(cut(es(n),0,1.7),p),80),.03,.4) for n,p in(('1-51805-A-33',.7),('1-51805-C-33',.62),('1-51805-E-33',.75),('2-123712-A-33',.7),('4-107120-A-33',.65))]
+@sfx('nafta',.5)
+def _():
+    # bulgot z blaszanej bańki: pęcherze o rosnącym tonie, blacha i strużka
+    r=np.random.default_rng(5);n=int(2.2*SR);x=np.zeros((n,2),'f4');t0=.12
+    while t0<1.7:
+        d=.05+.05*r.random();k=np.arange(int(d*SR))/SR;f0=(260+260*r.random())*(1+.35*t0/1.7);y=np.sin(2*np.pi*(f0*k+f0*1.6*k*k/d*.5))*np.exp(-k/d*4.2)*np.minimum(1,k/.003);i=int(t0*SR);p_=.35+.3*r.random();x[i:i+len(y),0]+=y*(1-p_);x[i:i+len(y),1]+=y*p_;t0+=.055+.09*r.random()+(.10 if r.random()<.25 else 0)
+    s_=r.normal(0,1,(n,2)).astype('f4');k=np.arange(n)/SR;s_*=(np.minimum(1,k/.15)*np.clip((1.9-k)/.3,0,1)*.05)[:,None]
+    return [rev(lay((flt(x,140,2600),0,1.),(flt(s_,900,5200),0,1.)),.5,.16)[:int(2.3*SR)]]
 @sfx('garnek',.5)
 def _(): P=PC(VC,'Idiophones/Struck Idiophones/Brake Drum/*.wav');return [rev(lay((pit(ld(P[i]),.55+.1*i)[:int(1.2*SR)],0,.8),(pit(ld(P[i+1]),.7)[:int(.9*SR)],.13,.4)),1.2,.3)[:int(2.*SR)] for i in range(2)]
 @sfx('kroki',.55)

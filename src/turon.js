@@ -39,7 +39,7 @@ export function turonAI(G,A){const W=G.W,D=()=>G.dz;
  // dokąd teraz: najchętniej tam, gdzie dawno nie był, a co jakiś czas tam, gdzie jest gracz (im wyższy poziom, tym częściej)
  const nowy=T=>{const p=G.p,rg=sala(p.x,p.y,p.z),D_=droga(starty(T),null,koszt(T)),K={};for(const n in D_)if(D_[n]<9e8&&n[0]!=='t'){const a=PKT[n],r=sala(a[0],a[2],a[1]);(K[r]=K[r]||[]).push(n);}
   const od=T.odw=T.odw||{},rt=sala(T.x,T.y,T.z);let r=null;if(T.rez<=0&&!G.hid&&!A.spokoj){if(K[rg]&&rg!==rt&&!((T.omija?.[rg]||0)>G.t)){T.rez=P0().rez*(.85+.4*R());r=rg;}else T.rez=8;}
-  if(!r){const L=Object.keys(K).filter(k=>k!==rt),w=L.map(k=>cl((G.t-(od[k]??-50))/70,.05,1.4)*(k===rg?(A.lat?.3:0):1)*((T.omija?.[k]||0)>G.t?.01:1)/(1+Math.min(...K[k].map(n=>D_[n]))/45));let s=0;for(const q of w)s+=q;let k=R()*s;for(let i=0;i<L.length;i++)if((k-=w[i])<=0){r=L[i];break;}}
+  if(!r){const L=Object.keys(K).filter(k=>k!==rt),w=L.map(k=>cl((G.t-(od[k]??-50))/70,.05,1.4)*(k===rg?(A.lat?.3:0):1)*((T.omija?.[k]||0)>G.t?.01:1)*(k==='cry'?.25:k==='por'||k==='cha'?.55:1)/(1+Math.min(...K[k].map(n=>D_[n]))/45));let s=0;for(const q of w)s+=q;let k=R()*s;for(let i=0;i<L.length;i++)if((k-=w[i])<=0){r=L[i];break;}}
   if(!r)return;const M=K[r].filter(n=>D_[n]>3);if(M.length)idz(T,M[R()*M.length|0]);};
  // ---------- słuch ----------
  // r: jak daleko niesie się dźwięk; zamknięte drzwi go tłumią (drzwi.js), a kiedy Turoń nasłuchuje, słyszy dwa razy dalej
@@ -70,6 +70,8 @@ export function turonAI(G,A){const W=G.W,D=()=>G.dz;
   if(q.t<q.m)return true;T.dz=null;T.c.tp=0;if(d.lock||d.bolt||k==='tow'){G.onobronil?.(k);blokada(T,k);return true;}
   S.at('trzask',at,{vol:.8,rate:1.1,ref:3.6,occ:0});S.at('door',at,{vol:1.1,rate:.72,ref:3,occ:0});if(T.nd<10)G.shock=Math.max(G.shock,.2);otworz(T,k);return true;};
  const otworz=(T,k)=>{const d=W.D[k];d.otwT=G.t+2.5;d.slow=2.4;d.slam=0;if(d.z.includes(W.cur)||d.z.every(n=>W.Z[n]))W.open(k,0,{x:T.x,z:T.z});else{d.sd=(d.ax==='x'?Math.sign(T.x-d.x):Math.sign(T.z-d.zz))||1;d.to=1;d.open=1;}};
+ // pamięta kryjówki, w których gracz siedział już dwa razy: za trzecim nie odchodzi, tylko wyciąga
+ const klucz=h=>Math.round(h.e[1]*2)+'_'+Math.round(h.e[3]*2),pam=h=>G.f?.kry?.[klucz(h)]||0;A.pam=e=>G.f?.kry?.[klucz({e})]||0;
  // zagląda albo podchodzi do kryjówki
  const przed=(h,r)=>[h.x+Math.sin(h.ry)*r,h.z+Math.cos(h.ry)*r];
  // droga do dowolnego miejsca w tej samej sali: pole kierunków; do innej sali: punktami
@@ -95,9 +97,9 @@ export function turonAI(G,A){const W=G.W,D=()=>G.dz;
   case'nas':{c.ty=cl(wr(Math.atan2(T.tx-T.x,T.tz-T.z)-T.ry),-1.2,1.2);c.tp=-.12;c.rl=.36;if(T.t>.85){c.rl=0;T.mode='idzie';T.t=0;T.F=null;}break;}
   case'idzie':{sp=Z.do;const e=doCelu(T,T.tx,T.tz,T.ty??T.y,sp,dt);if(T.stoiD)sp=0;if(e<.9||T.t>(T.dl||16)||T.utk){T.utk=T.dl=0;T.lx=T.x;T.lz=T.z;T.mode='weszy';T.t=0;T.sn=2.6;poza(T);}break;}
   case'szuka':{sp=Z.do*.85;const e=doCelu(T,T.tx,T.tz,T.y,sp,dt);if(e<.7||T.t>6){T.mode='weszy';T.t=0;T.sn=1.9;}break;}
-  case'weszy':{const q=T.t-dt;c.ty=Math.sin(T.t*1.7)*1.1;c.tp=.24+.10*Math.sin(T.t*3.1);if(q<.3&&T.t>=.3)glos(T,'wech',.85,1+.1*R(),1.2);if(T.t>T.sn){c.tp=0;const zh=h&&!h.lock&&!T.pk&&T.srch>0?H(h.x-T.x,h.z-T.z):99,a=T.srch>0&&zh>3.4?obok(T):null;if(a){T.srch--;T.mode='szuka';T.t=0;T.F=null;[T.tx,T.tz]=a;}else if(zh<6){T.pk=1;T.mode='zaglada';T.t=T.pt=T.ps=0;T.F=null;}else cisza(T);}break;}
+  case'weszy':{const q=T.t-dt;c.ty=Math.sin(T.t*1.7)*1.1;c.tp=.24+.10*Math.sin(T.t*3.1);if(q<.3&&T.t>=.3)glos(T,'wech',.85,1+.1*R(),1.2);if(T.t>T.sn){c.tp=0;const zh=h&&!h.lock&&!T.pk&&T.srch>0?H(h.x-T.x,h.z-T.z):99,a=T.srch>0&&zh>3.4?obok(T):null;if(zh<14&&pam(h)>2){T.pk=1;T.mode='zaglada';T.t=T.pt=T.ps=0;T.F=null;}else if(a){T.srch--;T.mode='szuka';T.t=0;T.F=null;[T.tx,T.tz]=a;}else if(zh<6){T.pk=1;T.mode='zaglada';T.t=T.pt=T.ps=0;T.F=null;}else cisza(T);}break;}
   // zagląda przez szparę: tylko patrzy pustym oczodołem
-  case'zaglada':{if(!h){c.low=0;T.mode='weszy';T.t=0;T.sn=1.2;break;}const[x,z]=przed(h,1.58);if(H(T.x-x,T.z-z)<.45||T.pt){T.pt=(T.pt||0)+dt;T.ry+=wr(h.ry+PI-T.ry)*Math.min(1,dt*5);const k=Math.min(1,dt*2.4);T.x+=(x-T.x)*k;T.z+=(z-T.z)*k;c.low=(h.h<1?.80:.52)+.05*Math.sin(T.pt*1.7);c.tp=-.04;c.ty=.2*Math.sin(T.pt*1.1);if(T.pt>.7&&!T.ps){T.ps=1;glos(T,'wech',1.1,.8,1.4);}if(T.pt>4.2){c.low=0;c.tp=0;T.pt=T.ps=0;cisza(T);}}else{sp=Z.krok;doCelu(T,x,z,T.y,sp,dt);if(T.t>9){T.pt=0;cisza(T);}}break;}
+  case'zaglada':{if(!h){c.low=0;T.mode='weszy';T.t=0;T.sn=1.2;break;}const[x,z]=przed(h,1.58);if(H(T.x-x,T.z-z)<.45||T.pt){T.pt=(T.pt||0)+dt;T.ry+=wr(h.ry+PI-T.ry)*Math.min(1,dt*5);const k=Math.min(1,dt*2.4);T.x+=(x-T.x)*k;T.z+=(z-T.z)*k;c.low=(h.h<1?.80:.52)+.05*Math.sin(T.pt*1.7);c.tp=-.04;c.ty=.2*Math.sin(T.pt*1.1);if(T.pt>.7&&!T.ps){T.ps=1;glos(T,'wech',1.1,.8,1.4);}if(T.pt>1.9&&pam(h)>2){c.low=0;c.tp=0;T.pt=T.ps=0;T.mode='rwie';T.t=T.rp=0;T.F=null;T.L=[];T.why='kryjówka';poza(T,0,0,1);break;}if(T.pt>4.2){c.low=0;c.tp=0;T.pt=T.ps=0;cisza(T);}}else{sp=Z.krok;doCelu(T,x,z,T.y,sp,dt);if(T.t>9){T.pt=0;cisza(T);}}break;}
   case'goni':{c.hn=1;if((T.stoi=(T.stoi||0)-dt)>0){T.ry+=wr(Math.atan2(T.tx-T.x,T.tz-T.z)-T.ry)*Math.min(1,dt*9);c.jh=.8;c.tp=-.1;break;}c.jh=0;sp=Z.bieg*(A.ease?1-.05*Math.min(4,A.ease):1);T.lost+=dt;
    if(same&&!h&&d<1.95&&A.grace<=0&&T.los&&(p.sp>.2||d<1.35||T.lost<.8)){T.mode='skok';T.t=0;poza(T,-.22,1.05,1);T.vx=(p.x-T.x)/(d||1);T.vz=(p.z-T.z)/(d||1);glos(T,'snort',1.4,.72);G.shock=Math.max(G.shock,.5);break;}
    const e=doCelu(T,T.tx,T.tz,T.ty??T.y,sp,dt);if(T.stoiD)sp=0;if(e<.85&&!T.stoiD||T.lost>10||T.utk){T.utk=0;T.lx=T.x;T.lz=T.z;T.mode='weszy';T.t=0;T.sn=2.4;T.srch=A.lat===2?3:2;poza(T);}break;}
@@ -118,5 +120,5 @@ export function turonAI(G,A){const W=G.W,D=()=>G.dz;
  // miejsce do sprawdzenia w pobliżu ostatniego śladu
  const obok=T=>{for(let i=0;i<18;i++){const a=R()*PI*2,r=2+R()*3,x=T.lx+Math.sin(a)*r,z=T.lz+Math.cos(a)*r;if(pokoj(x,T.y,z)!==pokoj(T.x,T.y,T.z))continue;if(A.lat!==2&&!G.hid&&G.p.sp<.3&&H(x-G.p.x,z-G.p.z)<(A.lat?1.1:1.7))continue;const ok=swiat(()=>{const g=W.ground(x,z,T.y+.1,2,.6);return Math.abs(g-T.y)<.8&&!W.blocked(x,z,g,.4,2)&&W.los(T.x,T.z,x,z,T.y+1.2,2);});if(ok)return[x,z];}return null;};
  // schowanie się, kiedy goni i jest blisko: słyszy, które drzwi skrzypnęły
- A.hidden=h=>{const T=A.turon;if(!T||T.off||T.calm||A.grace>0)return;if((T.mode==='goni'||T.mode==='skok')&&T.nd<6.5){T.mode='rwie';T.t=T.rp=0;T.F=null;T.L=[];T.why='kryjówka';poza(T,0,0,1);}else A.hear(h.x,h.z,4,'szafa',h.y);};
+ A.hidden=h=>{const T=A.turon;if(!T||T.off||T.calm||A.grace>0)return;if(G.f?.lat&&T.nd<20){const K=G.f.kry=G.f.kry||{},k=klucz(h);K[k]=(K[k]||0)+1;}if((T.mode==='goni'||T.mode==='skok')&&T.nd<6.5){T.mode='rwie';T.t=T.rp=0;T.F=null;T.L=[];T.why='kryjówka';poza(T,0,0,1);}else A.hear(h.x,h.z,4,'szafa',h.y);};
  A.trasy={PO,droga,koszt,idz,nowy,daleko};}

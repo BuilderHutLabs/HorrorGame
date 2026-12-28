@@ -12,6 +12,7 @@ import {ekwipunek} from './eq.js';
 import {duchy} from './duchy.js';
 import {rzut} from './rzut.js';
 import {izba} from './izba.js';
+import {przejscie} from './przejscie.js';
 import {poczatek} from './poczatek.js';
 import {noc} from './noc.js';
 import {dyzur} from './dyzur.js';
@@ -81,6 +82,6 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
  async function dev(h){const m=h.match(/dev=([^&]+)/),a=m?m[1].split(',').map(Number):[0,1.6,7.6,0];ui.title(0);G.who='m';L.have=true;G.f=X.nowa(1);await G.place(a[0],a[1],a[2],a[3]||0);if(/full/.test(h))G.setFull(true);G.paused=false;ui.play(1);G.start();document.title='ok';}
  // #ch=N: start od rozdziału (do prób); G.f0: flagi na start
  async function from(ch,who='m'){ui.title(0);G.who=who;L.have=ch>1;const l=location.hash.match(/lat=(\d)/);G.f={...X.nowa(l?+l[1]:1),...G.f};try{const j=location.hash.match(/f=([^&]+)/);if(j)Object.assign(G.f,JSON.parse(decodeURIComponent(j[1])));}catch(e){console.warn(e);}X.ust();G.paused=false;if(!G.running)G.start();document.title='ok';return play(ch);}
- G.X=X;X.eq=ekwipunek(X);X.du=duchy(X);X.rz=rzut(X);X.iz=izba(X);
+ G.X=X;X.eq=ekwipunek(X);X.du=duchy(X);X.rz=rzut(X);X.iz=izba(X);X.pj=przejscie(X);
  const CH=[...poczatek(X),noc(X),...dyzur(X)];
  return{dev,title,from,X};}
