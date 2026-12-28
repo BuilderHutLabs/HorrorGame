@@ -100,20 +100,12 @@ def final_():
     D=PC(VC,'Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v[57]*.wav');Ti=PC(VC,'Membranophones/Struck Membranophones/Timpani 1/Timpani1_Hit_v4*.wav');hits(B,[(i*3*q,1. if i%2==0 else .7) for i in range(n)],D,.7);hits(B,[((i*3+k)*q,.6) for i in range(16,n) for k in(1,2)],PC(VC,'Membranophones/Struck Membranophones/Tom 2/TomL_HitM_v3*.wav'),.30,.3);hits(B,[(i*12*q,1.) for i in range(12)],Ti,.55);T_=I('tub');[mix(B,T_.note(mid(m),6,.95,2),i*12*q,.55,.2) for i,m in enumerate(('D4','D4','A3','D4')*3)]
     C=PC(VC,'Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_cresc_*.wav');hits(B,[(47*q-.6,1.),(95*q-.6,1.)],C[:1],.6);X=PC(VC,'Idiophones/Struck Idiophones/Clash Cymbals 1/*.wav');hits(B,[(48*q,1.),(96*q,1.)],[p for p in X if re.search('ff|v3|v4',p)][:1] or X[:1],.35)
     return fin(B,L,-17.5,2.2,.24)
-def swit():
-    bpm=74;B=sil(92);P=I('pno');ch=['D','D','G','D','Bm','Em','A','D','D','G','D','Bm','Em','A','D','D'];M="A4:2 D5 | F#5:2 E5 | D5 B4 G4 | A4:3 | D5 E5 F#5 | G5:2 E5 | F#5 E5 C#5 | D5:3 | A5:2 F#5 | B5:2 A5 | A5 F#5 D5 | F#5:3 | G5 F#5 E5 | C#5 E5 A5 | D6:3 | D6:3";m,_=mel(M,0,.5);m2,_=mel(M,48,.62)
-    for i,c in enumerate(ch+ch):
-        r,t=CH[c];lo=mid(r+'2');ar=[lo,lo+7,mid(t[0]),mid(t[1]),mid(t[2]),mid(t[1])];seq(B,P,[(i*3+k*.5,2.2,x,.26+.006*i) for k,x in enumerate(ar)],bpm,g=.62 if i<16 else .5,hum=.012,rel=.5)
-    seq(B,P,[(b,d+.3,x+12,.42) for b,d,x,v in m],bpm,g=.7,rel=.6,hum=.012);line(B,[x for x in m if x[0]>=24],bpm,0,'vs',.7,lead=.09,rel=.5,leg=.1,at=.06);pad(B,ch,bpm,0,0,['vla','vc'],.3,-12,.22);pad(B,ch,bpm,0,0,['cb'],.3,-24,.2)
-    line(B,m2,bpm,0,'vln',.75,lead=.10,rel=.5,leg=.1,at=.08);line(B,m2,bpm,0,'vs',.45,lead=.09,rel=.5,leg=.1,at=.06);line(B,m2,bpm,0,'fl',.32,tr=0,at=.05);line(B,m2,bpm,0,'hn',.30,tr=-12,at=.08);pad(B,ch,bpm,48,0,['vla','vc'],.4,-12,.34);pad(B,ch,bpm,48,0,['cb'],.35,-24,.3);pad(B,ch,bpm,48,0,['vln'],.35,0,.16);T_=I('tub');[mix(B,T_.note(mid(x),6,.4,2),b*60/bpm,.20,.2) for b,x in((48,'D4'),(60,'D4'),(72,'D4'),(84,'A3'),(90,'D4'))]
-    seq(B,I('harp'),[(45+k*.33,4,mid(x),.5) for k,x in enumerate(('D4','F#4','A4','D5','F#5','A5','D6','F#6'))]+[(92+k*.4,5,mid(x),.45) for k,x in enumerate(('D4','A4','D5','F#5','A5','D6'))],bpm,g=.4)
-    return fin(B,86.,-21.,3.2,.32,loop=False)
-ALL=dict(walc=(walc,2,112),tytul=(tytul,2,96),taniec=(taniec,2,96),groza=(groza,2,80),final=(final_,2,112),swit=(swit,2,112),poscig=(poscig,1,72))
+ALL=dict(walc=(walc,2,112),tytul=(tytul,2,96),taniec=(taniec,2,96),groza=(groza,2,80),final=(final_,2,112),poscig=(poscig,1,72))
 if __name__=='__main__':
     import json,fcntl
     for n in sys.argv[1:]:
         f,c,b=ALL[n];x=f();L=None
-        if n!='swit': L=len(x)/SR;m=int(.1*SR);x=np.concatenate([x[-m:],x,x[:m]])  # zapas na szew pętli
+        L=len(x)/SR;m=int(.1*SR);x=np.concatenate([x[-m:],x,x[:m]])  # zapas na szew pętli
         s=mp3(x,(W+'snd/' if n=='poscig' else '/home/user/noce/assets/s/')+n+'.mp3',b,c);print(n,'%.1f s'%(len(x)/SR),s//1024,'kB rms %.3f pk %.2f'%(rms(x),np.abs(x).max()))
         if L:
             with open(W+'snd/loops.json','a+') as h: fcntl.flock(h,2);h.seek(0);t=h.read();D=json.loads(t) if t else {};D[n]=round(L,5);h.seek(0);h.truncate();h.write(json.dumps(D))

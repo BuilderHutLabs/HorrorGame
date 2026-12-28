@@ -17,7 +17,7 @@ const TY=-1.22;   // środek tablicy z kluczami
 const STOLOWNICY=[['vol1',13.57,2.93,0],['dom1',15.51,2.93,0],['cat',16.48,2.93,0],['vol3',18.42,2.93,0],['fox',12.6,5.27,Math.PI],['dom2',14.54,5.27,Math.PI],['stork',17.45,5.27,Math.PI],['vol4',19.39,5.27,Math.PI]];
 // gdzie śpi lalka: u Mamy w łóżku; na szalonych dniach także gdzie indziej
 const LALA=[[18.55,8.12,-2.75,Math.PI],[15.8,8.06,-2.4,Math.PI],[18.9,8.13,-2.5,Math.PI]];
-const SZAFA=[-21.28,-3.93],sw=(a,b,c)=>[SZAFA[0]+c,1.6+b,SZAFA[1]-a];
+const SWG=[-11.6,8.02,4.6],SZAFA=[-21.28,-3.93],sw=(a,b,c)=>[SZAFA[0]+c,1.6+b,SZAFA[1]-a];
 export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
  return async fresh=>{const f=G.f,lat=f.lat,E=X.eq,kiedy=(c,fn)=>bg(async()=>{await G.until(c);await fn();}),gdzie=()=>pokoj(p.x,p.y,p.z);
   X.doors(['din','bed'],{key:{tow:'kprac',nurs:'khel',lib:'kbib'},bolt:{nb:1,up:-1},kl:['ball','mir','kor','att']});Object.assign(W.D.front,{lock:2,kl:1,gra:1,open:0,to:0,nosol:0});
@@ -78,10 +78,12 @@ export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
    if(!E.ma('plan'))X.kartka('plan',-11.36,8.98,-8.735,{w:.36,h:.27,rz:.04,l:'Weź plan',r:1.9,cos:.75,bierz:1,cb:()=>{E.daj('plan');f.plan=1;}});
    if(!f.rura){if(f.prac)S.loop('nuci','nuci',{vol:.75,pos:rura.pos,ref:1.6,bus:'sfx'});G.on('Przyłóż ucho do rury',RURA[0],8.96,-8.4,2.1,()=>bg(rozmowa),{cos:.35,if:()=>!(G.lockMove>0)});}});
   if(!f.prac)kiedy(()=>iz.wPrac(),async()=>{f.prac=1;G.check(...LOZKO);X.odnow('hall');X.odnow('tow');X.zapis();S.play('cue_odkryc',{vol:.35});});
+  // kryjówki, które należą do sali, i kieliszki: brzęk szkła odciąga Turonia
+  const kryj=(Z,L)=>{Z.J.extra.push(...L);X.zap(()=>{for(const e of L){const i=Z.J.extra.indexOf(e);if(i>=0)Z.J.extra.splice(i,1);}});},szklo=(id,x,y,z)=>{if(f.kie?.[id])return;const u=X.rz.put(x,y,z);u.cb0=()=>{(f.kie=f.kie||{})[id]=1;X.zapis();};};
   // ---------- jadalnia: miejsce dziewiętnaste ----------
   X.przy('dining',Z=>{X.kartka('wizytowka',19.62,2.408,3.66,{a:[G.who],w:.15,h:.10,rx:-.35,ry:1.35,l:'Obejrzyj karteczkę',r:1.6,cos:.93,wg:1.8,blysk:{s:.8}});
    // pod obrusem można się schować: widać same nogi
-   const hd=['hide',14.05,1.6,3.75,0,'obrus',.62];Z.J.extra.push(hd);X.zap(()=>{const i=Z.J.extra.indexOf(hd);if(i>=0)Z.J.extra.splice(i,1);});
+   kryj(Z,[['hide',14.05,1.6,3.75,0,'obrus',.62]]);
    const M=X.goscie(STOLOWNICY.map(([n,x,z,r],i)=>[n,x,z,1.6,r,{sied:i,pat:f.kol?1:0}]));if(f.kol)return;
    X.prop('taca',19.60,2.36,4.16,0,0,0,1,2);const k=X.prop('klosz',19.60,2.37,4.16,0,0,0,1,2);let kl=null;const klucz=()=>{kl=X.rzecz('klucz1',19.60,2.386,4.16,{label:'Weź klucz',era:2,r:2,cos:.45,rx:-PI/2,ry:PI/2,blysk:{y:.05},cb:()=>{E.daj('khel');f.kol=1;X.zapis();}});};
    if(f.pok){k.position.set(19.42,2.375,4.72);klucz();return;}
@@ -107,6 +109,9 @@ export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
    if(f.lal2&&!f.kb){f.kbk=1;kluczB();}});
   bg(()=>G.until(()=>{if(f.lal)for(const m of A.mobs)if(m.mama&&!m.zw&&!A.seen(m)){m.zw=1;m.face=1;m.ry=Math.atan2(p.x-m.x,p.z-m.z);m.c.o.rotation.y=m.ry;m.pat=1;}return false;}));
   // ---------- gabinet: szafa, która zamiast zamka ma tarczę ----------
+  // świeca na balustradzie przy górnych drzwiach: zapala się sama, kiedy Turoń dobija się do dolnych
+  X.przy('lib',Z=>{kryj(Z,[['hide',-20.85,1.6,-7.9,PI/2,'szafa'],['hide',-15.6,1.6,-5.72,0,'blat',.60],['hide',-15.7,1.6,3.72,0,'blat',.58]]);szklo('b1',-14.62,2.38,3.62);szklo('b2',-15.05,2.40,-5.05);szklo('b3',-14.72,2.40,-5.22);
+   let gs=null;X.swG=n=>{const[x,y,z]=SWG;X.prop('swiec',x,y,z);X.spark(x,y+.19,z,.62);if(n)S.at('zapal',{x,y,z},{vol:1.2,ref:5,occ:0});if(gs)return;gs={x:x+.10,y:y+.42,z,R:8,k:0,c:[1,.60,.27]};const g=gs;let on=1;X.zap(()=>{on=0;});bg(()=>G.until(dt=>{const v=on&&W.cur==='lib'&&!iz.wPrac();g.k+=((v?2.1:0)-g.k)*Math.min(1,dt*2.5);if(v&&!G.ghost)G.ghost=g;else if((!v&&g.k<.05||!on)&&G.ghost===g)G.ghost=null;if(!on)gs=null;return!on;}));};if(f.ucz)X.swG(0);X.zap(()=>{X.swG=null;});});
   X.przy('lib',()=>{X.prop('szz',SZAFA[0],1.6,SZAFA[1],PI/2);const dr=X.prop('szd',...sw(-.265,.2,.362),PI/2),hg=X.prop('szg',...sw(0,1.62,.378),PI/2),hm=X.prop('szm',...sw(0,1.62,.383),PI/2),T=f.zt||(f.zt=[7.6,21]);
    // tabliczka pod tarczą
    const c=document.createElement('canvas');c.width=768;c.height=256;const g=c.getContext('2d');g.fillStyle='#8a6a30';g.fillRect(0,0,768,256);for(let i=0;i<900;i++){g.globalAlpha=.05+.08*R();g.fillStyle=R()<.5?'#2a1c08':'#dcb869';g.fillRect(R()*768,R()*256,20+R()*90,1);}g.globalAlpha=1;g.strokeStyle='#2a1a06';g.lineWidth=5;g.strokeRect(14,14,740,228);g.fillStyle='#1c1104';g.textAlign='center';g.font='italic 700 76px Corm, serif';g.fillText('Godzina, o której',384,112);g.fillText('przestaliśmy się starzeć.',384,196);const tb=X.plansza(c,...sw(0,1.2025,.3735),.335,.112,{ry:PI/2,N:[.62,.60,.55]});
@@ -121,19 +126,21 @@ export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
    if(ok){f.zeg=1;S.play('klucz',{vol:1});S.play('zebatki',{vol:.6});await G.wait(.7);S.at('szafa',{x:C[0],y:2.6,z:C[2]},{vol:.9,ref:2.4,occ:0,rate:.85});let t=0;await G.until(dt=>{t+=dt;q.gr.rotation.y=PI/2-1.95*sst(0,1.6,t);return t>1.6;});}
    let b=0;const c1=G.cam.position.clone(),e1=wr(PI/2);G.camF=c=>{b=Math.min(1,b+.07);const e=b*b*(3-2*b);c.position.set(c1.x+(c0.x-c1.x)*e,c1.y+(c0.y-c1.y)*e,c1.z+(c0.z-c1.z)*e);c.rotation.set((ok?-.62:0)*e,e1,0,'YXZ');};await G.wait(.5);p.yaw=PI/2;p.pitch=ok?-.62:0;G.camF=null;G.lockMove=0;if(ok){X.odnow('lib');X.zapis();}}
   // ---------- dom się budzi: Turoń dobija się do biblioteki, zostaje droga górą ----------
+  const glosny=T=>S.at('rzez',{x:T.x,y:T.y+1.8,z:T.z},{vol:1.1,rate:.8,ref:3,occ:0});
   async function ucieczka(){f.ucz=1;f.tur=1;tr=1e9;const wBib=()=>['lib','gabinet'].includes(gdzie());X.zapis();G.quiet=1;bs=1;const n=f.nc||0,zl=()=>(f.nc||0)!==n||G.dead;const D=W.D.lib;if(h)hz();
    if(wBib()){if(D.open>.05){D.slam=1;W.shut('lib',1);S.at('trzask',{x:D.x,y:3,z:D.zz},{vol:1,ref:7,occ:0});}
-    await G.wait(1.4);S.play('zegary',{vol:1});G.shake=.3;G.fearMin=.35;S.music('groza',{vol:.4,fade:1});await G.wait(2.2);
-    if(A.turon)A.kill();const T=await tur('h6');T.calm=true;T.mode='go';T.go=[-8.75,4,1.4];S.at('roar',{x:-6,y:3,z:3},{vol:1.1,ref:7,rate:.82,occ:0});let t=0,s=0;const dl=[13,10,8][lat];
-    await G.until(dt=>{if(zl())return true;t+=dt;if((s-=dt)<0){s=.55+.25*R();const at={x:-9.5,y:2.8,z:4};S.at('stuk',at,{vol:1.2,rate:.5+.12*R(),ref:4,occ:0});S.at('drap',at,{vol:1,rate:.8+.3*R(),ref:3,occ:0});G.shake=Math.max(G.shake,.10);}D.open=.02*Math.abs(Math.sin(t*23));return t>dl;});
-    D.open=0;if(!zl()){T.calm=false;D.lock=0;D.slam=1;D.slow=1;W.open('lib',0,{x:-8.75,z:4});S.at('trzask',{x:-9.7,y:2.8,z:4},{vol:1.2,ref:7,occ:0});G.shock=Math.max(G.shock,.4);T.x=-9.2;T.na='l1';A.spot(T,'hałas',1);}}
-   // idzie za graczem aż do drzwi pracowni
-   let u=5;await G.until(dt=>{if(zl())return true;if(tr>1e8)tr=2;const T=A.turon;if(iz.wPrac()&&(W.D.tow.to===0))return true;if(!T||T.hot||(u-=dt)>0)return false;u=[8,5.5,4][lat];idz(p.x+(R()-.5)*2,p.z+(R()-.5)*2,p.y,'kroki',30);return false;});
+    await G.wait(1.4);S.play('zegary',{vol:1});G.shake=.3;G.fearMin=.35;S.music('groza',{vol:.4,fade:1});await G.wait(2.2);X.swG?.(1);
+    if(A.turon)A.kill();const T=await tur('h6');T.calm=true;T.mode='go';T.go=[-8.75,4,1.4];S.at('roar',{x:-6,y:3,z:3},{vol:1.1,ref:7,rate:.82,occ:0});let t=0,s=0;const dl=[19,15,11][lat];
+    await G.until(dt=>{if(zl())return true;t+=dt;const u=Math.min(1,t/dl);if((s-=dt)<0){s=.85-.40*u+.25*R();const at={x:-9.5,y:2.8,z:4};S.at('stuk',at,{vol:.9+.4*u,rate:.5+.12*R(),ref:4,occ:0});S.at('drap',at,{vol:1,rate:.8+.3*R(),ref:3,occ:0});G.shake=Math.max(G.shake,.05+.08*u);}G.fearMin=.25+.25*u;D.open=(.006+.018*u)*Math.abs(Math.sin(t*23));return t>dl;});
+    D.open=0;if(!zl()){T.calm=false;D.lock=0;D.slam=1;D.slow=1;W.open('lib',0,{x:-8.75,z:4});S.at('trzask',{x:-9.7,y:2.8,z:4},{vol:1.2,ref:7,occ:0});G.shock=Math.max(G.shock,.4);T.x=-9.2;T.na='l1';
+     // nie wie, gdzie jest gracz: biegnie tylko za świeżym hałasem, a inaczej idzie tam, skąd ostatnio coś słyszał
+     const g=G.gl&&G.t-G.gl.t<60?G.gl:null,sw=g&&G.t-g.t<2.2&&!G.hid&&wBib();if(sw){T.tx=g.x;T.tz=g.z;A.spot(T,'hałas',1);}else{glosny(T);const c=g&&'lu'.includes(A.blisko(g.x,g.z,g.y)[0])||g&&pokoj(g.x,g.y,g.z)==='gabinet'?g:{x:-15.2,y:1.6,z:6.4};idz(c.x,c.z,c.y,'kroki',22);T.srch=[1,2,3][lat];}}}
+   G.fearMin=0;bs=0;await G.until(()=>{if(zl())return true;if(tr>1e8)tr=2;return iz.wPrac()&&W.D.tow.to===0;});
    G.fearMin=0;bs=0;G.quiet=0;}
   if(f.wsk&&!iz.wPrac())bg(ucieczka);
   // ---------- pomoc na żądanie ----------
   X.cel=()=>!f.tab?{t:'Klucz do pracowni wisi w kuchni.',w:'r0',p:[24.6,-2.45,-5]}:!f.prac?{t:'Pracownia: piętro, lewa strona. Schody są całe tylko w świetle.',w:'g1',p:[-9.4,7.7,-4.8]}:!f.rura?{t:'Ktoś nuci w rurze na ścianie.',w:'t2',p:[-12,7.7,-7.6]}
-   :f.wsk?{t:'Zanieś wskazówkę do pracowni i zamknij za sobą drzwi.',w:'g1',p:[-10.6,7.7,-4.8]}:f.kb?f.zeg?{t:'Weź wskazówkę.',w:'s3',p:[-20.6,1.7,-3.93]}:{t:'Biblioteka, za nią gabinet. Wszystkie zegary w domu stoją na tej samej godzinie.',w:'s3',p:[-20.4,1.7,-3.93]}
+   :f.wsk?['lib','gabinet'].includes(gdzie())&&W.D.up.bolt?{t:'Z biblioteki wychodzi się także górą, z galerii. Można też przeczekać w ukryciu.',w:'u4',p:[-10.6,7.1,3.9]}:{t:'Zanieś wskazówkę do pracowni i zamknij za sobą drzwi.',w:'g1',p:[-10.6,7.7,-4.8]}:f.kb?f.zeg?{t:'Weź wskazówkę.',w:'s3',p:[-20.6,1.7,-3.93]}:{t:'Biblioteka, za nią gabinet. Wszystkie zegary w domu stoją na tej samej godzinie.',w:'s3',p:[-20.4,1.7,-3.93]}
    :f.lal2?{t:'Klucz leży przy koniku.',w:'n4',p:[18.3,7.7,4.6]}:!f.kol?{t:'Kolację podano. Miejsce dziewiętnaste.',w:'d4',p:[20.4,1.7,3]}:!f.lal?{t:'Jedno krzesło przy stoliku lalek jest puste. Zosia śpi u Mamy.',w:'b3',p:[17,7.7,-3.6]}:{t:'Jedno krzesło przy stoliku lalek jest puste.',w:'n2',p:[12,7.7,7]};
   // koniec rozdziału: wskazówka jest w pracowni, a drzwi są zamknięte
   await G.until(()=>f.wsk&&iz.wPrac()&&W.D.tow.to===0&&W.D.tow.open<.05&&!G.dead&&!G.loading&&G.lockMove<=0);};};

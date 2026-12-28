@@ -1,7 +1,7 @@
 # Składa odgłosy w jeden plik assets/s/sfx.mp3 ze spisem sfx.json
 import json,glob,os,re
 W='/home/user/w/snd/';LP=json.load(open(W+'loops.json'));LP.update(oddech=6.,tyka=2.,tyka_w=3.,ptaki=4.,wiatr=8.4,dron=24.,ogien=4.,gwar=16.,nuci=48*60/112,pozytywka=48*60/104)
-MUS={'walc','tytul','taniec','groza','final','swit'}
+MUS={'walc','tytul','taniec','groza','final'}
 b=b'';J={'_m':{k:v for k,v in LP.items() if k in MUS}}
 for q in sorted(glob.glob(W+'*.mp3')):
     k=os.path.basename(q)[:-4]
