@@ -1,9 +1,9 @@
 # Obrazki rzeczy, które gracz bierze w ręce i obraca: przód i tył każdej z nich (assets/r)
 import sys,math,os,numpy as np
-sys.path.insert(0,'/home/user/ostatki/tools')
+sys.path.insert(0,'/home/user/noce/tools')
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 from scipy.ndimage import gaussian_filter as gf,map_coordinates as mc
-O='/home/user/ostatki/assets/r/';F='/home/user/w/f/';os.makedirs(O,exist_ok=True)
+O='/home/user/noce/assets/r/';F='/home/user/w/f/';os.makedirs(O,exist_ok=True)
 sst=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 hx=lambda h:np.array([int(h[i:i+2],16)/255 for i in(1,3,5)])
 def szum(w,h,b=1.6,s=0,lo=0):
@@ -199,7 +199,7 @@ def grawer(d,ss,x0,x1,y0,T,s=11.,wiersz=4,dy=150,pusty=(),h2n='B-'):
                     for e in(-.22,.22): li((x-1.45*s+e*s,yy-.9*s),(x-1.45*s+e*s,yy+.9*s),1.2);li((x-2.0*s,yy+e*s+.14*s),(x-.9*s,yy+e*s-.14*s),2.4)
     return y0+dy*((len(T)-1)//wiersz+1)
 def nuty():
-    import re;src=open('/home/user/ostatki/tools/music.py').read();A,B,C=[re.search(r'^%s_="(.*?)"'%k,src,re.M).group(1) for k in'ABC'];W,H=880,1160
+    import re;src=open('/home/user/noce/tools/music.py').read();A,B,C=[re.search(r'^%s_="(.*?)"'%k,src,re.M).group(1) for k in'ABC'];W,H=880,1160
     a=papier(W,H,'#dccba2',81,.55,(('x',.0),),2);T=takty(A)+takty(B)[:4]
     def f(d,ss): napis(d,ss,440,52,'Walc na koniec zimy',KI2,64,'ma');napis(d,ss,440,132,'Głusza, ostatki 1914',KO2,28,'ma');grawer(d,ss,60,820,232,T,12.,4,172);napis(d,ss,820,1096,'da capo',KI2,30,'ra')
     a=tusz(a,warstwa(W,H,f),'#231b18',3,.3,.92);zapisz('nut_a',a)

@@ -1,0 +1,5 @@
+// dyżur grany przez bota: przestawia dźwignię, gdy słyszy, skąd idzie
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const G0=+(process.env.GO||0),SEK=+(process.env.SEK||60);
+const out=await ev(async([G0,SEK])=>{const r=[];let t=0,h=G.f.godz,la='',lt=0,n=0;window.__z=[];const T0=performance.now();await B.tick(20);await B.go(-13.2,-4.5,{y:7.6,r:.3,max:6});
+ for(;t<SEK&&performance.now()-T0<68000;t+=1/30){await B.tick(1);await 0;const I=G.X.iz.I;if(!I)break;const a=I.at;if(a&&a.t>2.2&&(a.q==='drzwi'?!I.s:I.s)&&Math.abs(I.a-I.s)<.05){B.face(-13.6,-3.72);G.X.iz.dzwignia(a.q==='drzwi'?1:0);r.push(t.toFixed(0)+'s dźwignia '+a.q);}const k=a?a.q+(a.w?'!':''):'';if(k!==la){la=k;if(a)r.push(t.toFixed(0)+'s '+k+(a.w?'':' za '+a.d.toFixed(1)));}if(G.f.godz!==h){h=G.f.godz;r.push(t.toFixed(0)+'s == godzina '+h);}if(G.dead&&!n){n=1;r.push(t.toFixed(0)+'s ZŁAPANY');}if(!G.dead)n=0;if(G.ch!==3){r.push(t.toFixed(0)+'s rozdział '+G.ch);if(G.ch===4)break;}}
+ r.push('koniec po '+t.toFixed(0)+' s, rzeczywiste '+((performance.now()-T0)/1000).toFixed(0)+' s, rozdz. '+G.ch);return r.concat(B.out());},[G0,SEK]);console.log(out.join('\n'));await sh('k');

@@ -406,4 +406,4 @@ if __name__=='__main__':
         elif os.path.exists(D+nm+'.npz'): z=np.load(D+nm+'.npz');a,hh,r=z['a'],z['h'],z['r']
         else: print('brak',nm);continue
         r=np.where(np.abs(r-.10)<.012,.10,np.where(r<.25,.27,r));al[y:y+h,x:x+w]=a;nr[y:y+h,x:x+w,:2]=h2n(hh,.30)*.5+.5;nr[y:y+h,x:x+w,2]=r
-    O='/home/user/ostatki/assets/t/';im=Image.fromarray((np.clip(al,0,1)*255+.5).astype('u1'));im.save('/home/user/w/tmp/maski.png');b=etc.save(im,O+'maski.json',255);n=Image.fromarray((np.clip(nr,0,1)*255+.5).astype('u1'));n.save('/home/user/w/tmp/maski_n.png');n=n.resize((MW//2,MH//2),Image.BOX);n.save(O+'maski.jpg',quality=86,subsampling=0,optimize=True);print('maski',b//1000,os.path.getsize(O+'maski.jpg')//1000)
+    O='/home/user/noce/assets/t/';im=Image.fromarray((np.clip(al,0,1)*255+.5).astype('u1'));im.save('/home/user/w/tmp/maski.png');b=etc.save(im,O+'maski.json',255);n=Image.fromarray((np.clip(nr,0,1)*255+.5).astype('u1'));n.save('/home/user/w/tmp/maski_n.png');n=n.resize((MW//2,MH//2),Image.BOX);n.save(O+'maski.jpg',quality=86,subsampling=0,optimize=True);print('maski',b//1000,os.path.getsize(O+'maski.jpg')//1000)

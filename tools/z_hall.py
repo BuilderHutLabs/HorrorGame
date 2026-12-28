@@ -3,11 +3,12 @@ def build():
     z=zone('hall',1536,26);x0,x1,z0,z1=-9.4,9.4,-6.,8.8;C=13.0
     # posadzka
     poly('checker',(0,G,0),X,-Zz,sbox(x0,-z1,x1,-z0),uvo=(0,0));floor(x0,x1,z0,z1,G,3,'stone')
+    for a,b,c,d in((x1,9.78,3.05,4.95),(-9.78,x0,3.05,4.95),(-1.1,1.1,-6.31,z0),(-1.2,1.2,z1,9.14)): poly('checker',(0,G,0),X,-Zz,sbox(a,-d,b,-c),uvo=(0,0),q=.8)
     # ściany parteru
     F=[dict(u=9.4,w=2.4,h=4.3,arch=1,d=.7,rm='trim')]+[dict(u=9.4+s*5.2,w=1.7,h=3.7,y=.95,arch=1,d=.7,kind='window',rm='trim') for s in(-1,1)]
     F2=[dict(u=9.4+s*5.2,w=1.9,h=4.1,y=.55,arch=1,d=.7,kind='window',rm='trim') for s in(-1,0,1)]
     dD=[dict(u=10.,w=1.9,h=3.5,d=.3,rm='wood')];dL=[dict(u=4.8,w=1.9,h=3.5,d=.3,rm='wood')]
-    uR=[dict(u=10.,w=1.5,h=3.,d=.3,rm='wood'),dict(u=1.2,w=1.3,h=2.9,d=.3,rm='wood')];uL=[dict(u=13.6,w=1.3,h=2.9,d=.3,rm='wood'),dict(u=4.8,w=1.5,h=3.,d=.3,rm='wood',blind=1)]
+    uR=[dict(u=10.,w=1.5,h=3.,d=.3,rm='wood'),dict(u=1.2,w=1.3,h=2.9,d=.3,rm='wood')];uL=[dict(u=13.6,w=1.3,h=2.9,d=.3,rm='wood'),dict(u=4.8,w=1.5,h=3.,d=.3,rm='wood')]
     WL=dict(front=((x1,z1),(x0,z1)),right=((x1,z0),(x1,z1)),back=((x0,z0),(x1,z0)),left=((x0,z1),(x0,z0)))
     lo=dict(front=F,right=dD,back=[dict(u=9.4,w=2.2,h=2.6,d=.6,rm='wood')],left=dL);up=dict(front=F2,right=uR,back=[],left=uL)
     for k,(a,b) in WL.items():
@@ -46,11 +47,11 @@ def build():
         # balustrada galerii
         g=() if s>0 else((.02,.32),)
         balustrade((s*7.2,U_,6.6),(s*7.2,U_,-3.4+.12),'mwhite','mred',gap=((.06,.36),(.62,.70)) if s<0 else((.45,.55),))
-    balustrade((-7.2,U_,6.6),(7.2,U_,6.6),'mwhite','mred',gap=((.0,.12),(.40,.47)),posts=False)
+    balustrade((-7.2,U_,6.6),(7.2,U_,6.6),'mwhite','mred',gap=((.40,.47),),posts=False)
     # ramy na damaszku i boniowanie parteru
     for s in(-1,1):
         O=(s*x1,U_,z1 if s<0 else z0);Ud=A3(0,0,s)
-        for u,w in((3.9,1.6) if s<0 else (10.9-7.4,1.6),): frame('gold',O,Ud,Y,u-.2,1.35,w+1.0,3.0)
+        for u,w in(((8.05,1.6),) if s<0 else ((10.9-7.4,1.6),)): frame('gold',O,Ud,Y,u-.2,1.35,w+1.0,3.0)
     for u,w in((.75,1.9),(13.9+2.2,1.9)): frame('gold',(x0,U_,z0),X,Y,u,1.35,w,3.0)
     for y in np.arange(.9,5.2,.62):
         for k,(a,b) in WL.items():
@@ -63,9 +64,7 @@ def build():
     for o in F[1:]: casing('trim',Of,-X,Y,o['u'],o['y'],o['w'],o['h'],1);glazing(Of,-X,o['u'],o['y'],o['w'],o['h'],1,seed=int(o['u']),depth=.45)
     for o in F2: casing('gold',(x1,7.,z1),-X,Y,o['u'],o['y']+.6,o['w'],o['h'],1);glazing((x1,7.,z1),-X,o['u'],o['y']+.6,o['w'],o['h'],1,seed=int(o['u'])+9,depth=.45,broken=.55)
     doorway((x1,G,z0),Zz,10.,1.9,3.5);doorway((x0,G,z1),-Zz,4.8,1.9,3.5);doorway((x1,U_,z0),Zz,10.,1.5,3.);doorway((x1,U_,z0),Zz,1.2,1.3,2.9,crest=False);doorway((x0,U_,z1),-Zz,13.6,1.3,2.9,crest=False);doorway((x0,U_,z1),-Zz,4.8,1.5,3.)
-    casing('trim',(x0,G,z0),X,Y,9.4,0,2.2,2.6);rect('wood',(x0+.004,U_,z1-4.8+.75),-Zz,Y,1.5,3.,lit='V');leafdoor((x0+.02,U_,z1-4.05),-Zz,.75,3.);leafdoor((x0+.02,U_,z1-4.8),-Zz,.75,3.,hinge=1)
-    # uchylone skrzydła
-    for (O,Uu,w,h,a1,a2) in(((x1+.25,G,4.-.95),Zz,.95,3.5,-1.45,-1.2),((x0-.25,G,4.+.95),-Zz,.95,3.5,-1.5,-1.35)): leafdoor(O,Uu,w,h,ang=a1,sol=True);leafdoor(np.asarray(O)+Uu*w,Uu,w,h,ang=a2,hinge=1,sol=True)
+    casing('trim',(x0,G,z0),X,Y,9.4,0,2.2,2.6);pass
     # zasłony okien górnych
     for s in(-1,0,1):
         c=s*5.2

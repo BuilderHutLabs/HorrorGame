@@ -2,8 +2,8 @@
 import numpy as np, math, os, sys, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc, zoom, distance_transform_edt as edt
-sys.path.insert(0,'/home/user/ostatki/tools'); import etc
-T='/home/user/w/t/'; O='/home/user/ostatki/assets/t/'; os.makedirs(O,exist_ok=True)
+sys.path.insert(0,'/home/user/noce/tools'); import etc
+T='/home/user/w/t/'; O='/home/user/noce/assets/t/'; os.makedirs(O,exist_ok=True)
 G=lambda a,s:gf(a,s,mode='wrap')
 def fn(n,b=1.6,s=0,lo=0,ax=(1,1)):
     r=np.random.default_rng(s);f=np.fft.fftfreq(n)*n;fy,fx=np.meshgrid(f*ax[1],f*ax[0],indexing='ij');q=np.hypot(fx,fy);q[0,0]=1;a=q**(-b/1.);a[q<lo]=0;a[0,0]=0
@@ -608,6 +608,71 @@ def j_dzw():
         while ImageFont.truetype('/home/user/w/f/cinzel-700.ttf',s_).getlength(t)>w-56: s_-=2
         d.text((x+w/2,H_/2-4),t,font=ImageFont.truetype('/home/user/w/f/cinzel-700.ttf',s_),fill=(26,28,40),anchor='mm');[d.ellipse([x+a-7,H_/2-7,x+a+7,H_/2+7],fill=(90,74,50)) for a in(24,w-24)]
     a=np.asarray(im,float)/255;n=fn(1024,1.5,911)[300:428];n=np.asarray(Image.fromarray(n.astype('f4')).resize((W_,H_),Image.BILINEAR));xx=np.abs((np.arange(W_)%w)/w-.5)*2;yy=np.abs(np.arange(H_)/H_-.5)*2;e=np.maximum(xx[None]**6,yy[:,None]**5);r=(sst(.9,1.7,n*.6+e*1.25))[...,None];a=a*(1-r)+np.array([.32,.18,.10])*r;a=a*(1-.20*sst(.2,1.6,n))[...,None];savr('dzw',a,np.zeros((H_,W_,2)),.42,1024,128,64,16)
+@job
+def j_dzk():
+    # emaliowane tabliczki nad hakami na klucze
+    W_,H_=1280,160;L=['BRAMA','PIWNICA','KAPLICA','PRACOWNIA','KRYPTA','ORANŻERIA','SPIŻARNIA','BIBLIOTEKA','STRYCH','POKÓJ HELENKI'];im=Image.new('RGB',(W_,H_),(232,226,208));d=ImageDraw.Draw(im);w,h=W_/5,H_/2
+    for i,t in enumerate(L):
+        x,y=(i%5)*w,(i//5)*h;d.rounded_rectangle([x+4,y+5,x+w-4,y+h-5],15,fill=(240,235,220),outline=(34,40,58),width=5);s_=40
+        while ImageFont.truetype('/home/user/w/f/cinzel-700.ttf',s_).getlength(t)>w-50: s_-=1
+        d.text((x+w/2,y+h/2-3),t,font=ImageFont.truetype('/home/user/w/f/cinzel-700.ttf',s_),fill=(26,28,40),anchor='mm');[d.ellipse([x+a-4,y+h/2-4,x+a+4,y+h/2+4],fill=(90,74,50)) for a in(14,w-14)]
+    a=np.asarray(im,float)/255;n=fn(1024,1.5,913)[300:428];n=np.asarray(Image.fromarray(n.astype('f4')).resize((W_,H_),Image.BILINEAR));r=(sst(1.1,1.9,n))[...,None]*.8;a=a*(1-r)+np.array([.32,.18,.10])*r;a=a*(1-.16*sst(.2,1.6,n))[...,None];savr('dzk',a,np.zeros((H_,W_,2)),.42,1280,160,64,16)
+@job
+def j_wal():
+    # papierowe przywieszki na walizkach: dwadzieścia lat, jedno pismo, papier coraz mniej wyblakły
+    W_,H_=1280,672;im=Image.new('RGB',(W_,H_),(150,132,100));d=ImageDraw.Draw(im);w,h=W_//5,H_//4;r=np.random.default_rng(19);F='/home/user/w/f/caveat.ttf'
+    for i in range(20):
+        x,y=(i%5)*w,(i//5)*h;k=i/19;p=tuple(int(a+(b-a)*k) for a,b in zip((168,146,104),(222,208,172)));d.rectangle([x,y,x+w-1,y+h-1],fill=p);d.rectangle([x+7,y+7,x+w-8,y+h-8],outline=tuple(int(c*.62) for c in p),width=3)
+        t=Image.new('L',(w,h),0);e=ImageDraw.Draw(t);e.text((w/2-6+r.uniform(-4,4),h*.57),str(1915+i),font=ImageFont.truetype(F,106),fill=255,anchor='mm',stroke_width=2);t=t.rotate(r.uniform(-4,5),Image.BICUBIC);ink=tuple(int(a+(b-a)*k) for a,b in zip((92,70,46),(24,26,54)));im.paste(Image.new('RGB',(w,h),ink),(x,y),t);d.ellipse([x+w/2-9,y+13,x+w/2+9,y+31],fill=(30,22,14))
+    a=np.asarray(im,float)/255;n=fn(1280 if False else 2048,1.4,915)[:H_,:W_];g=np.linspace(1,.25,4).repeat(h)[:H_][:,None];v=(sst(.7,1.9,n)*g)[...,None]*.55;a=a*(1-v)+np.array([.26,.17,.09])*v;a=a*(1-.18*sst(.2,1.6,-n)*g)[...,None];savr('wal',a,np.zeros((H_,W_,2)),.85,1280,672,64,32)
+@job
+def j_lalt():
+    # porcelanowa twarz lalki, rzut z przodu; druga wersja popękana, bez jednego oka
+    Q=1024;rn=np.random.default_rng(31)
+    def twarz(zla):
+        im=Image.new('RGB',(Q,Q),(236,224,212));d=ImageDraw.Draw(im,'RGBA');cx=Q/2
+        def plama(x,y,rx,ry,c,a,bl):
+            nonlocal im
+            m=Image.new('L',(Q,Q),0);ImageDraw.Draw(m).ellipse([x-rx,y-ry,x+rx,y+ry],fill=int(255*a));m=m.filter(ImageFilter.GaussianBlur(bl));im=Image.composite(Image.new('RGB',(Q,Q),c),im,m)
+        for t in(-1,1): plama(cx+t*215,620,95,74,(214,112,104),.62 if not zla else .30,46);plama(cx+t*165,452,112,70,(120,86,92),.55 if not zla else .80,30)
+        plama(cx,560,40,60,(190,150,138),.35,22);plama(cx,770,120,34,(170,120,112),.35,24)
+        for t in(-1,1):
+            x,y=cx+t*165,455
+            m=Image.new('L',(Q,Q),0);mk=ImageDraw.Draw(m);P=[(x-92*math.cos(a),y-(62 if math.sin(a)>0 else 40)*math.sin(a)*(1+.10*t*math.cos(a))) for a in np.linspace(0,2*math.pi,60)];mk.polygon(P,fill=255);m=m.filter(ImageFilter.GaussianBlur(1.6))
+            e=Image.new('RGB',(Q,Q),(224,220,212));k=ImageDraw.Draw(e)
+            if zla and t<0:
+                e=Image.new('RGB',(Q,Q),(5,3,4));k=ImageDraw.Draw(e);k.arc([x-86,y-50,x+86,y+44],20,160,fill=(70,44,40),width=5)
+            else:
+                k.ellipse([x-56,y-60,x+56,y+52],fill=(22,16,16));
+                for r_,c_ in((50,(44,30,26)),(42,(74,48,34)),(30,(40,24,20)),(24,(4,3,4))): k.ellipse([x-r_,y-4-r_,x+r_,y-4+r_],fill=c_)
+                for q_ in range(46): a=q_/46*2*math.pi;k.line([(x+26*math.cos(a),y-4+26*math.sin(a)),(x+(40+7*rn.random())*math.cos(a),y-4+(40+7*rn.random())*math.sin(a))],fill=(116,78,50) if q_%2 else (54,34,26),width=2)
+                k.ellipse([x-24,y-28,x+24,y+20],fill=(3,2,3));k.ellipse([x-30,y-38,x-12,y-20],fill=(250,248,240));k.ellipse([x+14,y+8,x+22,y+16],fill=(170,160,150))
+                sh=Image.new('L',(Q,Q),0);ImageDraw.Draw(sh).ellipse([x-110,y-118,x+110,y-30],fill=200);sh=sh.filter(ImageFilter.GaussianBlur(9));e=Image.composite(Image.new('RGB',(Q,Q),(20,12,12)),e,sh)
+            im=Image.composite(e,im,m);d=ImageDraw.Draw(im,'RGBA')
+            up=[(x-92*math.cos(a),y-62*math.sin(a)*(1+.10*t*math.cos(a))) for a in np.linspace(0,math.pi,30)];d.line(up,fill=(34,18,16,255),width=11,joint='curve');dn=[(x-92*math.cos(a),y+40*math.sin(a)*(1-.10*t*math.cos(a))) for a in np.linspace(.15,math.pi-.15,30)];d.line(dn,fill=(92,52,48,200),width=4)
+            for q_ in range(13):   # malowane rzęsy
+                a=.14*math.pi+q_/12*.72*math.pi;ax,ay=x-92*math.cos(a),y-62*math.sin(a)*(1+.10*t*math.cos(a));l=24+9*math.sin(a);d.line([(ax,ay),(ax-l*.7*math.cos(a),ay-l)],fill=(40,22,18,215),width=4)
+            for q_ in range(11): a=.18*math.pi+q_/10*.64*math.pi;ax,ay=x-92*math.cos(a),y+40*math.sin(a);d.line([(ax,ay),(ax-12*math.cos(a),ay+17)],fill=(70,40,34,150),width=3)
+            br=[(x+t*(-78+156*u),y-128-30*math.sin(math.pi*min(1,u*1.05))+8*u) for u in np.linspace(0,1,24)];[d.line(br[i:i+2],fill=(74,46,34,205),width=int(3+11*math.sin(math.pi*(.12+.80*i/23)))) for i in range(23)]
+        d=ImageDraw.Draw(im,'RGBA')
+        for t in(-1,1): d.ellipse([cx+t*20-7,596,cx+t*20+7,606],fill=(150,82,76,150))
+        # usta: małe, uchylone, dwa ząbki
+        up=[(cx-66,688),(cx-34,668),(cx-13,660),(cx,668),(cx+13,660),(cx+34,668),(cx+66,688),(cx+30,692),(cx,694),(cx-30,692)];dn=[(cx-62,692),(cx-34,706),(cx,712),(cx+34,706),(cx+62,692),(cx+38,734),(cx,748),(cx-38,734)];sr=[(cx-48,690),(cx,692),(cx+48,690),(cx+30,708),(cx,714),(cx-30,708)]
+        L=Image.new('RGBA',(Q,Q),(0,0,0,0));k=ImageDraw.Draw(L);c1=(150,34,40,255) if not zla else (92,34,36,255);k.polygon(up,fill=c1);k.polygon(dn,fill=c1);k.polygon(sr,fill=(26,6,8,255));[k.rounded_rectangle([cx+a-11,690,cx+a+11,704],4,fill=(236,228,212,255)) for a in(-12,12)];L=L.filter(ImageFilter.GaussianBlur(1.5));im.paste(L,(0,0),L)
+        return im
+    from PIL import ImageFilter
+    a=np.asarray(twarz(False).resize((S,S),Image.LANCZOS),float)/255;f=fn(S,1.5,3101)[...,None];a=a*(1+.012*f);n0=fn(S,1.3,3105)
+    def rysy(sd,ile,srodki):
+        im=Image.new('L',(S*2,S*2),0);d=ImageDraw.Draw(im);r=np.random.default_rng(sd)
+        def rysa(x,y,an,l,w):
+            for _ in range(int(l/16)):
+                an+=(r.random()-.5)*.75;x2,y2=x+16*math.cos(an),y+16*math.sin(an);d.line([(x,y),(x2,y2)],fill=255,width=max(1,int(w)));x,y=x2,y2;w*=.985
+                if r.random()<.10 and l>90: rysa(x,y,an+(1 if r.random()<.5 else -1)*(.5+.6*r.random()),l*.45,w*.7)
+        for(x,y),n_ in srodki:
+            for q in range(n_): rysa(x*2,y*2,q/n_*2*math.pi+r.random(),ile*(.5+r.random()),5)
+        return np.asarray(im.resize((S,S),Image.LANCZOS),float)/255
+    c=rysy(5,220,[((760,250),3)]);a=a*(1-.35*c[...,None]);save('lalt',a,None,.22,512,64)
+    b=np.asarray(twarz(True).resize((S,S),Image.LANCZOS),float)/255;c=rysy(8,520,[((345,452),9),((790,300),6),((560,880),5)]);b=sat(b,.55)*np.array([.86,.84,.78]);b=b*(1-.90*np.clip(c*1.25,0,1)[...,None]);d_=sst(.2,1.7,n0)[...,None]*.55+sst(.6,1.9,fn(S,1.2,3111))[...,None]*.35;b=mix(b,b*np.array([.46,.40,.32]),np.clip(d_,0,1));save('lalt_n',b,None,.45,512,64)
 if __name__=='__main__':
     from multiprocessing import Pool
     w=sys.argv[1:] or list(J)

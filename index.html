@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
-<title>Ostatki</title>
-<meta name="claude:search" content="Horror 3D z widokiem z pierwszej osoby. Pałac Zawilskich istnieje w dwóch czasach naraz: dziś to ruina, a w świetle latarni wciąż trwa bal maskowy z 1914 roku. Gracz szuka dziecka, omija gości w maskach i rogatego Turonia, składa zatrzymany zegar. Trzy zakończenia, polskie głosy, muzyka.">
+<title>Ostatki: pierwsza noc</title>
+<meta name="claude:search" content="Horror 3D z widokiem z pierwszej osoby. Luty 1934. Pałac w Głuszy szuka zegarmistrza na trzy noce, a zapłata jest z góry. Niedziela: klucze, zagadki, drzwi, które trzeba za sobą zamykać, goście w maskach, ślepy Turoń, który słyszy każdy krok, i dyżur do świtu. Trzy poziomy trudności.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="description" content="Horror w przeglądarce: pałac w ruinie, a w świetle latarni bal, który nie chce się skończyć.">
+<meta name="description" content="Horror w przeglądarce. Luty 1934, pałac w Głuszy szuka zegarmistrza na trzy noce. Zapłata z góry.">
 <meta name="theme-color" content="#05070b">
-<meta property="og:type" content="website"><meta property="og:locale" content="pl_PL"><meta property="og:url" content="https://builderhutlabs.github.io/HorrorGame/">
-<meta property="og:title" content="Ostatki"><meta property="og:description" content="Horror w przeglądarce. Pałac w ruinie, a w świetle latarni bal, który nie chce się skończyć.">
-<meta property="og:image" content="https://builderhutlabs.github.io/HorrorGame/assets/i/okladka.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Goście w maskach stoją w sieni pałacu i patrzą prosto na Ciebie. Nad schodami zegar za trzy dwunasta.">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:locale" content="pl_PL">
+<meta property="og:title" content="Ostatki: pierwsza noc"><meta property="og:description" content="Horror w przeglądarce. Luty 1934, pałac w Głuszy szuka zegarmistrza na trzy noce. Zapłata z góry.">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/i/ikona-64.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/i/ikona-192.png"><link rel="apple-touch-icon" href="assets/i/ikona-180.png"><link rel="manifest" href="manifest.webmanifest">
 <script>/* gdy plik z kodem się nie pobierze: dwie próby od nowa, potem komunikat */
-function naNowo(){try{var n=+(sessionStorage.getItem('ostatki.nw')||0);if(n<2){sessionStorage.setItem('ostatki.nw',n+1);setTimeout(function(){location.reload()},900*(n+1));return}sessionStorage.removeItem('ostatki.nw')}catch(e){}var l=document.getElementById('lmsg');if(l)l.textContent='Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'}</script>
+function naNowo(){try{var n=+(sessionStorage.getItem('ostatki3.nw')||0);if(n<2){sessionStorage.setItem('ostatki3.nw',n+1);setTimeout(function(){location.reload()},900*(n+1));return}sessionStorage.removeItem('ostatki3.nw')}catch(e){}var l=document.getElementById('lmsg');if(l)l.textContent='Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'}</script>
 <link rel="stylesheet" href="style.css" onerror="naNowo()">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head><body>
@@ -21,20 +19,22 @@ function naNowo(){try{var n=+(sessionStorage.getItem('ostatki.nw')||0);if(n<2){s
 <div id="mask"></div>
 <div id="veil"><p><i></i>Wczytywanie</p></div>
 <p id="card"></p>
-<div id="hud"><i id="dot"></i><p id="goal"></p><p id="masks"></p><p id="sub" aria-live="polite"></p><p id="tip"></p><i id="hear"></i><svg id="ear" viewBox="0 0 64 44" aria-hidden="true"><path d="M9 21C9 8 28 8 28 20C28 28 21 27 21 33C21 40 12 40 11 33M14.5 21C14.5 15 22.5 15 22.5 20"/><path class="a" d="M36 15a10 10 0 0 1 0 13"/><path class="a" d="M42 10a17 17 0 0 1 0 23"/><path class="a" d="M48 5a24 24 0 0 1 0 33"/></svg></div>
-<div id="touch"><div id="stick"><i></i></div><button id="bL" aria-label="Latarnia"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="45"/><circle class="ch" cx="50" cy="50" r="45"/><g class="way"><path d="M50 -9 Q58 2 50 9 Q42 2 50 -9Z"/></g><path class="fl" d="M50 24 C62 40 68 50 62 62 C59 70 41 70 38 62 C32 50 44 44 50 24Z"/></svg></button><button id="bU"></button><button id="bC" aria-label="Kucnij"><svg viewBox="0 0 40 40"><path d="M10 14 L20 24 L30 14 M10 22 L20 32 L30 22"/></svg></button><button id="bR" aria-label="Rzuć kieliszek"><svg viewBox="0 0 40 40"><path d="M12 7H28L26.5 17Q25 22 20 22Q15 22 13.5 17ZM20 22V32M14 33H26"/></svg><b></b></button><button id="bJ" aria-label="Dziennik"><svg viewBox="0 0 40 40"><path d="M9 12 H31 M9 20 H31 M9 28 H31"/></svg></button></div>
+<div id="hud"><i id="dot"></i><p id="goal"></p><p id="eqn"></p><p id="sub" aria-live="polite"></p><p id="tip"></p><i id="hear"></i><svg id="ear" viewBox="0 0 64 44" aria-hidden="true"><path d="M9 21C9 8 28 8 28 20C28 28 21 27 21 33C21 40 12 40 11 33M14.5 21C14.5 15 22.5 15 22.5 20"/><path class="a" d="M36 15a10 10 0 0 1 0 13"/><path class="a" d="M42 10a17 17 0 0 1 0 23"/><path class="a" d="M48 5a24 24 0 0 1 0 33"/></svg></div>
+<div id="touch"><div id="stick"><i></i></div><div id="eq"></div><button id="bH" aria-label="Pomoc">?</button><button id="bL" aria-label="Lampa"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="45"/><circle class="ch" cx="50" cy="50" r="45"/><g class="way"><path d="M50 -9 Q58 2 50 9 Q42 2 50 -9Z"/></g><path class="fl" d="M50 24 C62 40 68 50 62 62 C59 70 41 70 38 62 C32 50 44 44 50 24Z"/></svg></button><button id="bU"></button><button id="bC" aria-label="Kucnij"><svg viewBox="0 0 40 40"><path d="M10 14 L20 24 L30 14 M10 22 L20 32 L30 22"/></svg></button><button id="bR" aria-label="Rzuć kieliszek"><svg viewBox="0 0 40 40"><path d="M12 7H28L26.5 17Q25 22 20 22Q15 22 13.5 17ZM20 22V32M14 33H26"/></svg><b></b></button><button id="bJ" aria-label="Dziennik"><svg viewBox="0 0 40 40"><path d="M9 12 H31 M9 20 H31 M9 28 H31"/></svg></button></div>
 <section id="title" class="scr on"><div class="col">
- <h1>Ostatki</h1><p class="lead">Bal trwa, dopóki stoi zegar.</p>
+ <h1>Ostatki</h1><p class="lead">Noc pierwsza: niedziela</p>
  <div id="load"><i></i></div><p id="lmsg">Wczytywanie</p>
- <div id="who" hidden><p>Dzwoni Twoje dziecko. Zosia mówi do Ciebie:</p><nav><button data-w="m">Mama</button><button data-w="t">Tata</button></nav></div>
- <nav id="cont" hidden><button id="go">Wróć na bal</button><button id="new" class="alt">Od początku</button></nav>
+ <div id="who" hidden><p>Kto jedzie naprawić zegar?</p><nav><button data-w="m">Zegarmistrzyni</button><button data-w="t">Zegarmistrz</button></nav></div>
+ <div id="lat" hidden><p>Jaka ma być ta noc?</p><nav><button data-l="0" class="alt">Opowieść<small>Świece nie gasną, potwory są wolniejsze.</small></button><button data-l="1">Trzy świece<small>Trzy życia. Po trzecim noc zaczyna się od nowa.</small></button><button data-l="2" class="alt">Szalone dni<small>Trzy życia na całą grę, mniej nafty, szybsze potwory.</small></button></nav></div>
+ <nav id="cont" hidden><button id="go">Wróć do pałacu</button><button id="new" class="alt">Od początku</button></nav>
  <p class="keys" id="keys"></p></div></section>
 <section id="read" class="scr"><article id="paper"></article><p class="hint">Dotknij, żeby odłożyć</p></section>
 <section id="rece"><p id="rH"></p><p id="rT" aria-live="polite"></p><nav><button id="rO">Odwróć</button><button id="rX" class="alt">Odłóż</button></nav></section>
+<section id="zegar" class="scr"><nav><button id="zX" class="alt">Odejdź</button></nav></section>
 <section id="choice" class="scr"><div class="col"><p id="cB"></p><nav><button id="cA"></button><button id="cX" class="alt"></button></nav></div></section>
 <section id="pause" class="scr"><div class="col"><h2>Dziennik</h2><p id="now"></p><div id="log"></div>
- <label>Głośność <input id="vol" type="range" min="0" max="1" step=".05"></label><label>Rozglądanie <input id="sen" type="range" min=".3" max="2.5" step=".1"></label><label>Jasność <input id="bri" type="range" min=".6" max="2.4" step=".05"></label><label class="ck"><input id="big" type="checkbox"> Większe napisy</label><label class="ck"><input id="calm" type="checkbox"> Spokojna gra (mniej strachu, wolniejsze potwory)</label><label class="ck"><input id="hint" type="checkbox"> Podpowiedzi, gdy długo błądzę</label><label class="ck" hidden><input id="full" type="checkbox"> Pełny ekran</label>
- <nav><button id="res">Wróć do gry</button><button id="back" class="alt">Cofnij do zegara</button></nav></div></section>
+ <label>Głośność <input id="vol" type="range" min="0" max="1" step=".05"></label><label>Rozglądanie <input id="sen" type="range" min=".3" max="2.5" step=".1"></label><label>Jasność <input id="bri" type="range" min=".6" max="2.4" step=".05"></label><label class="ck"><input id="big" type="checkbox"> Większe napisy</label><label class="ck"><input id="calm" type="checkbox"> Spokojna gra (mniej strachu, wolniejsze potwory)</label><label class="ck"><input id="hint" type="checkbox"> Podpowiadaj, gdy długo błądzę</label><label class="ck" hidden><input id="full" type="checkbox"> Pełny ekran</label>
+ <nav><button id="res">Wróć do gry</button><button id="back" class="alt">Cofnij do pracowni</button></nav></div></section>
 <section id="end" class="scr"><div class="col"><h2 id="eT"></h2><p id="eB"></p><p id="eS" class="keys"></p><nav><button id="eG">Do bramy</button></nav></div></section>
 <script type="module" src="src/main.js" onerror="naNowo()"></script>
 </body></html>

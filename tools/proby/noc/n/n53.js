@@ -1,0 +1,4 @@
+require('/home/user/w/n/lib.js');const{sh,st}=mk(ev,shot);
+// drzwi wieży na strychu odpowiadają; Turoń goni gracza na strych
+console.log(await ev(async()=>{G.god=true;await G.place(-2.5,14.2,2.0,Math.PI,['tow','hall']);await B.tick(30);const c=G.cur;const l=c&&(typeof c.label==='function'?c.label():c.label);const r=await B.use('Otwórz',{x:-2.3,z:3.15});await B.tick(20);const c2=G.cur;return JSON.stringify([l,r,c2&&(typeof c2.label==='function'?c2.label():c2.label)]);}));await sh('wieza');
+console.log(await ev(async()=>{G.X.iz.dzwignia(1);await B.tick(30);await G.place(-12,14.2,.8,0,['tow','hall']);const T=await G.X.A.spawn(-14,-4.6,7.6,null,{prac:0});await B.tick(10);G.X.A.grace=0;G.X.A.spot(T,'hałas',1);const o=[];for(let i=0;i<30*24;i++){await B.tick(1);if(i%120===0)o.push([T.mode,T.x.toFixed(1),T.y.toFixed(1),T.z.toFixed(1)].join(' '));}return JSON.stringify(o);}));

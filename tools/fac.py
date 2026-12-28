@@ -60,15 +60,31 @@ def roofs():
         for cx,cz in((-17,0),(17,0),(-11,-3),(11,-3),(-20,-6),(20,-6)): box('brick',cx,y+2,cz,1.1,4.6,1.5);box('stone',cx,y+6.6,cz,1.35,.22,1.75)
 def lamp(x,z,y=0,h=2.7,I=2.2): lathe('iron',x,y,z,[(.16,0),(.16,.10),(.07,.2),(.045,.4),(.04,h-.4),(.09,h-.3),(.05,h-.2)],7);lathe('paper',x,y+h-.2,z,[(.05,0),(.15,.05),(.17,.32),(.05,.36)],6,2);lathe('glass',x,y+h-.2,z,[(.05,0),(.15,.05),(.17,.32),(.05,.36)],6,1);lathe('iron',x,y+h+.16,z,[(.20,0),(.12,.10),(.03,.18),(0,.24)],6);lit(x,y+h+.02,z,I*3.,1.5)
 def horse(x,z,ry,y=0): prop('horse_statue_01',x,y-.05*9.2,z,ry,9.2,2,'#3a332c','#5a4636',clip=.052)
-def sleigh(x,z,ry,m='mred',y=0):
-    c,s=math.cos(ry),math.sin(ry);P=lambda a,h,b:(x+a*c+b*s,y+h,z-a*s+b*c)
+def crv(P,n=8):
+    """gładka krzywa przez punkty (Catmull-Rom)"""
+    P=[np.asarray(p,float) for p in P];Q=[P[0]*2-P[1]]+P+[P[-1]*2-P[-2]];o=[]
+    for i in range(1,len(Q)-2):
+        a,b,c,d=Q[i-1:i+3]
+        for k in range(n): t=k/n;o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    return o+[P[-1]]
+def sleigh(x,z,ry,m='mred',y=0,era=3):
+    """sanie: na dwóch giętych płozach, z wysokim oparciem i zawiniętym przodem; przód w stronę +a"""
+    c,s=math.cos(ry),math.sin(ry);P=lambda a,h,b:np.array((x+a*c+b*s,y+h,z-a*s+b*c));W=.56
     for t in(-1,1):
-        put('gold',tube_mesh([P(-1.5,.06,t*.5),P(1.2,.06,t*.5),P(1.75,.25,t*.5),P(1.95,.7,t*.5),P(1.75,1.0,t*.5),P(1.6,.86,t*.5)],.035,5),era=2);[put('gold',tube_mesh([P(a,.06,t*.5),P(a*.9,.46,t*.42)],.022,4),era=2) for a in(-1.1,0,1.)]
-    pr=[(-1.35,1.35),(-1.25,.75),(-.95,.46),(.75,.42),(1.25,.62),(1.45,1.05)];w=.62
-    for i in range(len(pr)-1):
-        (a,h),(b,g)=pr[i],pr[i+1];q=[P(a,h,-w),P(a,h,w),P(b,g,w),P(b,g,-w)];n=np.cross(A3(*q[1])-A3(*q[0]),A3(*q[3])-A3(*q[0]));n=nz(n);u=[(0,a),(1.2,a),(1.2,b),(0,b)];add(m,q,[n]*4,u,[(0,1,2),(0,2,3)],2);add('velvet',[A3(*v)+n*.03 for v in q],[-n]*4 if False else [-n]*4,u,[(0,2,1),(0,3,2)],2)
-    for t in(-1,1): O=A3(*P(0,0,t*w));U=A3(c,0,-s)*t;S=Polygon([(t*a,h) for a,h in pr]+[(t*.55,.85),(t*-.2,.80),(t*-.8,1.0)]).buffer(0);poly(m,O,U,Y,S,era=2,lit='V');poly(m,O,-U,Y,__import__('shapely.affinity',fromlist=['scale']).scale(S,-1,1,origin=(0,0)),era=2,lit='V')
-    c_=P(-.75,.62,0);box('velvet',c_[0],c_[1],c_[2],.6,.16,1.1,ry,2);osolid(x,z,1.8,.7,ry,y-1,y+1.4,2);candle(*P(1.6,1.3,0),1.6)
+        R_=crv([(-1.55,.10),(-1.2,.045),(0,.04),(1.1,.05),(1.62,.20),(1.96,.62),(1.90,1.02),(1.62,1.10),(1.50,.92),(1.62,.80)],7);put('iron',tube_mesh([P(a,h,t*.52) for a,h in R_],.030,7),era=era)
+        for a,a2 in((-1.05,-.92),(-.2,-.2),(.72,.66)): put('iron',tube_mesh(crv([P(a,.05,t*.52),P(a+.07,.24,t*.50),P(a2,.47,t*.46)],5),.019,6),era=era);put('iron',tube_mesh([P(a2,.46,-.46),P(a2,.46,.46)],.017,6),era=era)
+    # burta: obrys z miękką linią górną
+    G_=crv([(-1.42,1.46),(-1.36,.98),(-1.18,.62),(-.90,.48)],6)+crv([(-.90,.48),(.1,.46),(.80,.47),(1.10,.58),(1.30,.86),(1.42,1.14)],6)[1:];T_=crv([(1.42,1.14),(1.18,1.02),(.80,.84),(.20,.80),(-.40,.92),(-.86,1.20),(-1.42,1.46)],7)[1:-1];S=Polygon([(float(p[0]),float(p[1])) for p in G_+T_]).buffer(0);sc=__import__('shapely.affinity',fromlist=['scale']).scale
+    for t in(-1,1):
+        for e in(1,-1): O=P(0,0,t*W+t*e*.022);U=A3(c,0,-s)*t*e;poly(m if e>0 else 'velvet',O,U,Y,sc(S,t*e,1,origin=(0,0)),era=era,q=.8)
+        put('gold',tube_mesh([P(p[0],p[1],t*W) for p in T_],.020,6),era=era);put('gold',tube_mesh([P(p[0],p[1],t*(W+.004)) for p in G_],.015,5),era=era)
+        put('gold',tube_mesh([P(-.62+.20*math.cos(a),.80+.13*math.sin(a),t*(W+.026)) for a in np.linspace(0,2*PI,19)],.008,4),era=era)
+    n=len(G_);V=np.array([P(p[0],p[1],b) for p in G_ for b in(-W,W)]);T2=np.gradient(np.array([p[:2] for p in G_]),axis=0);Nn=np.array([nz(A3(*(P(-g[1],g[0],0)-P(0,0,0)))) for g in T2 for _ in(0,1)]);u=np.array([(w_,k*.12) for k in range(n) for w_ in(0,1.1)]);I=[t for k in range(n-1) for t in((2*k,2*k+1,2*k+3),(2*k,2*k+3,2*k+2))];J=[(a,c_,b) for a,b,c_ in I]
+    fl=np.dot(np.cross(V[1]-V[0],V[3]-V[0]),Nn[0])>0;add('velvet',V+Nn*.02,Nn,u,I if fl else J,era);add(m,V-Nn*.02,-Nn,u,J if fl else I,era)
+    q=P(-.72,.50,0);box('wood',*q,.62,.26,2*W-.05,ry,era);q=P(-.72,.76,0);box('velvet',*q,.60,.11,2*W-.09,ry,era);[put('gold',tube_mesh([P(a,1.12 if a>1 else 1.44,-W),P(a,1.12 if a>1 else 1.44,W)],.020,6),era=era) for a in(1.42,-1.42)]
+    # dyszel opuszczony na ziemię: nikt nie został, żeby zaprząc
+    for t in(-1,1): put('wood',tube_mesh([P(1.30,.42,t*.40),P(2.4,.17,t*.34),P(3.75,.035,t*.30)],.030,6,.022),era=era)
+    put('wood',tube_mesh([P(2.35,.19,-.36),P(2.35,.19,.36)],.022,5),era=era);osolid(x,z,1.75,.66,ry,y-1,y+1.5,era);candle(*P(1.6,1.3,0),1.2);prop('Lantern_01',*(P(1.42,1.13,W-.10)),ry,.72,era,'#b7a98c','#ffffff',only=(0,)) if False else None
 def spruce(x,z,h,seed=0,y=0,era=3,k=None):
     q=np.random.default_rng(seed);T=[];N=[];Uv=[];I=[];k=k or max(8,int(h*.62));n=8;lx,lz=(q.random(2)-.5)*.03*h
     for t_ in range(k):

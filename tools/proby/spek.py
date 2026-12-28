@@ -1,5 +1,5 @@
 # podgląd widm próbek: python spek.py nazwa…  → sh/dz.png
-import sys;sys.path.insert(0,'/home/user/ostatki/tools')
+import sys;sys.path.insert(0,'/home/user/noce/tools')
 from snd import *
 from PIL import Image,ImageDraw
 L=sys.argv[1:];T=[]

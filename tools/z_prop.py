@@ -1,12 +1,100 @@
 # przedmioty ruchome wspólne dla stref: skrzydła drzwi, latarnia, części zegara, kartki
 from things import *
 from plants import *
+import z_nurs   # materiały zabawek i włosów lalek
 M('paper1',('trim_n','#cdbf9c',1,1.),('trim','#efe2c2',1,1.),1.,.1,.2,ds=1);M('heartm',('iron_n','#8a8078',1,1,.4),('iron','#b8b0a4',1,.8,.7),1.,.1,.2)
 M('volto',('trim','#b9b09c',1,.75),('trim','#f4eee0',1,.55),1.,.08,.12,ds=1)
 M('pilb',('trim_n','#a89c86'),('trim','#f2e8d2'),1.,.1,.2);M('okl',('velv0','#3a2420'),('velv0','#7c1e20'),1.2,.06,.1)
+# obraz z błaznem: w stanie 1 po ciemku patrzy, a w świetle lampy śpi (tekstury robi tools/blazen.py)
+for k_,(n_,t_) in enumerate((('a','a'),('b','a'),('c','c'))): M('blaz%d'%k_,('blaz_'+n_,'#a59f93'),('blaz_'+t_,),1.,.10,.22)
+M('kart',('trim_n','#a9a290',1,1.),('trim','#ffffff',1,1.),1.,.0,.0,ds=1)      # kartka: rysunek podkłada gra
+M('srebro',('trim_n','#a7acb2',1,.42,.85),('trim','#fff8ec',1,.20,1),1.,.14,.6)
+M('klm',('brass_n','#ffe9c0',.8,.75,.8),('brass','#fff0d0',.8,.8,1),.6,.10,.2)      # mosiądz kluczy: jaśniejszy od starych okuć
+M('dzk',('dzk','#5a574e'),('dzk','#d8d2c2'),1.,.1,.3)
+M('wst',('velv0','#6e2a26'),('velv0','#c02a30'),1.2,.05,.12,ds=1)
+M('wal',('wal','#8c867a'),('wal',),1.,.05,.1,ds=1);M('podsz',('velv0','#5c5040'),('velv0','#a48c68'),1.6,.04,.1,ds=1);M('blk',('trim_n','#20242e',1,.8),('trim','#1a1e2a',1,.8),1.,.05,.1)
+WZ=.003;WX=.4595;WS=.9      # gładka walizka z modelu vintage_suitcase: płaszczyzna podziału, środek, skala
+def pol_walizki(g):
+    """połowa walizki leżącej na plecach (g=0 dół, 1 wieko), przecięta równo; zawias w z=0, uchwyt w stronę +z; wieko ma zero w zawiasie"""
+    d=np.load('/home/user/w/p/vintage_suitcase.npz',allow_pickle=True);T=d['I'][d['M']==0];P=[];N=[];U=[];I=[];s=1 if g else -1
+    for t in T:
+        V=[np.concatenate([d['P'][i],d['N'][i],d['U'][i]]).astype(float) for i in t];Q=[]
+        for a,b in zip(V,V[1:]+V[:1]):
+            ea,eb=s*(a[2]-WZ),s*(b[2]-WZ)
+            if ea>=0: Q.append(a)
+            if ea*eb<0: Q.append(a+(b-a)*ea/(ea-eb))
+        if len(Q)<3: continue
+        b=len(P);P+=[q[:3] for q in Q];N+=[q[3:6] for q in Q];U+=[q[6:8] for q in Q];I+=[(b,b+k,b+k+1) for k in range(1,len(Q)-1)]
+    P=np.array(P);N=np.array(N);k='p_vintage_suitcase_0w'
+    if k not in MATS: M(k,('p_vintage_suitcase_0','#8a7f70',1,1.3,0),('p_vintage_suitcase_0','#b8a890',1,1.,0),1.,.16,.3,pr=1)
+    h=(WZ+.12405)*WS;L=lambda a:np.stack([-(a[:,0]),a[:,2],a[:,1]],1);Q=L(P-A3(WX,0,-.12405))*WS;Q[:,1]-=h*g;put(k,(Q,L(N),np.array(U),np.array(I)),uvm=1.,bias=.004)
+    # wyściółka: dno i cztery ścianki, a wokół rant
+    w,z0,z1=.292,.018,.492;y0,y1=(.016,h-.002) if g==0 else ((.10528-WZ)*WS-.014,.002);n=Y if g==0 else -Y
+    rect('podsz',(-w,y0,z1),X,-Zz,2*w,z1-z0) if g==0 else rect('podsz',(-w,y0,z0),X,Zz,2*w,z1-z0)
+    lo,hi=min(y0,y1),max(y0,y1)
+    if g==0: pquad('wal',A3(-.225,.004,.470),A3(.997,.07,0)*.155,A3(-.07,.997,0)*.10,Zz,(3/5,3/4,4/5,1),1,2,3)
+    rect('podsz',(-w,lo,z0),X,Y,2*w,hi-lo);rect('podsz',(w,lo,z1),-X,Y,2*w,hi-lo);rect('podsz',(-w,lo,z1),-Zz,Y,z1-z0,hi-lo);rect('podsz',(w,lo,z0),Zz,Y,z1-z0,hi-lo)
+def klucz(k):
+    """duży klucz: ucho w zerze, trzon w dół; ucho mówi, skąd jest: 0 koło zębate, 1 gwiazda, 2 księżyc"""
+    put('klm',tube_mesh([(0,-.026,0),(0,-.160,0)],.0068,10));lathe('klm',0,-.034,0,[(.0068,-.008),(.0125,-.005),(.0125,.002),(.0085,.005),(.0068,.008)],14);lathe('klm',0,-.050,0,[(.0068,-.004),(.0105,-.002),(.0105,.002),(.0068,.004)],14);lathe('klm',0,-.160,0,[(0,-.006),(.0062,-.004),(.0068,0)],12)
+    # pióro z wycięciami
+    for a_,b_,c_,d_ in((.0,.010,-.156,-.112),(.010,.034,-.156,-.146),(.010,.040,-.140,-.128),(.010,.034,-.122,-.112),(.030,.038,-.154,-.150)): box('klm',(a_+b_)/2,c_,0,b_-a_,d_-c_,.0072,sub=.2)
+    if k==0:
+        af=__import__('shapely.affinity',fromlist=['scale']);P=[]
+        for i in range(10):
+            a_=i*2*PI/10+PI/10
+            for e_,r_ in((-.235,.0300),(-.150,.0390),(.150,.0390),(.235,.0300)): P.append((r_*math.sin(a_+e_),r_*math.cos(a_+e_)+.004))
+        Q=[(.0205*math.sin(t),.0205*math.cos(t)+.004) for t in np.linspace(0,2*PI,33)[:-1]];S_=Polygon(P).difference(Polygon(Q));poly('klm',(0,0,.0042),X,Y,S_);poly('klm',(0,0,-.0042),-X,Y,af.scale(S_,-1,1,origin=(0,0)));put('klm',tube_mesh([(a,b,0) for a,b in P+P[:1]],.0042,6));put('klm',tube_mesh([(a,b,0) for a,b in Q+Q[:1]],.0040,6))
+        for i in range(3): a_=i*2*PI/3+PI/3;put('klm',tube_mesh([(0,.004,0),(.021*math.sin(a_),.021*math.cos(a_)+.004,0)],.0032,8))
+        put('klm',lathe_mesh([(0,-.0050),(.0062,-.0045),(.0062,.0045),(0,.0050)],14),0,.004,0,rx=PI/2)
+    elif k==1:
+        P=[((.041 if i%2==0 else .0175)*math.sin(i*PI/5),(.041 if i%2==0 else .0175)*math.cos(i*PI/5)+.006) for i in range(10)];Q=[(p[0]*.52,(p[1]-.006)*.52+.006) for p in P];S_=Polygon(P).difference(Polygon(Q))
+        poly('klm',(0,0,.0036),X,Y,S_);poly('klm',(0,0,-.0036),-X,Y,__import__('shapely.affinity',fromlist=['scale']).scale(S_,-1,1,origin=(0,0)));put('klm',tube_mesh([(p[0],p[1],0) for p in P+P[:1]],.0042,6));put('klm',tube_mesh([(p[0],p[1],0) for p in Q+Q[:1]],.0032,6))
+    else:
+        o=[(.036*math.cos(t),.036*math.sin(t)+.008) for t in np.linspace(math.radians(-232),math.radians(52),30)];i_=[(.029*math.cos(t)+.0125,.029*math.sin(t)+.0165) for t in np.linspace(math.radians(40),math.radians(-222),28)];S_=Polygon(o+i_).buffer(0)
+        poly('klm',(0,0,.0038),X,Y,S_);poly('klm',(0,0,-.0038),-X,Y,__import__('shapely.affinity',fromlist=['scale']).scale(S_,-1,1,origin=(0,0)));put('klm',tube_mesh([(a,b,0) for a,b in o+i_+o[:1]],.0040,6))
+    # wstążka z mosiężną blaszką
+    cv=[(.0,.018,.006),(-.012,-.004,.012),(-.020,-.034,.013),(-.022,-.062,.012)];put('wst',tube_mesh(cv,.0030,6));put('wst',tube_mesh([(.0,.018,-.006),(-.014,-.010,-.002),(-.021,-.040,.008),(-.022,-.062,.012)],.0030,6))
+    put('klm',lathe_mesh([(0,-.0014),(.0185,-.0014),(.0195,0),(.0185,.0014),(0,.0014)],22),-.022,-.082,.012,rx=PI/2)
+def szafaz():
+    """szafa zegarowa: stoi pod ścianą (tył w z=0), w drzwiach tarcza zamiast zamka"""
+    w,d,h=.68,.36,2.18;box('orzech',0,0,d/2,w+.08,.10,d+.05);box('orzech',0,.10,d/2,w+.03,.06,d+.02);box('gold',0,.16,d/2,w+.035,.012,d+.025)
+    for t in(-1,1): box('orzech',t*(w/2-.035),.17,d/2,.07,h-.34,d);lathe('gold',t*(w/2-.035),.20,d+.004,[(.012,0),(.017,.01),(.012,.03),(.011,1.66),(.017,1.68),(.012,1.70)],10)
+    box('orzech',0,.17,.012,w-.1,h-.34,.024);box('orzech',0,h-.17,d/2,w,.09,d);box('orzech',0,.17,d/2,w-.1,.025,d-.02)
+    box('velvet',0,.195,.030,w-.14,h-.37,.012);[box('velvet',t*(w/2-.078),.195,d/2,.012,h-.37,d-.04) for t in(-1,1)];box('velvet',0,.195,d/2,w-.14,.012,d-.04)
+    # zwieńczenie: łuk z półksiężycem i dwiema kulami
+    box('orzech',0,h-.08,d/2,w+.09,.045,d+.06);box('gold',0,h-.035,d/2,w+.10,.012,d+.07);af=__import__('shapely.affinity',fromlist=['scale'])
+    top=[(-w/2,0),(w/2,0),(w/2,.07)]+[(.30*math.cos(a),.07+.19*math.sin(a)) for a in np.linspace(.12,PI-.12,17)]+[(-w/2,.07)];poly('orzech',(0,h-.023,d-.02),X,Y,top);poly('orzech',(0,h-.023,.02),-X,Y,[(-a,b) for a,b in top[::-1]]);strip('orzech',[(a,h-.023+b,.02) for a,b in top],(0,0,d-.04));put('gold',tube_mesh([(a,h-.023+b,d-.015) for a,b in top[2:-1]],.011,7))
+    [lathe('gold',t*(w/2-.01),h+.045,d/2+.10,[(0,0),(.022,.004),(.016,.02),(.040,.05),(.046,.075),(.036,.10),(.012,.115),(.006,.15),(0,.155)],16) for t in(-1,1)];sun((0,h+.115,d-.014),X,Y,Zz,.085)
+    # hak na wskazówkę
+    put('brass',tube_mesh([(0,h-.215,.03),(0,h-.215,.085),(0,h-.195,.10),(0,h-.175,.095)],.0065,7))
+def szafad():
+    """drzwi szafy: zawias w x=0, skrzydło w stronę +x, lico w z=0"""
+    w,h=.53,1.80;cx,cy=w/2,1.42;R=.198;S_=sbox(0,0,w,h);t=.034
+    poly('orzech',(0,0,0),X,Y,S_);poly('orzech',(0,0,-t),-X,Y,sbox(-w,0,0,h));strip('orzech',[(0,0,-t),(w,0,-t),(w,h,-t),(0,h,-t),(0,0,-t)],(0,0,t)) if False else None
+    for a,b,c,e in((0,0,.0,h),(w,0,w,h)): box('orzech',a+(.004 if a==0 else -.004),0,-t/2,.010,h,t)
+    for yy in(.004,h-.014): box('orzech',w/2,yy,-t/2,w,.010,t)
+    # dolna płycina z intarsją, tabliczka i oprawa tarczy
+    frame('gold',(0,0,0),X,Y,.055,.07,w-.11,.80,[(q*.55,v*.7) for q,v in FR]);frame('orzech',(0,0,0),X,Y,.10,.115,w-.20,.71,[(q*.8,v*1.1) for q,v in FR]);sun((cx,.47,.004),X,Y,Zz,.10)
+    box('klm',cx,.945,.004,.345,.115,.008,sub=.4)
+    sweep('gold',(cx,cy,0),X,Y,ellip(0,0,R+.028,R+.028,44),[(-.034,.004),(-.030,.022),(-.012,.034),(.004,.028),(.016,.012),(.020,0)],True);poly('dial',(cx,cy,.006),X,Y,ellip(0,0,R,R,44),uvs=2*R,uvo=(.5,.5),lit='V')
+    lathe('klm',w-.040,.70,.0,[(0,.0)],6) if False else put('klm',lathe_mesh([(0,.0),(.012,.002),(.010,.016),(.017,.026),(.014,.036),(0,.040)],14),w-.038,1.02,.0,rx=PI/2)
+def lalcialo(cl,hair):
+    lathe(cl,0,0,0,[(.125,0),(.13,.015),(.085,.10),(.050,.19),(.046,.215),(.030,.235),(0,.24)],22);lathe('trim',0,.205,0,[(.052,0),(.062,.008),(.040,.028),(.02,.034)],16);lathe('trim',0,.004,0,[(.126,0),(.136,.004),(.131,.016)],22)
+    for t in(-1,1):
+        put('trim',tube_mesh([(t*.040,.035,.07),(t*.048,.030,.18),(t*.050,.018,.235)],.017,9));put('ink',lathe_mesh([(.021,-.030),(.024,-.01),(.018,.012),(0,.014)],10),t*.050,.022,.262,s=(1,1.6,1),rx=PI/2);put(cl,tube_mesh([(t*.040,.195,.0),(t*.082,.15,.03),(t*.075,.095,.085)],.022,9,.016));put('trim',lathe_mesh([(0,-.014),(.014,0),(0,.014)],8),t*.070,.088,.098)
+    h=.232;lathe('porc',0,h-.012,0,[(.022,0),(.019,.022)],12);z_nurs.glowka(hair,(0,h+.075,0));[put('wst',lathe_mesh([(0,-.022),(.018,-.012),(.018,.012),(0,.022)],10),t*.022,h+.162,-.004,rz=PI/2+t*.3,s=(1,1,.5)) for t in(-1,1)]
+    # szarfa z imieniem przez pierś
+    put('toy',tube_mesh([(-.050,.215,.030),(-.030,.170,.058),(.010,.120,.078),(.052,.080,.080)],.0075,6))
+def tablica():
+    """tablica na klucze: deska, dziesięć haków, emaliowane tabliczki; dwa jaśniejsze ślady po kluczach, których nie ma"""
+    W_,H_=1.16,.74;box('orzech',0,-H_/2,.012,W_,H_,.024,sub=.4);frame('orzech',(-W_/2,-H_/2,.024),X,Y,0,0,W_,H_,[(q*1.1,v*1.2) for q,v in FR]);box('orzech',0,H_/2-.004,.030,W_+.06,.030,.085)
+    for i in range(10):
+        a,b=i%5,i//5;x=-W_/2+.13+a*.225;y=H_/2-.105-b*.335
+        pquad('dzk',(x-.098,y-.031,.0275),X*.196,Y*.062,Zz,(a/5,b/2,(a+1)/5,(b+1)/2),3,2,1)
+        put('brass',tube_mesh([(x,y-.060,.022),(x,y-.060,.050),(x,y-.052,.060),(x,y-.043,.057)],.0042,6));lathe('brass',x,y-.060,.026,[(0,0)],6) if False else put('brass',lathe_mesh([(0,.0),(.013,.001),(.011,.004),(0,.005)],12),x,y-.060,.0245,rx=PI/2)
 def facemask():
     """biała maska: płat wysokości z wyciętymi oczami, złota obwódka"""
-    nx,ny=34,44;xs=np.linspace(-.088,.088,nx+1);ys=np.linspace(-.128,.108,ny+1);T=[];I=[]
     def ell(x,y): return (x/.086)**2+((y+.008)/(.118 if y<-.008 else .110))**2*(1+.0*x)
     g=lambda x,c,w: math.exp(-((x-c)/w)**2)
     def h(x,y):
@@ -15,15 +103,32 @@ def facemask():
         z-=.010*(g(x,.034,.022)+g(x,-.034,.022))*g(y,.002,.014);z+=.006*(g(x,.033,.026)+g(x,-.033,.026))*g(y,.026,.009)
         z+=.006*(g(x,.046,.02)+g(x,-.046,.02))*g(y,-.034,.02);z+=.0055*g(x,0,.020)*(g(y,-.069,.0055)+.9*g(y,-.081,.0065))-.003*g(x,0,.024)*g(y,-.0748,.0022);z+=.007*g(x,0,.022)*g(y,-.108,.013)
         return z
-    id_={}
-    for j,y in enumerate(ys):
-        for i,x in enumerate(xs):
-            if ell(x,y)<=1.03: id_[i,j]=len(T);T.append((x,y,h(x,y)))
-    eye=lambda x,y: ((abs(x)-.034)/.0200)**2+((y-.001-.10*(abs(x)-.034))/.0092)**2<1
-    for j in range(ny):
-        for i in range(nx):
-            q=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]
-            if all(k in id_ for k in q) and not eye((xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2): a,b,c,d=[id_[k] for k in q];I+=[(a,b,c),(a,c,d)]
+    # siatka biegunowa (gładki brzeg), a otwory na oczy wycięte dokładnie po elipsie
+    nr,ns=28,72;eye=lambda x,y: ((abs(x)-.034)/.0200)**2+((y-.001-.10*(abs(x)-.034))/.0092)**2-1;V=[(0.,-.008)];T=[];I=[];kk={}
+    for i in range(1,nr+1):
+        r_=math.sin(i/nr*PI/2)
+        for j in range(ns): a_=2*PI*j/ns;V.append((.086*r_*math.cos(a_),-.008+(.118 if math.sin(a_)<0 else .110)*r_*math.sin(a_)))
+    def vt(x,y):
+        q=(round(x,6),round(y,6))
+        if q not in kk: kk[q]=len(T);T.append((x,y,h(x,y)))
+        return kk[q]
+    def ciecie(p,q):
+        a_,b_=0.,1.;s_=eye(*p)>0
+        for _ in range(18):
+            m=(a_+b_)/2
+            if (eye(p[0]+(q[0]-p[0])*m,p[1]+(q[1]-p[1])*m)>0)==s_: a_=m
+            else: b_=m
+        return p[0]+(q[0]-p[0])*a_,p[1]+(q[1]-p[1])*a_
+    F_=[(0,1+j,1+(j+1)%ns) for j in range(ns)]
+    for i in range(nr-1):
+        for j in range(ns): a_,b_,c_,d_=1+i*ns+j,1+(i+1)*ns+j,1+(i+1)*ns+(j+1)%ns,1+i*ns+(j+1)%ns;F_+=[(a_,b_,c_),(a_,c_,d_)]
+    for f_ in F_:
+        W3=[V[k] for k in f_];Q=[]
+        for p,q in zip(W3,W3[1:]+W3[:1]):
+            if eye(*p)>0: Q.append(p)
+            if (eye(*p)>0)!=(eye(*q)>0): Q.append(ciecie(p,q))
+        if len(Q)>2:
+            K=[vt(*p) for p in Q];I+=[(K[0],K[k],K[k+1]) for k in range(1,len(K)-1) if len({K[0],K[k],K[k+1]})==3]
     T=np.array(T);I=np.array(I);N=np.zeros_like(T);f=np.cross(T[I[:,1]]-T[I[:,0]],T[I[:,2]]-T[I[:,0]])
     for k in range(3): np.add.at(N,I[:,k],f)
     add('volto',T,nz(N),T[:,:2]*4,I,3)
@@ -53,8 +158,8 @@ def build():
     with obj('pend0',0,0,0): put('brass',tube_mesh([(0,0,0),(0,-.5,0)],.01,5))
     with obj('maska',0,0,0): facemask()
     with obj('pilka',0,0,0):   # dziecięca piłka w pasy, środek w zerze
-        pr=[(.115*math.sin(t),-.115*math.cos(t)) for t in np.linspace(0,PI,13)];pr[0]=(0,-.115);pr[-1]=(0,.115)
-        for k in range(6): put('velvet' if k%2 else 'pilb',lathe_mesh(pr,4,70,k*PI/3,(k+1)*PI/3))
+        pr=[(.115*math.sin(t),-.115*math.cos(t)) for t in np.linspace(0,PI,25)];pr[0]=(0,-.115);pr[-1]=(0,.115)
+        for k in range(6): put('velvet' if k%2 else 'pilb',lathe_mesh(pr,9,70,k*PI/3,(k+1)*PI/3))
         for t in(-1,1): put('gold',lathe_mesh([(0,-.004),(.022,-.003),(.022,.003),(0,.004)],10),0,t*.1145,0)
     with obj('ksiazka',0,0,0):   # zamknięta książka leżąca na boku; grzbiet na -x
         for t in(-1,1): box('okl',0,t*.024-.003,0,.20,.006,.28)
@@ -75,6 +180,65 @@ def build():
     # kieliszek do rzucania i jego kawałki
     with obj('kiel',0,0,0): lathe('szklo',0,0,0,[(0,.0),(.032,.001),(.033,.003),(.012,.007),(.0045,.014),(.0038,.040),(.0052,.062),(.0045,.078),(.012,.086),(.028,.100),(.0355,.122),(.0365,.146),(.0335,.172),(.0322,.172),(.0350,.146),(.0340,.123),(.027,.103),(.008,.090),(0,.088)],18)
     with obj('odl',0,0,0): poly('szklo',(0,0,0),X,Y,[(-.016,-.010),(.013,-.014),(.020,.004),(.002,.017)]);poly('szklo',(0,0,-.0012),-X,Y,[(-.020,.004),(-.013,-.014),(.016,-.010),(-.002,.017)][::1])
+    for k_ in range(3):
+        with obj('klucz%d'%k_,0,0,0): klucz(k_)
+    with obj('wald',0,0,0): pol_walizki(0)
+    with obj('walg',0,0,0): pol_walizki(1)
+    with obj('swiec',0,0,0): lathe('candle',0,0,0,[(0,0),(.0125,0),(.0122,.10),(.0108,.128),(.0070,.131),(0,.129)],12,era=3);put('ink',tube_mesh([(0,.128,0),(.001,.137,0),(.003,.142,0)],.0009,4),era=3)
+    # figurka gracza do domku dla lalek: drewniany pionek w czapce z dzwonkami, w ręku świeca (płomień dokłada gra); wysokość 1.7
+    with obj('figb',0,0,0):
+        lathe('wst',0,0,0,[(0,0),(.36,.0),(.37,.05),(.30,.10),(.24,.45),(.17,.85),(.13,1.08),(.10,1.16),(0,1.18)],18);lathe('gold',0,.05,0,[(.372,0),(.380,.02),(.366,.04)],18)
+        lathe('trim',0,1.08,0,[(.0,.02),(.12,.04),(.19,.13),(.205,.23),(.17,.36),(.0,.42)],16)
+        for a_,m_ in((-.95,'velvg'),(.95,'wst'),(0,'velvet')):
+            q_=[(.10*math.sin(a_)*(0 if a_==0 else 1),1.36,-.03),(.19*math.sin(a_),1.54,-.05-.05*(a_==0)),(.40*math.sin(a_),1.62,-.05-.20*(a_==0)),(.56*math.sin(a_),1.50,-.05-.36*(a_==0))];put(m_,tube_mesh(q_,.125,10,.03));put('gold',lathe_mesh([(0,-.05),(.05,0),(0,.05)],10),*q_[-1])
+        put('wst',tube_mesh([(-.14,1.0,.02),(-.26,.86,.16),(-.22,.92,.30)],.055,8));put('candle',tube_mesh([(-.22,.86,.33),(-.22,1.16,.33)],.035,8),era=3)
+    with obj('precik',0,0,0): put('brass',tube_mesh([(0,0,0),(0,1,0)],.0011,6))
+    with obj('tabl',0,0,0): tablica()
+    with obj('szz',0,0,0): szafaz()
+    with obj('szd',0,0,0): szafad()
+    for nm_,pt in(('szg',[(-.0065,-.030),(.0065,-.030),(.0055,.060),(.016,.082),(0,.122),(-.016,.082),(-.0055,.060)]),('szm',[(-.0052,-.040),(.0052,-.040),(.0040,.125),(.0105,.140),(0,.182),(-.0105,.140),(-.0040,.125)])):
+        with obj(nm_,0,0,0): poly('ink',(0,0,.0),X,Y,pt);lathe('gold',0,0,0,[(0,0)],6) if False else put('gold',lathe_mesh([(0,.0),(.011,.0),(.010,.004),(0,.005)],12),0,0,0,rx=PI/2)
+    with obj('arkusz',0,0,0): pquad('kart',(-.5,-.5,0),X,Y,Zz,(0,0,1,1),3,2,2)
+    with obj('klosz',0,0,0):   # srebrna pokrywa na talerz
+        pr=[(.150,.0),(.156,.004),(.156,.012),(.149,.016)]+[(.147*math.cos(t),.018+.118*math.sin(t)) for t in np.linspace(.06,1.45,16)]+[(.016,.137),(.012,.146),(.020,.156),(.024,.168),(.018,.180),(.006,.186),(0,.187)];lathe('srebro',0,0,0,pr,36);lathe('gold',0,.030,0,[(.1475,-.003),(.1500,0),(.1470,.003)],36)
+    with obj('taca',0,0,0): lathe('srebro',0,0,0,[(0,.004),(.02,.003),(.10,.003),(.112,.006),(.165,.016),(.180,.020),(.184,.023),(.182,.026),(.165,.020),(.112,.010),(0,.0085)],36)
+    with obj('lalz',0,0,0):    # lalka Zosia: czerwona sukienka, nóżki wyprostowane, siedzi
+        lalcialo('wst','hair1')
+    with obj('stolik',0,0,0):  # okrągły stolik z obrusem do pół nogi
+        lathe('orzech',0,0,0,[(0,.030),(.075,.034),(.060,.060),(.036,.085),(.028,.130),(.036,.170),(.056,.200),(.060,.235),(.046,.260),(.028,.285),(.024,.360),(.025,.500),(.034,.580),(.044,.610),(.030,.640),(.030,.668),(.090,.690),(.100,.697)],20)
+        for k in range(3):
+            a=2*PI*k/3+PI/6;c,q=math.cos(a),math.sin(a);put('orzech',tube_mesh([(c*r_,h_,q*r_) for r_,h_ in((.026,.135),(.075,.125),(.130,.092),(.175,.050),(.210,.022),(.240,.015))],.019,8,.012));lathe('gold',c*.244,0,q*.244,[(0,0),(.016,.001),(.018,.009),(.014,.020),(0,.024)],10)
+        lathe('orzech',0,0,0,[(0,.692),(.25,.694),(.285,.702),(.290,.712),(.284,.720),(0,.720)],36);n=72;P=[];N_=[];U_v=[];I=[]
+        for j,(r_,y_) in enumerate(((0,.7235),(.20,.7235),(.284,.7235),(.294,.716),(.300,.690),(.305,.640),(.310,.585),(.316,.530),(.322,.480))):
+            for i in range(n+1): t=i/n*2*PI;k=max(0,j-3)/5;rr=r_+k*(.020*math.sin(11*t)+.010*math.sin(17*t+1.));yy=y_-k*(.018*math.sin(4*t+.6)**2);P.append((rr*math.cos(t),yy,-rr*math.sin(t)));U_v.append((rr*math.cos(t)*1.2+(k*.35*math.cos(t)),rr*math.sin(t)*1.2+(k*.35*math.sin(t))))
+        for j in range(8):
+            for i in range(n): a=j*(n+1)+i;I+=[(a,a+1,a+n+2),(a,a+n+2,a+n+1)] if j else [(a,a+n+2,a+n+1)]
+        P=np.array(P);I=np.array(I);g=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);c_=P[I].mean(1);bad=(g*(c_-np.array([0,.45,0]))).sum(1)<0;I[bad]=I[bad][:,::-1];g[bad]*=-1;N_=np.zeros_like(P)
+        for k in range(3): np.add.at(N_,I[:,k],g)
+        for j in range(9): N_[j*(n+1)]=N_[j*(n+1)+n]=N_[j*(n+1)]+N_[j*(n+1)+n]
+        add('obrus',P,nz(N_),np.array(U_v),I)
+    with obj('ksieg',0,0,0):   # wielka księga najmu, leży; grzbiet na -x
+        for t in(-1,1): box('okl',0,.036+t*.034-.004,0,.30,.008,.42)
+        box('okl',-.150,.0,0,.010,.076,.42);box('paper1',.003,.010,0,.284,.056,.396)
+        for t in(-.15,-.05,.05,.15): box('gold',-.156,.0,t,.004,.076,.012)
+        for a_ in(-.13,.13):
+            for t in(-.19,.19): box('klm',a_,.0665,t,.045,.006,.045,sub=.2)
+        box('klm',.150,.022,0,.012,.032,.060,sub=.2);frame('gold',(-.12,.0745,.18),X,-Zz,0,0,.24,.36,[(q*.35,v*.4) for q,v in FR])
+    with obj('rygp',0,0,0):    # blacha rygla, przykręcona do drzwi; oś zasuwy na x
+        box('iron',0,-.055,.004,.30,.11,.008,sub=.3);[put('iron',lathe_mesh([(0,.0),(.008,.001),(.007,.005),(0,.006)],8),a,b,.008,rx=PI/2) for a in(-.13,.13) for b in(-.04,.04)]
+        for a in(-.09,.09): put('iron',tube_mesh([(a,-.026,.008),(a,-.026,.030),(a,-.014,.044),(a,.014,.044),(a,.026,.030),(a,.026,.008)],.0070,6))
+    with obj('rygz',0,0,0):    # zasuwa z uchwytem
+        put('iron',tube_mesh([(-.24,0,.024),(.17,0,.024)],.0135,10));put('iron',lathe_mesh([(0,0),(.0135,0),(.0135,.006),(0,.008)],10),.17,0,.024,rz=-PI/2);put('klm',tube_mesh([(0,0,.034),(0,-.012,.070),(0,-.030,.082)],.0075,8));put('klm',lathe_mesh([(0,-.018),(.014,-.012),(.018,0),(.014,.012),(0,.018)],14),0,-.040,.084)
+    with obj('futeral',0,0,0): # długi, otwarty futerał po wskazówce: w aksamicie został jej kształt
+        L_=1.42;box('okl',0,0,0,L_,.045,.26);box('gold',0,.045,0,L_+.004,.006,.264);box('velvb',0,.049,0,L_-.05,.006,.215);P=[(-.05,-.22),(.05,-.22),(.035,.0),(.06,.12),(.02,.30),(.05,.62),(.012,.80),(0,1.02),(-.012,.80),(-.05,.62),(-.02,.30),(-.06,.12),(-.035,.0)];poly('ink',(-.42,.0560,0),-Zz,X,P) if False else poly('ink',(-.42,.0562,0),Zz,X,[(-a,b) for a,b in P][::-1])
+        box('okl',0,.045,-.155,L_,.26,.030);frame('gold',(-L_/2,.045,-.139),X,Y,.03,.03,L_-.06,.20,[(q*.4,v*.4) for q,v in FR])
+    BW,BH=2.48,1.86
+    for k_ in range(3):
+        with obj('obraz%d'%k_,0,0,0): pquad('blaz%d'%k_,(-BW/2,-BH/2,.03),X*BW,Y*BH,Zz,(0,0,1,1),3,2,2)
+    with obj('obrazr',0,0,0):
+        sweep('gold',(0,0,0),X,Y,[(-BW/2,-BH/2),(BW/2,-BH/2),(BW/2,BH/2),(-BW/2,BH/2)],[(-.15,0),(-.15,.05),(-.115,.105),(-.06,.075),(-.03,.09),(0,.085),(.02,.03)],True,3,1.6);sweep('wood',(0,0,0),X,Y,[(-BW/2-.15,-BH/2-.15),(BW/2+.15,-BH/2-.15),(BW/2+.15,BH/2+.15),(-BW/2-.15,BH/2+.15)],[(-.03,0),(-.03,.035),(0,.05),(.01,.04)],True,3,1.6)
+        for s_ in(-1,1):
+            for t_ in(-1,1): put('gold',lathe_mesh([(0,.125),(.022,.122),(.040,.108),(.052,.085),(.060,.05)][::-1],14),s_*(BW/2+.075),t_*(BH/2+.075),0,rx=PI/2)
     # dziura w żywopłocie: ciemny otwór z połamanych gałązek i liści, można się w nim schować
     with obj('dziura',0,0,0):
         qd=np.random.default_rng(77);md=28;ad=np.arange(md)/md*2*PI;xd=.35*(1+.20*(qd.random(md)-.5));yd=.60*(1+.16*(qd.random(md)-.5));poly('black',(0,0,0),X,Y,[(float(xd[i]*math.cos(ad[i])),float(.96+yd[i]*math.sin(ad[i]))) for i in range(md)])

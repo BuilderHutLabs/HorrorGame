@@ -1,0 +1,3 @@
+// zamknięte na klucz drzwi biblioteki od sieni: czy gracz otworzy po próbie, gdy Turoń stał przy drzwiach
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+console.log(await ev(async()=>{G.god=true;await G.place(-7.9,1.6,4,1.5708,['hall']);await B.tick(12);const L=()=>{const c=G.cur;return c&&(typeof c.label==='function'?c.label():c.label);},r=[];for(const q of[[-7.9,4],[-8.6,4],[-8.0,4.5],[-8.0,3.2],[-7.6,4.2],[-9.1,4],[-9.2,3.4]]){G.p.x=q[0];G.p.z=q[1];B.face(-9.7,4);G.p.pitch=0;await B.tick(4);r.push(q+' '+L());}const D=G.W.D.lib;return r.join('\n')+JSON.stringify({lock:D.lock,bolt:D.bolt,open:D.open,to:D.to,czeka:D.czeka,eq:G.f.eq,key:D.key,tr:D.tr});}));

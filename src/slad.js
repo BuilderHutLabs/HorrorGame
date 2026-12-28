@@ -1,12 +1,11 @@
-// Pomoc dla zagubionych: iskry płyną drogą do celu, a przy dłuższym błądzeniu pojawia się podpowiedź
+// Pomoc dla zagubionych, tylko na prośbę: jedno zdanie i iskry, które płyną drogą do celu
 import * as THREE from 'three';
 import {U} from './gl.js';
 import {pxH} from './fx.js';
-import {ui,opt,touch,store} from './ui.js';
+import {ui,opt} from './ui.js';
 import {S} from './audio.js';
-import {HINT} from './text.js';
+import {PKT,droga} from './drogi.js';
 const H=Math.hypot,V3=THREE.Vector3,NP=40,N=170,cl=(x,a,b)=>x<a?a:x>b?b:x;
-const KIEDY=[36,64,100,140];
 export class Slad{
  constructor(G){this.G=G;this.idle=0;this.best=1e9;this.k=0;this.hn=0;this.key='';this.t0=-99;const g=new THREE.BufferGeometry(),p=new Float32Array(N*3),a=new Float32Array(N*4);for(let i=0;i<N;i++)a.set([i<N-34?0:1,(i*.6180339)%1,Math.random(),Math.random()],i*4);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('a',new THREE.BufferAttribute(a,4));
   this.u={uT:U.uT,pxH,uP:{value:Array.from({length:NP},()=>new V3())},uS:{value:-99},uLen:{value:1},uE:{value:new THREE.Vector4()},uD:{value:9}};
@@ -26,12 +25,11 @@ export class Slad{
  // pokazuje iskry; zwraca, czy droga się znalazła
  show(){const G=this.G,r=this.route();if(!r)return null;let P=r.P;for(let k=0;k<3;k++)P=P.map((q,i)=>i&&i<P.length-1?[0,1,2].map(j=>(P[i-1][j]+q[j]*2+P[i+1][j])/4):q);const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+H(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]));const all=cum[cum.length-1],len=Math.min(all,15),U_=this.u.uP.value;let j=0;for(let i=0;i<NP;i++){const s=len*i/(NP-1);while(j<P.length-2&&cum[j+1]<s)j++;const f=cl((s-cum[j])/Math.max(1e-4,cum[j+1]-cum[j]),0,1),a=P[j],b=P[j+1];U_[i].set(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+.55-.2*Math.min(1,s/3),a[2]+(b[2]-a[2])*f);}
   const g=G.gp,e=P[P.length-1],on=r.end&&all<=len+.2?1:0,near=H(g[0]-e[0],g[2]-e[2])<2.2&&!G.gpL?.length||G.gpL?.length===1;this.u.uE.value.set(near?g[0]:e[0],near&&g[1]!=null&&g[1]>e[1]+.4?g[1]:e[1]+.75,near?g[2]:e[2],on);this.u.uLen.value=Math.max(1,len);this.u.uS.value=G.t;this.u.uD.value=7+len*.25;this.t0=G.t;this.m.visible=true;S.play('burn',{vol:.16,rate:1.7,wet:.5});return r;}
- say(r){const L=this.G.lamp;if(!r||L.ban||!L.have)return false;if(r.need===1&&!(L.r>1)){ui.tip('Tędy przejdziesz tylko w świetle latarni.',5);return true;}if(r.need===-1&&L.up){ui.tip('Tu światło zamyka drogę. Zgaś latarnię.',5);return true;}return false;}
- // gracz prosi o drogę: dotyka celu u góry ekranu
- ask(){const G=this.G;if(!G.gt||G.dead||G.lockMove>1||G.hid||G.camF||G.t-this.t0<1.2)return;G.f.pyt=1;this.t0=G.t;const h=HINT[G.gt]||[],r=G.gp?this.show():null;if(!this.say(r)&&h.length&&(!r||this.asked===this.key)){ui.tip(h[this.hn%h.length],7);this.hn++;}else if(!r&&!h.length)ui.tip('Rozejrzyj się dokładnie.',4);this.asked=this.key;this.idle=Math.min(this.idle,20);}
- tick(dt){const G=this.G,p=G.p;if(this.m.visible&&G.t-this.u.uS.value>this.u.uD.value)this.m.visible=false;const key=(G.gt||'')+'|'+(G.gpL?G.gpL.length:0);if(key!==this.key){if(key.split('|')[0]!==this.key.split('|')[0]){this.hn=0;this.k=0;}this.key=key;this.idle=0;this.best=1e9;if(G.t-this.t0>1.5&&this.m.visible)this.u.uD.value=Math.min(this.u.uD.value,G.t-this.u.uS.value+2.2);return;}
-  const T=G.ai.turon;if(!G.gt||!opt.hint||G.lockMove>0||G.hid||G.dead||G.falling||G.loading||G.camF||G.wv||ui.modal||T&&T.hot&&!T.off&&!T.calm||G.fear>.55)return;
-  if(G.gp){const g=G.gp,d=H(g[0]-p.x,g[2]-p.z)+(g[1]!=null?Math.max(0,Math.abs(g[1]-p.y)-1.5)*.6:0);if(d<this.best-1.2){this.best=d;this.idle=Math.max(0,this.idle-9);}}
-  this.idle+=dt;const w=KIEDY[this.k]??KIEDY[3]+(this.k-3)*45;if(this.idle<w)return;const k=this.k++,h=HINT[G.gt]||[];if(k%2===0||!h.length){if(!G.gp){if(h.length)this.hint(h);return;}const r=this.show();if(!this.say(r)){if(!r&&h.length)this.hint(h);else if(r&&!store.get('iskry')){store.set('iskry',1);ui.tip(touch?'Iskry pokazują drogę. Możesz je przywołać, dotykając celu u góry ekranu.':'Iskry pokazują drogę. Możesz je przywołać klawiszem H.',7);}}}else this.hint(h);}
- hint(h){ui.tip(h[this.hn%h.length],7);this.hn++;}
+ say(r){const L=this.G.lamp;if(!r||L.ban||!L.have)return false;if(r.need===1&&!(L.r>1)){ui.tip('Tędy przejdziesz tylko w świetle lampy.',5);return true;}if(r.need===-1&&L.up){ui.tip('Tu światło zamyka drogę. Zgaś lampę.',5);return true;}return false;}
+ // cel nocy: {t: jedno zdanie, w: punkt z drogi.js, p: [x,y,z] samej rzeczy}. Droga idzie pokojami, więc prowadzi też na inne piętro
+ pokaz(){const G=this.G,p=G.p,c=G.X?.cel?.();if(!c)return false;ui.goal(c.t);clearTimeout(this.gz);this.gz=setTimeout(()=>ui.goal(''),7500);let L=[];if(c.w){const q=droga([[G.ai.blisko(p.x,p.z,p.y),0]],c.w,e=>e.l);if(q)L=q.L.map(n=>[PKT[n][0],PKT[n][2]+.1,PKT[n][1]]);while(L.length>1&&H(L[0][0]-p.x,L[0][2]-p.z)+2*Math.abs(L[0][1]-p.y)>H(L[1][0]-p.x,L[1][2]-p.z)+2*Math.abs(L[1][1]-p.y)-.2)L.shift();}if(c.p)L.push(c.p);if(!L.length)return true;G.gpL=L;G.gp=L[0];const r=this.show();this.say(r);G.gp=G.gpL=null;return true;}
+ wolno(){const G=this.G;return!(G.dead||G.lockMove>1||G.hid||G.camF||G.falling||G.loading||G.wv||ui.modal);}
+ ask(){if(!this.wolno()||this.G.t-this.t0<1.2)return;this.t0=this.G.t;this.idle=0;if(!this.pokaz())ui.tip('Rozejrzyj się.',3);}
+ // sama z siebie odzywa się tylko w Opowieści, kiedy długo nic się nie dzieje
+ tick(dt){const G=this.G;if(this.m.visible&&G.t-this.u.uS.value>this.u.uD.value)this.m.visible=false;if(!opt.hint||G.ai.lat!==0||!this.wolno())return;const T=G.ai.turon;if(T&&T.hot&&!T.off||G.fear>.55)return;const k=G.X?.cel?.()?.t;if(!k)return;if(k!==this.key){this.key=k;this.idle=0;return;}if((this.idle+=dt)>100){this.idle=25;this.t0=G.t;this.pokaz();}}
 }

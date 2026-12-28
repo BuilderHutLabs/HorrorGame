@@ -1,0 +1,12 @@
+// pokój Helenki i sypialnia
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+console.log(JSON.stringify(await ev(async()=>{G.god=true;await G.place(13.6,7.6,-3.4,-1.2,['nurs','hall']);await B.tick(30);return [G.X.A.mobs.length,B.out()];})));await sh('a');
+await ev(async()=>{window.__ui.inp.lamp=true;await B.tick(26);});await sh('b');
+console.log(JSON.stringify(await ev(async()=>{const r=[await B.go(17.2,-3.4,{y:7.6,r:.35,max:14})];B.face(18.55,-2.75);G.p.pitch=-.45;await B.tick(8);const c=G.cur;r.push(c&&(typeof c.label==='function'?c.label():c.label));r.push(await B.use('Weź lalkę',{n:20}));await B.tick(20);r.push(JSON.stringify(G.f.eq));B.face(16.95,-2.1);G.p.pitch=0;return r.concat(B.out());})));await sh('c');
+console.log(JSON.stringify(await ev(async()=>{B.face(14,-8);await B.tick(20);B.face(16.95,-2.1);await B.tick(10);const m=G.X.A.mobs.find(m=>m.mama);return [m&&m.zw,m&&m.ry.toFixed(2)];})));await sh('d');
+console.log(JSON.stringify(await ev(async()=>{await B.lamp(false);const r=[];r.push(await B.go(10.6,-4.8,{y:7.6,r:.3,max:14}));B.face(8,-4.8);r.push(await B.use('Otwórz',{n:40}));await B.tick(40);for(const q of[[8.3,-4.8],[8.3,-.8],[8.4,4]])r.push(await B.go(...q,{y:7.6,r:.35,max:14}));B.face(11,4);r.push(await B.use('Otwórz kluczem',{n:40}));await B.tick(60);for(const q of[[11.2,4],[12.3,5.6]])r.push(await B.go(...q,{y:7.6,r:.35,max:14}));B.face(11.86,8.15);G.p.pitch=-.35;await B.tick(8);const c=G.cur;r.push(c&&(typeof c.label==='function'?c.label():c.label),+G.p.x.toFixed(1),+G.p.z.toFixed(1),JSON.stringify(G.f.eq));return r.concat(B.out());})));await sh('e');
+console.log(JSON.stringify(await ev(async()=>{const r=[await B.use('Posadź',{n:30})];await B.tick(50);return r.concat(JSON.stringify(G.f.eq),B.out());})));await sh('f');
+console.log(JSON.stringify(await ev(async()=>{await B.tick(80);return B.out();})));await sh('g');
+console.log(JSON.stringify(await ev(async()=>{B.face(18.85,5.15);G.p.pitch=-.2;let i=0;for(;i<300&&!G.f.kbk;i++){await B.tick(1);await 0;}await B.tick(30);return [i,G.f.kbk,G.quiet,B.out()];})));await sh('h');
+console.log(JSON.stringify(await ev(async()=>{const r=[await B.go(17.5,4.6,{y:7.6,r:.4,max:14})];B.face(18.28,4.62);G.p.pitch=-.8;await B.tick(8);const c=G.cur;r.push(c&&(typeof c.label==='function'?c.label():c.label));return r.concat(B.out());})));await sh('i');
+console.log(JSON.stringify(await ev(async()=>{const r=[await B.use('Weź klucz',{n:30})];await B.tick(20);return r.concat(JSON.stringify(G.f.eq),G.f.kb,B.out());})));

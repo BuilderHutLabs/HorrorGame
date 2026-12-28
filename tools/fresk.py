@@ -1,6 +1,6 @@
 # Fresk w kaplicy: Turoń pada, Turoń wstaje, maski idą za nim do słońca. Rysowany z krzywych, potem starzony.
 import math,sys,numpy as np
-sys.path.insert(0,'/home/user/ostatki/tools')
+sys.path.insert(0,'/home/user/noce/tools')
 from PIL import Image,ImageDraw,ImageFont
 SS=2;W,H=2048*SS,768*SS;OUT=(58,34,22);F='/home/user/w/f/'
 hx=lambda h:tuple(int(h[i:i+2],16) for i in(1,3,5))

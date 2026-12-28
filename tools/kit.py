@@ -5,7 +5,7 @@ from shapely.geometry import Polygon, box as sbox
 from shapely.ops import unary_union
 from PIL import Image, ImageDraw
 from scipy.ndimage import gaussian_filter, distance_transform_edt
-W='/home/user/w/'; OUT=os.environ.get('OUT','/home/user/ostatki/assets/z/'); TMP=W+'tmp/'; os.makedirs(TMP,exist_ok=True); os.makedirs(OUT,exist_ok=True)
+W='/home/user/w/'; OUT=os.environ.get('OUT','/home/user/noce/assets/z/'); TMP=W+'tmp/'; os.makedirs(TMP,exist_ok=True); os.makedirs(OUT,exist_ok=True)
 PI=math.pi; A3=lambda *a:np.array(a,float)
 X=A3(1,0,0);Y=A3(0,1,0);Zz=A3(0,0,1)
 rng=np.random.default_rng(7)

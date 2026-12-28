@@ -22,6 +22,7 @@ M('gwiaz',('gwiaz_n',),('gwiaz',),3.0,.16,.34);M('coff',('coff_n',),('coff','#ff
 M('sunf',('sunf_n',),('sunf',),1.,.1,.25)
 M('starv',('starv_n',),('starv',),3.4,.10,.22);M('paint1',('paint1','#66625a'),('paint1',),1.,.10,.22);M('paint3',('paint3','#66625a'),('paint3',),1.,.10,.22);M('posk',('posk_n',),('posk',),1.8,.16,.34,gl=1);M('poch',('poch_n',),('poch',),1.5,.16,.34,gl=1);M('kotara',('kotara_n',),('kotara',),1.55,.12,.30);M('fresk',('fresk_n',),('fresk',),1.,.2,.4);M('plyta',('plyta_n','#8d8a86'),('plyta',),1.,.07,.18);M('chor',('chor_n',),('chor',),1.,.16,.34,ds=1);M('cyna',('iron_n','#c2c8cc',1,1,.6),('trim','#dcdde0',1,.42,1),.8,.2,.5,sp=1)
 _pc={}
+PIV_={'book_encyclopedia_set_01':(.256,.019)}   # model osadzony za róg, a nie za środek
 DY_={'Rockingchair_01':-.103}   # model, którego płozy nie sięgają zera
 STAT={};CNT={}
 def sufit(x,z,y,era=2,mx=9.):
@@ -45,6 +46,7 @@ def prop(n,x,y,z,ry=0,s=1.,era=3,tN='#a89f92',tT=W1,met=0,rx=0,rz=0,rN=1.3,rT=1.
     """model Poly Haven jako część strefy; sol=(pół-x,pół-z,wys)"""
     if n not in _pc: _pc[n]=np.load(W+'p/'+n+'.npz',allow_pickle=True)
     d=_pc[n];y=y+DY_.get(n,0)*s
+    if n in PIV_: a_,b_=PIV_[n];x=x-s*(a_*math.cos(ry)+b_*math.sin(ry));z=z-s*(b_*math.cos(ry)-a_*math.sin(ry))
     for i in range(int(d['M'].max())+1):
         if only is not None and i not in only: continue
         t=d['I'][d['M']==i]

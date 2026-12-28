@@ -1,0 +1,3 @@
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+console.log(await ev(async()=>{G.god=true;await G.place(-19.73,1.6,-3.93,1.5708,['lib']);await B.tick(12);const L=()=>{const c=G.cur;return c&&(typeof c.label==='function'?c.label():c.label);},r=[];for(const x of[-19.73,-19.95,-19.5,-20.3])for(const q of[0,-.1,-.2,-.3,-.4,-.5,-.62,-.75]){G.p.x=x;G.p.yaw=1.5708;G.p.pitch=q;await B.tick(3);r.push(x+' '+q+' '+L());}
+ return r.join('\n')+JSON.stringify(G.uses.filter(u=>Math.hypot(u.x-G.p.x,u.z-G.p.z)<3).map(u=>[typeof u.label==='function'?u.label():u.label,u.x,u.y,u.z,u.r,u.w,u.v,u.cos]));}));

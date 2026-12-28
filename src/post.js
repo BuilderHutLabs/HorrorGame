@@ -17,7 +17,7 @@ export class Post{
     float l=dot(a,vec3(.25,.65,.1));a=max(mix(vec3(l),a,sat*(1.-drain*.85)),0.);a=mix(a,vec3(l)*vec3(1.08,1.,.84),smoothstep(.35,5.,l)*.50);a*=tint;a+=vec3(.03,.0,.0)*shock;
     a=mix(aces(a*.92),1.-exp2(-a*1.51),toe);a=pow(a,vec3(1./2.2));
     float v=smoothstep(1.05,.18,length(c*vec2(1.05,.88))*(1.+fear*.45));a*=mix(1.,v,.62*vig);
-    float n=h(vU*px+fract(time*7.3)*317.)-.5;a+=n*(.030+.035*fear)*(1.-.6*l);
+    float n=h(vU*px+fract(time*7.3)*317.)-.5;a+=n*(.030+.035*fear)*(1.-.6*min(l,1.35));
     a=mix(a,vec3(.96,.93,.86),white);o=vec4(a*fade,1.);}`,{t:val(null),b:val(null),px:val(new THREE.Vector2()),exp:P.exp,toe:P.toe,sat:P.sat,fear:P.fear,shock:P.shock,fade:P.fade,white:P.white,bloom:P.bloom,time:P.t,tint:P.tint,warm:P.warm,vig:P.vig,drain:P.drain});
   this.rt=null;this.L=[];}
  size(w,h){if(this.w===w&&this.h===h)return;this.w=w;this.h=h;this.rt?.dispose();this.L.forEach(x=>x.dispose());const o={type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false};this.rt=new THREE.WebGLRenderTarget(w,h,{...o,samples:this.ms,depthBuffer:true});this.L=[];for(let i=0,a=w>>1,b=h>>1;i<this.n&&Math.min(a,b)>4;i++,a>>=1,b>>=1)this.L.push(new THREE.WebGLRenderTarget(a,b,{...o,depthBuffer:false}));}

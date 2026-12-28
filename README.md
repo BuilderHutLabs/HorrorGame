@@ -1,20 +1,18 @@
-# Ostatki
+# Ostatki: trzy noce
 
-**[Zagraj](https://builderhutlabs.github.io/HorrorGame/)**, najlepiej wieczorem i w słuchawkach.
+Horror z perspektywy pierwszej osoby, w przeglądarce, po polsku. Działa na telefonie (pion) i na komputerze, najlepiej w słuchawkach.
 
-Horror z perspektywy pierwszej osoby, w przeglądarce, po polsku. Działa na telefonie (pion) i na komputerze.
+To nowa, osobna wersja gry, na gałęzi `trzy-noce`. Dotychczasowa gra jest na gałęzi `main`
+i pod adresem [builderhutlabs.github.io/HorrorGame](https://builderhutlabs.github.io/HorrorGame/).
 
-Dzwoni Zosia. Jest na balu w pałacu, którego nie ma od ponad stu lat. Pałac Zawilskich istnieje w dwóch czasach naraz:
-dziś to ruina, a w świetle latarni wciąż trwa ostatni wtorek karnawału 1914 roku. Bal trwa, dopóki stoi zegar.
+Rok 1934. „Potrzebny zegarmistrz na trzy noce”, od niedzieli do wtorku. Pałac jest ruiną, a w świetle lampy wciąż trwa bal
+z 1914 roku. Gotowa jest **niedziela**; poniedziałek i wtorek dopiero powstaną.
 
-- Podniesiona latarnia odsłania tamtą noc: całe schody, zamarznięty staw, zapalone świece.
-- Goście w maskach w świetle stoją. Po ciemku idą.
-- Turoń idzie do światła i do hałasu. Zdradzają go kłapanie szczęki, dzwonki i żar w oczodołach. Można mu się schować,
-  stanąć po ciemku bez ruchu, uciec albo rzucić kieliszek, żeby poszedł do brzęku.
-- Przy tykającym zegarze nikt Cię nie dosięgnie.
-- Rzeczy bierze się do ręki i obraca. Z tyłu bywa coś dopisane.
-- Dom rusza się sam: drzwi się uchylają, lalki odwracają głowy, fortepian gra, dopóki nie podejdziesz.
-- 7 rozdziałów, 14 miejsc, 12 masek do znalezienia, 3 zakończenia.
+- Lampa pokazuje tamtą noc: całe schody, zapalone świece, gości przy stole. Kto świeci za długo, zostaje zauważony.
+- Turoń jest ślepy i milczy, ale słyszy kroki, bieg i drzwi. Można stanąć bez ruchu, schować się albo zamknąć mu drzwi przed nosem.
+- Drzwi otwiera się i zamyka samemu, niektóre na klucz. Znalezione rzeczy trafiają do kieszeni, można je obejrzeć z obu stron.
+- Noc kończy dyżur w pracowni: jedna dźwignia i dwa wejścia.
+- Trzy poziomy: Opowieść, Trzy świece i Szalone dni.
 
 ## Sterowanie
 
@@ -22,15 +20,12 @@ dziś to ruina, a w świetle latarni wciąż trwa ostatni wtorek karnawału 1914
 |---|---|---|
 | Chodzenie | lewy kciuk, do końca to bieg | WASD, Shift to bieg |
 | Rozglądanie | prawy kciuk | mysz |
-| Latarnia | przycisk z płomieniem | F albo spacja |
+| Lampa | przycisk z płomieniem | F albo spacja |
 | Użyj | przycisk na środku | E |
 | Kucanie | przycisk ze strzałkami | C |
-| Rzut kieliszkiem | przycisk z kieliszkiem | Q |
-| Dziennik | przycisk w rogu | J albo Esc |
+| Podpowiedź | znak zapytania | H |
 
-Gra zapisuje się sama na początku każdego rozdziału, a w ogrodzie i na balu także w środku. Gdy coś Cię złapie, budzisz się
-przy ostatnim tykającym zegarze i możesz tam spokojnie odetchnąć. W dzienniku są ustawienia: jasność, głośność,
-większe napisy, pełny ekran i spokojna gra (mniej strachu, wolniejsze potwory).
+Gra zapisuje się sama przez cały czas, także przy wyjściu z karty.
 
 ## Uruchomienie
 
@@ -38,16 +33,16 @@ To zwykłe pliki statyczne, bez budowania. Wymagany jest WebGL 2 i serwer HTTP:
 
     python3 -m http.server 8000
 
-Potem otwórz `http://localhost:8000`. Strona na GitHub Pages jest budowana z gałęzi `gh-pages`, katalog `/ (root)`;
-jej zawartość jest taka sama jak na `main`.
+Potem otwórz `http://localhost:8000`.
 
 ## Jak to jest zrobione
 
-- `src/` to gra: silnik obrazu na Three.js z własnymi shaderami, dźwięk w WebAudio, scenariusz w `story*.js`, teksty w `text.js`.
+- `src/` to gra: silnik obrazu na Three.js z własnymi shaderami, dźwięk w WebAudio, scenariusz w `story.js`, `poczatek.js`, `noc.js`, `strych.js` i `dyzur.js`, teksty w `text.js`.
 - `tools/` to generator: Python buduje geometrię pałacu, ogrodu, przedmiotów i postaci, a program w C++ (Embree) wypieka światło
   osobno dla księżyca, nieba i świec. Wynik trafia do `assets/`. Narzędzia nie są potrzebne do grania.
 - `tools/proby/` to automatyczny gracz, który przechodzi rozdziały i robi zdjęcia.
-- `docs/PLAN.md` to notatki o fabule i zasadach. Uwaga, zdradza zakończenia.
+- `tools/proby/noc/` to to samo dla niedzieli: pojedyncze próby i cała noc jednym ciągiem (`n/cala.js`).
+- `docs/niedziela2.md` to notatki o niedzieli, `docs/PLAN.md` o dawnej grze i narzędziach. Uwaga, zdradzają fabułę.
 
 ## Źródła i licencje
 

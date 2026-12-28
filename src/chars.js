@@ -49,6 +49,10 @@ export class Guest extends Char{
   this.X=new Float32Array(NP);this.Y=null;this.dk=0;this.suk=SUK.has(J.name);this.v=(z*3|0)%3;this.wr=z>.5?1:0;this.L=[0,0,0];this.lk=[0,0,0];this.tr=[0,0,0];this.nt=0;this.sz=0;this.tz=2+Math.random()*4;this.fz=0;this.go=0;this.kl=1;this.pn=null;this.pose(pose||'a');}
  // od razu: tak stoją w świetle
  pose(n){super.pose('a');if(!this.rg)return;this.pn=n;this.dk=0;this.L.fill(0);this.X.set(CW[n]||this.rg.P[n]||this.rg.P.a);if(CW[n])this.dk=1;this.licz();if(this.oc)this.oc.visible=false;}
+ // siedzi przy stole: uda w przód, dłonie na obrusie; v: odmiana ułożenia, h: wysokość siedziska
+ siad(v=0,h=.46){if(!this.rg)return;this.pose('a');const X=this.X,k=(i,x,y,z)=>{const q=12+i*4,l=Math.hypot(x,y,z);X[q]=x/l;X[q+1]=y/l;X[q+2]=z/l;X[q+3]=1;};X[9]=0;X[10]=h-.93;X[11]=-.02;X[0]=.05+.04*(v%3);X[1]=.05*Math.sin(v*2.1);X[2]=.03*Math.sin(v*3.7);X[6]=.03;
+  for(const[o,s]of[[0,1],[5,-1]]){const w=Math.sin(v*1.7+o),a=.34+.06*w;k(o+1,s*.22,-.86,a);k(o+2,-s*(.30+.12*w),-.02,.95);k(o+3,-s*.35,-.10,.93);}
+  k(10,.13,-.10,.98);k(11,.02,-1,.05+.05*Math.sin(v));k(13,-.13,-.10,.98);k(14,-.02,-1,.05);this.sied=1;this.licz();}
  licz(){const X=this.X,{h,d}=this.rg,B=this.m.u.uBn.value,par=this.par,L=this.L,dk=this.dk;for(let i=0;i<RB;i++){const p=par[i],q=QS[i],T=TS[i];SC[i]=WYD[i]*dk;if(p<0){q.identity();T.set(h[0].x+X[9],h[0].y+X[10],h[0].z+X[11]);}else{q.copy(QS[p]);va.copy(h[i]).sub(h[p]);if(SC[p])va.addScaledVector(d[p],SC[p]*va.dot(d[p]));T.copy(va.applyQuaternion(QS[p])).add(TS[p]);}
    let o=-1,f=1;if(i>0&&i<4){o=0;f=1/3;}else if(i===4)o=3;else if(i===5)o=6;if(o>=0){eg.set(X[o]*f,X[o+1]*f,X[o+2]*f,'YXZ');q.multiply(qe.setFromEuler(eg));if(i>3&&(L[0]||L[1]||L[2])){const w=i===4?.35:.65;eg.set(L[1]*w,L[0]*w,L[2]*w,'YXZ');q.premultiply(qe.setFromEuler(eg));if(i===5)q.normalize();}}
    if(i>5){const k=12+(i-6)*4,w=X[k+3];if(w>.001){va.copy(d[i]).applyQuaternion(q);vb.set(X[k],X[k+1],X[k+2]).multiplyScalar(w).addScaledVector(va,1-w);if(vb.lengthSq()>1e-5)q.premultiply(qm.setFromUnitVectors(va.normalize(),vb.normalize()));}}

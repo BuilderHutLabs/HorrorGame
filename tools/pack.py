@@ -7,4 +7,4 @@ for q in sorted(glob.glob(W+'*.mp3')):
     k=os.path.basename(q)[:-4]
     if k.startswith('v_') or k in MUS: continue
     d=open(q,'rb').read();J[k]=[len(b),len(d)]+([round(LP[k],5)] if k in LP else []);b+=d
-o='/home/user/ostatki/assets/s/sfx';open(o+'.mp3','wb').write(b);open(o+'.json','w').write(json.dumps(J,separators=(',',':'),ensure_ascii=False)+'\n');print(len(J)-1,'dźwięków',len(b)>>10,'kB')
+o='/home/user/noce/assets/s/sfx';open(o+'.mp3','wb').write(b);open(o+'.json','w').write(json.dumps(J,separators=(',',':'),ensure_ascii=False)+'\n');print(len(J)-1,'dźwięków',len(b)>>10,'kB')

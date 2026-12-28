@@ -1,11 +1,11 @@
 # Portrety: postacie z gry + malowane tła -> filtr pędzla, spękania, werniks -> atlasy paint1 / paint2 / paint3
 import numpy as np,json,sys,math,os
-sys.path.insert(0,'/home/user/ostatki/tools')
+sys.path.insert(0,'/home/user/noce/tools')
 from PIL import Image,ImageDraw
 from scipy.ndimage import gaussian_filter as G,map_coordinates as MC
 from scipy.spatial import cKDTree
 import etc
-R='/home/user/w/pt/';O='/home/user/ostatki/assets/t/';SP=json.load(open('/home/user/w/pt.json'));SP={q['n']:q for q in SP}
+R='/home/user/w/pt/';O='/home/user/noce/assets/t/';SP=json.load(open('/home/user/w/pt.json'));SP={q['n']:q for q in SP}
 hx=lambda h:(np.array([int(h[i:i+2],16) for i in(1,3,5)])/255)**2.2
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def fn(h,w,s,b=1.8,ax=(1,1)):

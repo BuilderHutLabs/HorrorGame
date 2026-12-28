@@ -3,6 +3,7 @@ def build():
     z=zone('dining',1024,24);x0,x1,z0,z1=10.,21.3,-.6,8.8;b=(x0,x1,z0,z1);H=5.4
     W=[win(p,1.7,3.7,.95,1,.7) for p in(13.0,18.2)];E_=[win(p,1.5,3.4,1.0,1,.6) for p in(1.6,)]+[op(5.7,1.7,3.2,d=.6)]
     R=room(*b,G,H,dict(s=W,e=E_,w=[op(4.,1.9,3.5,d=.3)],n=[op(19.6,1.2,2.6,d=.3)]),wall_='damg',low='panel',hd=1.05,fl='herr',ceil='coff',base='wood',wood='wood',topcut=None)
+    poly('herr',(0,G,0),X,-Zz,sbox(21.88,-6.55,22.1,-4.85),q=.6)   # próg do sali luster
     for o in W: drapes('s',b,o,'velvet',G)
     drapes('e',b,E_[0],'velvet',G)
     # plafon: rama i żyrandole

@@ -114,6 +114,6 @@ if __name__=='__main__':
     for n in sys.argv[1:]:
         f,c,b=ALL[n];x=f();L=None
         if n!='swit': L=len(x)/SR;m=int(.1*SR);x=np.concatenate([x[-m:],x,x[:m]])  # zapas na szew pętli
-        s=mp3(x,(W+'snd/' if n=='poscig' else '/home/user/ostatki/assets/s/')+n+'.mp3',b,c);print(n,'%.1f s'%(len(x)/SR),s//1024,'kB rms %.3f pk %.2f'%(rms(x),np.abs(x).max()))
+        s=mp3(x,(W+'snd/' if n=='poscig' else '/home/user/noce/assets/s/')+n+'.mp3',b,c);print(n,'%.1f s'%(len(x)/SR),s//1024,'kB rms %.3f pk %.2f'%(rms(x),np.abs(x).max()))
         if L:
             with open(W+'snd/loops.json','a+') as h: fcntl.flock(h,2);h.seek(0);t=h.read();D=json.loads(t) if t else {};D[n]=round(L,5);h.seek(0);h.truncate();h.write(json.dumps(D))

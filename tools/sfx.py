@@ -230,6 +230,16 @@ def _():
     h=ld(PC(VC,'Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_3.wav')[0]);b=lay((fade(flt(h,500)[:int(1.5*SR)],.001,.8),0,.5),(bell_(1870,1.5,seed=61),0,.7),(bell_(2510,.8,seed=62),0,.25));B=sil(3.4)
     for i,(t,g) in enumerate(((0,1.),(.115,.7),(.235,.95),(.35,.6),(.475,.85),(.60,.5),(.735,.7),(.88,.4),(1.05,.5),(1.26,.3),(1.55,.22))): mix(B,pit(b,1+.004*(i%2)),t,g,.1*(-1)**i)
     return [fade(B,.001,1.2)]
+@sfx('brzek',.5)
+def _():
+    # drobne dzwoneczki z czapki błazna: kulka obija się w środku, wysoko i cicho
+    P=PC(VS,'Miscellania Raw/Misc 2/sleighbell*_hit*.wav');o=[]
+    for v in range(4):
+        r=np.random.default_rng(40+v);B=sil(1.5);n=4+v%3;t=0.
+        for i in range(n):
+            f=r.choice([3710,4180,4720,5330,5980]);mix(B,bell_(f*(1+r.normal(0,.006)),.55,((1,1),(1.47,.55),(2.09,.35),(2.9,.12)),seed=400+v*20+i),t,(.9-.12*i)*(.6+.4*r.random()),r.random()*.5-.25);t+=.028+.075*r.random()*(1+.5*i)
+        mix(B,flt(pit(ld(P[v%len(P)]),1.75),2600,11000)[:int(.5*SR)],.0,.34);o.append(rev(fade(B[:int(1.0*SR)],.002,.5),1.2,.16)[:int(1.35*SR)])
+    return o
 @sfx('porcelana',.5)
 def _(): W_=PC(VC,'Idiophones/Struck Idiophones/Claves/*v1*.wav');return [lay((bell_(3300+420*i,.16,((1,1),(1.62,.6),(2.7,.3)),seed=70+i),0,.7),(flt(pit(ld(W_[i%2]),1.9),1800)[:int(.1*SR)],0,.5),(flt(grain(.22,2600,8000,26,90+i,.014),2400),.03,.8)) for i in range(3)]
 @sfx('pilka',.8)
@@ -267,6 +277,85 @@ def _(): W_=[flt(pit(ld(p),1.25),500)[:int(.14*SR)] for p in PC(VC,'Idiophones/S
 def _():
     o=[]
     for i in range(2): n=noise(1.25,76+i);k=np.linspace(0,1,len(n));y=pk(pk(pk(flt(n,260,5200),560+60*i,11,2.),1450,9,2.6),2700,7,3.);o.append(fade(y*(np.sin(np.pi*k**.62)**1.4)[:,None],.05,.2))
+    return o
+# ---------- nowy Turoń, drzwi, klucze ----------
+@sfx('rzez',.85)
+def _():
+    # charkot: pojedyncze uderzenia krtani, coraz gęstsze, przez gardło
+    o=[]
+    for v in range(3):
+        r=np.random.default_rng(610+v);T=1.8+.25*v;B=sil(T+.5);t=.05;f0=(22,28,25)[v]
+        while t<T:
+            k=t/T;e=np.sin(np.pi*min(1.,k*1.2)**.75) if k<.72 else max(0.,(1-k)/.28*.62)
+            n=noise(.05,int(700+t*911)+v*31);mix(B,n*np.exp(-np.arange(len(n))/SR*105)[:,None],t,float(max(.05,e))*(.55+.7*r.random()));t+=1/max(9.,f0*(1+.6*k+.20*r.normal()))
+        y=pk(pk(pk(flt(B,110,3800),600+70*v,16,3.5),1180,13,4.),2450,9,4.);g=flt(pit(es(('1-20545-A-28','1-27403-A-28','2-110417-A-28')[v])[:int(1.5*SR)],.6),60,1500)
+        o.append(rev(fade(lay((nm(y),0,1.),(nm(g)[:int((T+.3)*SR)],0,.34)),.10,.5),1.3,.22)[:int((T+.8)*SR)])
+    return o
+@sfx('wech',.8)
+def _():
+    # mokre wciąganie powietrza, urywane jak u zwierzęcia
+    o=[]
+    for v,Q in enumerate((((0,.16,.6),(.21,.16,.75),(.44,.62,1.)),((0,.2,.7),(.30,.18,.6),(.55,.17,.6),(.80,.5,1.)),((0,.55,.9),(.72,.22,.7),(1.0,.5,1.)))):
+        B=sil(2.2);r=np.random.default_rng(640+v)
+        for t,d,g in Q:
+            n=noise(d,int(650+v*10+t*40));k=np.linspace(0,1,len(n));e=np.minimum(1,k*9)*(1-k)**.55*(.60+.40*np.sin(2*np.pi*(26+5*v)*k*d+r.random()*6))
+            mix(B,pk(pk(flt(n,260,5600),760+380*g,14,2.2),2300,10,2.6)*e[:,None],t+.02,g);mix(B,flt(grain(d*.8,700,3400,int(d*60)+4,660+v*7+int(t*10),.02),400),t+.04,.34*g)
+        o.append(rev(fade(B,.003,.2),.8,.14)[:int(1.8*SR)])
+    return o
+@sfx('drap',.85)
+def _():
+    # cztery pazury po desce
+    G=VC+'Idiophones/Struck Idiophones/Guiro/';o=[];T=ons(es('2-133889-A-30'),1,.4)[0];y0=es('1-51805-A-33')
+    for v,(f,p) in enumerate((('Guiro_Slow_rr2_Mid',.70),('Guiro_Med_rr1_Mid',.44),('Guiro_Slow_rr2_Mid',.52))):
+        x=ld(G+f+'.wav');d=1.0;B=sil(1.6)
+        for k,(c,u) in enumerate(((1050,0.),(1720,.05),(2480,.02),(3350,.09))):
+            w=pk(flt(pit(x,p*(1+.13*k))[:int((d-.10*k)*SR)],260,5600),c,15,5.);q=np.linspace(0,1,len(w));mix(B,fade(nm(w)*(np.minimum(1,q*14)*(1-q)**.5)[:,None],.002,.1),u,.62-.09*k,(k-1.5)*.16)
+        z=flt(nm(pit(cut(y0,.1+.2*v,1.2+.2*v),1.6)),700,4200);mix(B,fade(z[:int(.6*SR)],.03,.25),.08,.22);mix(B,flt(pit(T,.55),45,700),.01,.4);o.append(rev(fade(B,.003,.25),.9,.15)[:int(1.3*SR)])
+    return o
+def szczek(p=1.,s=1):
+    """zapadka zamka: żelazo, drewno i głuchy dół"""
+    A_2=ld(sorted(PC(VC,'Idiophones/Struck Idiophones/Anvil/*v1*.wav'))[s%3]);T=ons(es('2-133889-A-30'),2,.3)
+    return lay((fade(flt(nm(pit(A_2,.40*p))[:int(.26*SR)],170,5200),.001,.2),0,.34),(flt(nm(pit(T[s%len(T)],.95*p)),90,2600)[:int(.2*SR)],0,.9),(sw(150*p,70*p,.12,.002,.03),0,.6),(flt(noise(.02,s+3),1500,7000),0,.4))
+@sfx('klucz',.8)
+def _():
+    C=ons(es('1-118206-A-31'),3,.12,.1);R1=ld(VC+'Idiophones/Struck Idiophones/Ratchet/Ratchet1_Slow_rr1_Mid.wav');B=sil(1.5);mix(B,flt(grain(.14,2600,9000,26,690,.012),1800),0,.5)
+    for t,p,g in((.05,.62,.45),(.13,.55,.6),(.21,.7,.45)): mix(B,flt(nm(pit(C[0],p)),450),t,g)
+    mix(B,fade(flt(nm(pit(R1,.8))[:int(.26*SR)],500,6000),.01,.06),.40,.34);mix(B,szczek(1.1,1),.60,1.);mix(B,flt(nm(pit(C[-1],.5)),300),.83,.3);return [rev(fade(B,.002,.3),.7,.12)[:int(1.3*SR)]]
+@sfx('rygiel',.85)
+def _():
+    x=ld(PC(VS,'Miscellania Raw/Misc 1/brick_scrape2.wav')[0]);B=sil(1.4);d=.50;y=flt(nm(pit(x,1.7))[int(.1*SR):int((.1+d)*SR)],420,5200);k=np.linspace(0,1,len(y));mix(B,y*(np.minimum(1,k*8)*(.55+.45*np.sin(2*np.pi*(9+9*k)*k*d)**2))[:,None],.03,.75)
+    n=noise(d,695);mix(B,pk(flt(n,900,5200),2100,10,3.)*(np.minimum(1,k[:len(n)]*6)*.5)[:len(n),None],.03,.32);mix(B,szczek(.86,2),.54,1.1);mix(B,szczek(1.2,0),.66,.35);return [rev(fade(B,.003,.3),.9,.16)[:int(1.3*SR)]]
+@sfx('brzdek',.6)
+def _():
+    # klucz: pada, odbija się i dzwoni
+    o=[]
+    for v in range(3):
+        r=np.random.default_rng(720+v);B=sil(1.2);t=0.;g=1.
+        for i in range(4+v%2):
+            f=(3050,3520,2780)[v]*(1+r.normal(0,.05));mix(B,bell_(f,.30+.12*r.random(),((1,1),(1.53,.7),(2.32,.5),(3.4,.25)),seed=730+v*9+i),t,g*.8,r.random()*.4-.2);mix(B,flt(noise(.012,740+i+v*7),2200,9000),t,g*.5);t+=(.13,.085,.055,.04,.03)[i]*(1+.3*r.random());g*=.68
+        o.append(rev(fade(B,.001,.4),.9,.16)[:int(1.1*SR)])
+    return o
+@sfx('kosc',.95)
+def _():
+    # pęka drewno albo kość
+    S=ons(es('2-118624-A-30'),3,.18,.1);K=ons(es('1-17150-A-12') if os.path.exists(ES+'1-17150-A-12.wav') else es('5-186924-A-12'),5,.09,.05);o=[]
+    for v in range(2):
+        B=sil(1.2);r=np.random.default_rng(750+v);mix(B,sw(120,38,.34,.001,.09),0,.9);mix(B,flt(nm(pit(S[v%len(S)],.62)),80,5200),0,.8)
+        for i in range(9): mix(B,pk(flt(nm(pit(K[i%len(K)],.45+.5*r.random())),500,8000),1500+700*r.random(),9,3.),r.random()**1.6*.20,.75*(1-.06*i),r.random()*.5-.25)
+        n=noise(.03,760+v);mix(B,flt(n,900,7000)*np.exp(-np.linspace(0,1,len(n))*5)[:,None],0,.8);o.append(rev(fade(B,.0008,.35),1.0,.15)[:int(.9*SR)])
+    return o
+@sfx('klosz',.55)
+def _():
+    # srebrny klosz: szurnięcie po tacy i długi dźwięk
+    P=((1,1),(2.74,.55),(5.23,.30),(8.1,.12));B=sil(2.8);mix(B,flt(grain(.16,2800,9000,30,770,.014),2200),0,.5);mix(B,bell_(1040,2.5,P,seed=771),.10,.9);mix(B,bell_(1052,2.1,P,seed=772),.11,.45);return [rev(fade(B,.002,1.1),1.6,.22)[:int(2.6*SR)]]
+@sfx('zabek',.45)
+def _():
+    C=ons(es('1-118206-A-31'),3,.10,.1);return [fade(lay((flt(nm(pit(C[i%len(C)],.52+.05*i)),260),0,1.),(bell_(1900+240*i,.09,seed=780+i),0,.22)),.001,.05) for i in range(3)]
+@sfx('zatrzask',.7)
+def _():
+    # zamek walizki: języczek odskakuje na sprężynie
+    o=[]
+    for i in range(3): B=sil(.6);mix(B,szczek(1.45+.12*i,i),0.,1.);mix(B,bell_(2350+310*i,.10,seed=790+i),.010,.30);mix(B,szczek(1.95,2-i),.055+.01*i,.35);o.append(fade(B,.001,.12))
     return o
 def job(n):
     f,p,br=F[n];o=[];X=f()

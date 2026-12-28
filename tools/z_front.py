@@ -115,7 +115,14 @@ def build():
     for i in range(12):
         for j in range(3): rect('glass',(x0+1.5*i,G+.75+1.55*j,z1+.01),X,Y,1.5,1.55,era=3 if q.random()>.4 else 2,lit='V',occ=0)
         p,r_=arc[i],arc[i+1];poly('glass',(51,S0,z1+.01),X,Y,[v for v in((p[0]-51,0),(r_[0]-51,0),(r_[0]-51,r_[1]-S0),(p[0]-51,p[1]-S0)) if not(v[1]<1e-6 and abs(v[0])>8.99 and v!=(p[0]-51,0) and v!=(r_[0]-51,0))][:4],era=3 if i%3 else 2,lit='V',occ=0)
-    for i in range(6): palm(44+i*2.9,G+.3,9.5-(i%3)*2,3.+1.2*q.random(),2.,9,2,seed=80+i,dead=True);candle(44.5+i*2.8,G+4.2,9.,5.);lathe('paper',44.5+i*2.8,G+4.0,9.,[(.08,0),(.18,.04),(.25,.15),(.25,.28),(.18,.39),(.08,.43)],14,2)
+    for s_ in(0,1):   # boczne ściany i podłoga, żeby nie była samą fasadą
+        xs=(x0,x1)[s_];wall('stone',(xs,-6.) if s_ else (xs,z1),(xs,z1) if s_ else (xs,-6.),0,G+.75,q=.6,solid_=False);wall('stone',(xs,z1) if s_ else (xs,-6.),(xs,-6.) if s_ else (xs,z1),0,G+.75,q=.6,solid_=False)
+        for k in range(13): zk=z1-1.5*k;put('iron',tube_mesh([(xs,G+.75,zk),(xs,S0,zk)],.05 if k%2 else .09,5))
+        for h in(.75,2.3,3.8,5.4): put('iron',tube_mesh([(xs,G+h,z1),(xs,G+h,-6)],.045,4))
+        for k in range(12):
+            for j in range(3): rect('glass',(xs,G+.75+1.55*j,z1-1.5*k),-Zz,Y,1.5,1.55,era=3 if q.random()>.4 else 2,lit='V',occ=0)
+    poly('flag',(0,G,0),X,-Zz,sbox(x0,-z1,x1,6.),q=.4)
+    for i in range(6): a_,c_=44+i*2.9,9.5-(i%3)*2;box('wood',a_,G,c_,.95,.62,.95);box('ground',a_,G+.60,c_,.84,.03,.84);palm(a_,G+.60,c_,3.+1.0*q.random(),2.,9,2,seed=80+i,dead=True);candle(44.5+i*2.8,G+4.2,9.,5.);lathe('paper',44.5+i*2.8,G+4.0,9.,[(.08,0),(.18,.04),(.25,.15),(.25,.28),(.18,.39),(.08,.43)],14,2)
     # ---- dziedziniec ----
     circ=lambda x,z:math.hypot(x,(z-30))
     path=unary_union([Point_(0,-30,13.),sbox(-3.4,-128,3.4,-20),sbox(-6.6,-24,6.6,-17.7),sbox(-30,-24,30,-18.)]);yard=sbox(-46,-52,46,-ZF);path=wob(path,.17)
@@ -127,14 +134,14 @@ def build():
     # fontanna
     box('stone',0,0,30,.1,.1,.1) if False else None;sweep('stone',(0,0,0),X,-Zz,ellip(0,-30,4.6,4.6,36),[(-.34,0),(-.34,.10),(-.24,.16),(-.24,.44),(-.36,.52),(-.36,.62),(.06,.62),(.06,-.4)][::-1],True);poly('ink',(0,-.1,0),X,-Zz,Polygon(ellip(0,-30,4.6,4.6,36)),lit='V');poly('water',(0,.36,30.),X,-Zz,ellip(0,0,4.55,4.55,30),era=1,lit='V',occ=0);poly('ice',(0,.42,30.),X,-Zz,ellip(0,0,4.55,4.55,30),era=2,lit='V');csolid(0,30,5.05,-1,3)
     lathe('stone',0,0,30,[(1.7,0),(1.7,.5),(1.2,.7),(1.1,1.5),(1.35,1.65),(1.35,1.8),(0,1.8)],16);prop('horse_statue_01',0,1.8,30,PI/2+.4,11.,3,'#5d6a62','#7a6a50')
-    for i in range(8): a=i*PI/4+PI/8;x,zz=15.2*math.cos(a),30+15.2*math.sin(a);box('stone',x,0,zz,.9,1.05,.9,a,sol=True);(prop('gothic_statue_lo',x,1.05,zz,PI/2-a+PI,1.15,3,'#7f8a86','#f0ead8') if i%2 else urn(x,1.05,zz,1.2))
+    for i in(0,1,2,3,4,7): a=i*PI/4+PI/8;x,zz=15.2*math.cos(a),30+15.2*math.sin(a);box('stone',x,0,zz,.9,1.05,.9,a,sol=True);(prop('gothic_statue_lo',x,1.05,zz,PI/2-a+PI,1.15,3,'#7f8a86','#f0ead8') if i%2 else urn(x,1.05,zz,1.2))
     for s in(-1,1):
         for zz in(20.5,39.5,49.): lamp(s*(7.6 if zz<30 else 4.9),zz)
         for zz in(60.,74.,88.,102.,116.): lamp(s*4.1,zz,h=2.5,I=2.)
         # żywopłoty i cisy
         for (a,c,l,ry) in((s*22,21.0,14.,0),(s*31.,32,18.,PI/2),(s*24.,46.,13.,0)): box('hedge',a,0,c,l,1.15,1.1,ry,sub=1.,sol=True)
         for a,c in((s*16.5,18.5),(s*28,18.5),(s*30.5,46.5),(s*18.4,46.5),(s*13.2,12.6)): lathe('hedge',a,0,c,[(.9,0),(1.0,.4),(.8,1.6),(.45,3.),(0,4.2)],9);csolid(a,c,.9,0,3)
-    for x,zz,ry,m in((-9.4,23.,.35,'mred'),(9.8,24.6,PI-.5,'mgreen'),(-12.6,38.,1.2,'velvb')): sleigh(x,zz,ry,m);c,s_=math.cos(ry),math.sin(ry);[horse(x+3.4*c+b*s_,zz-3.4*s_+b*c,ry-PI/2+PI/2) for b in(-.55,.55)]
+    for x,zz,ry,m in((-9.6,24.2,.35,'mred'),(9.9,25.4,PI-.5,'mgreen'),(-12.6,37.4,1.2,'velvb')): sleigh(x,zz,ry,m)
     # huśtawka: dwa kozły, belka i deska na sznurach (osobny przedmiot)
     hx_,hz_,hr=-6.7,35.6,.35;hc_,hs_=math.cos(hr),math.sin(hr);hp=lambda a,h_,b:A3(hx_+a*hc_+b*hs_,h_,hz_-a*hs_+b*hc_)
     for t in(-1,1):
@@ -162,7 +169,7 @@ def build():
         c=P0+D*1.25;osolid(c[0],c[2],1.25,.06,math.atan2(-D[2],D[0]),0,3)
     solid(-64,-46,120,128,0,5);solid(46,64,120,128,0,5);overthrow();box('stone',0,-.06,127.3,5.3,.085,.66,sub=.6);[(lamp(s*5.5,128.5,0,2.8,3.0),csolid(s*5.5,128.5,.12,0,3)) for s in(-1,1)];mark('tally',-2.60,1.55,127.,PI/2);mark('tally2',-3.2,1.75,127.495,0)
     # za bramą: droga i samochód
-    poly('cobble',(0,.01,0),X,-Zz,sbox(-4,-150,4,-127.6),q=.4);poly('ground',(0,0,0),X,-Zz,sbox(-46,-150,46,-127.6).difference(sbox(-4,-150,4,-127.6)),q=.3);floor(-10,10,127,147,0,3,'gravel');solid(-9,-6,127,150,0,4);solid(6,9,127,150,0,4);solid(-9,9,143.5,146,0,4);car(1.2,138.2,PI/2+.06);tree(-6.4,134.,0,12,411,.34,3,near=1);tree(7.2,141.,0,13,412,.34,3,near=1)
+    poly('cobble',(0,.01,0),X,-Zz,sbox(-4,-150,4,-127.6),q=.4);poly('ground',(0,0,0),X,-Zz,sbox(-46,-150,46,-127.6).difference(sbox(-4,-150,4,-127.6)),q=.3);floor(-10,10,127,147,0,3,'gravel');solid(-9,-6,127,150,0,4);solid(6,9,127,150,0,4);solid(-9,9,143.5,146,0,4);tree(-6.4,134.,0,12,411,.34,3,near=1);tree(7.2,141.,0,13,412,.34,3,near=1)
     box('wood',5.2,.9,129.4,1.3,.85,.05,-.35);box('wood',5.2,0,129.4,.09,1.0,.09,-.35);mark('sign',5.2,1.3,129.45,-.35)
     forest(0,40,92,124,210,seed=5,skip=lambda x,zz:zz>124 and abs(x)<13);[spruce((-1)**i*(13+q.random()*22),131+q.random()*24,11+6*q.random(),9000+i) for i in range(26)];[spruce(-12+i*2.2,150+q.random()*6,12+5*q.random(),9100+i) for i in range(12)];[spruce(s*(25+i*4.6+2.2*q.random()),-15-9*q.random()-(i%3)*5,17+8*q.random()+(i%2)*3,9300+i+(s>0)*50) for s in(-1,1) for i in range(12)];[spruce(s*(52+7*q.random()),20+i*7.5,15+7*q.random(),9400+i+(s>0)*50) for s in(-1,1) for i in range(5)];z.chunks=[-90,-52,-20];[flame(*z.marks['head%d'%k][:3],9.) for k in ()]
     ivywall((-22,1.6,ZF),X,6.,8.5,700,1,51,s=.16);ivywall((14.2,1.6,ZF),X,7.,6.,500,1,52,s=.16);ivywall((-41.4,.2,9.),X,9.,6.,500,1,53,s=.16);ivywall((-3.72,.02,127.50),X,1.05,3.3,430,1,54,s=.052,bias=1.5);ivywall((-2.70,.02,127.50),-Zz,1.0,2.8,240,1,56,s=.05,bias=1.9);ivywall((2.72,.02,127.50),X,1.0,1.5,130,1,57,s=.05);ivywall((3.8,0.,127.32),X,5.,2.7,520,1,55,s=.062,bias=.9);ivywall((-9.8,0.,127.32),X,6.,2.7,620,1,58,s=.062,bias=.9)

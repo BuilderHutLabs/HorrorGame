@@ -67,7 +67,7 @@ def build():
     z.box=[x0,G,z0,x1,C,z1];z.cam=[0,G+2.2,-15.0];probes(*b,(G+.9,G+3.,G+7.),2.4);mark('ball',0,G,-17.75);mark('throne',x1-1.6,G+.32,-17.75)
     # ---- przedsionek i szatnia ----
     c=(-9.4,9.4,-8.9,-6.6);h=4.3
-    room(*c,G,h,dict(s=[op(0,2.2,2.6,d=.02,nocas=1)],n=[op(0,2.6,4.0,arch=1,d=.65)]),wall_='panel',low='panel',hd=0,fl='checker',ceil='stucco',base='wood',corn='wood',cs=.7,wood='wood',door_cas='gold',kind='stone')
+    room(*c,G,h,dict(s=[op(0,2.2,2.6,d=.02,nocas=1)],n=[op(0,2.6,4.0,arch=1,d=.65)]),wall_='panel',low='panel',hd=0,fl='checker',ceil='stucco',base='wood',corn='wood',cs=.7,wood='wood',door_cas='gold',kind='stone');poly('checker',(0,G,0),X,-Zz,sbox(-1.1,6.30,1.1,6.6),uvo=(0,0),q=.8)
     for s in(-1,1):
         for zz in(-8.72,-6.78):
             box('wood',s*5.4,G+1.75,zz,6.0,.10,.10);put('brass',tube_mesh([(s*5.4-3.,G+1.68,zz*.0+(-8.5 if zz<-7.7 else -7.0)),(s*5.4+3.,G+1.68,-8.5 if zz<-7.7 else -7.0)],.018,5))

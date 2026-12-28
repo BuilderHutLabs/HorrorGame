@@ -139,6 +139,33 @@ def turon():
     HO=A(0,1.95,.62);h,j=m_turon();parts.append(w(xf(h,None,HO),'head'));parts.append(w(xf(j,None,HO+A(0,-.165,.055)),'jaw'))
     from maski import OCZY
     for g in(1,-1): parts.append(w(lathe([(0,.0190),(.0095,.0165),(.0165,.0095),(.0190,0),(.0165,-.0095),(.0095,-.0165),(0,-.0190)],10,('plain',1.),Cc('#ff8a30',.02),at=tuple(HO+A(*OCZY)*A(g,1,1))),'head'))   # żar
+    # przepaska na oczach, jak w ciuciubabce: napięta na kościach, z tyłu węzeł; przesiąkła tam, gdzie były oczy
+    from scipy.spatial import ConvexHull
+    al_=.27;e2=A(0,math.sin(al_),math.cos(al_));nn_=A(0,math.cos(al_),-math.sin(al_));O_=A(0,.005,-.04);hp=h.P-HO;E3=hp[h.T];kr_=np.concatenate([E3[:,[0,1]],E3[:,[1,2]],E3[:,[2,0]]]);KF,KW=132,13;fi=np.linspace(0,2*PI,KF,endpoint=False);fe=math.atan2(OCZY[0],float((A(*OCZY)-O_)@e2));ve=float((A(*OCZY)-O_)@nn_)
+    odl=np.abs(np.arctan2(np.sin(fi),np.cos(fi)));polw=np.interp(odl,[0,.22,fe,1.15,2.2,PI],[.024,.034,.055,.050,.036,.026]);sr_=np.interp(odl,[0,fe,1.2,PI],[.004,ve,.004,-.006]);VV=np.linspace(-1,1,KW);G_=np.zeros((KW,KF,3));RR=np.zeros((KW,KF));LV=np.linspace(-.085,.085,35);TB_=[]
+    for v0 in LV:   # przekrój łba na tej wysokości i jego otoczka
+        s0=(kr_[:,0]-O_)@nn_-v0;s1=(kr_[:,1]-O_)@nn_-v0;m_=s0*s1<0;t_=(s0/(s0-s1))[m_][:,None];q_=kr_[m_,0]*(1-t_)+kr_[m_,1]*t_-O_;xy=np.stack([q_[:,0],q_@e2],1);H_=xy[ConvexHull(xy).vertices];r_=[]
+        for f in fi:
+            d_=np.array([math.sin(f),math.cos(f)]);b_=0.
+            for i in range(len(H_)):
+                p0,p1=H_[i],H_[(i+1)%len(H_)];M_=np.array([[d_[0],p0[0]-p1[0]],[d_[1],p0[1]-p1[1]]]);D_=np.linalg.det(M_)
+                if abs(D_)<1e-12: continue
+                t0_=(p0[0]*M_[1,1]-p0[1]*M_[0,1])/D_;u0_=(d_[0]*p0[1]-d_[1]*p0[0])/D_
+                if t0_>0 and -1e-9<=u0_<=1+1e-9: b_=max(b_,t0_)
+            r_.append(b_)
+        TB_.append(r_)
+    TB_=np.array(TB_);zw=np.random.default_rng(3);gu=zw.random(8)*6
+    for j,v in enumerate(VV):
+        for i,f in enumerate(fi):
+            hv=sr_[i]+v*polw[i]*(1+.05*math.sin(9*f+2*v));r=float(np.interp(hv,LV,TB_[:,i]))+.0045+.0030*math.sin(5.2*v+2.*f+gu[0])*math.sin(3*f+gu[1])+.0022*math.sin(11*v+7*f*.5+gu[2])-.0025*abs(v)**4;RR[j,i]=r;G_[j,i]=O_+nn_*hv+(A(1,0,0)*math.sin(f)+e2*math.cos(f))*r
+    for _ in range(2): G_[:,:]=G_*.6+.2*(np.roll(G_,1,1)+np.roll(G_,-1,1))
+    pa=sheet(G_,lambda v_,u:uvc('cloth',u*2.2,v_*.7+.1),Cc('#5c1511',.90),True);cc=pa.C.copy();dl=np.stack([np.linalg.norm(pa.P-A(OCZY[0]*g*1.32,OCZY[1]+.002,OCZY[2]+.052),axis=1) for g in(1,-1)],1).min(1);k=np.clip((.050-dl)/.030,0,1)[:,None];cc[:,:3]*=1-.86*k**.8;cc[:,:3]*=(.62+.55*zw.random((KW,KF)).ravel()[:,None]*.5+.18*np.sin(np.tile(fi,KW)*13+np.repeat(VV,KF)*4)[:,None]);cc[:,3]=np.where(dl<.0215,np.interp(dl,[0,.012,.0215],[.030,.044,.088]),.90);pa.C=np.clip(cc,0,1);zwrot(pa);cen=pa.P.mean(0)
+    if np.sum(pa.N*(pa.P-cen))<0: pa.N=-pa.N;pa.T=pa.T[:,::-1];pa.uv=pa.uv[:,::-1]
+    print('przepaska: oczy',round(fe,2),round(ve,3),'promień przy oku',RR[KW//2,int(fe/(2*PI)*KF)].round(3));two(xf(pa,None,HO),'head')
+    for g,l_,sk in((1,.52,0),(1,.37,1)):   # węzeł na skroni i dwa postrzępione końce
+        f=1.95;b0=O_+nn_*(-.004-.010*sk)+(A(1,0,0)*math.sin(f)+e2*math.cos(f))*(float(np.interp(0,LV,TB_[:,int(f/(2*PI)*KF)]))+.012);n=12;pr=np.array([b0+A(.018*math.sin(2.2*k_/11+sk)+.030*min(1,k_/3),-l_*k_/11-.0*k_,-.020*(k_/11)+.022*sk*(k_/11)+.010*math.sin(k_*.9+sk*2)) for k_ in range(n)]);tw=np.array([(math.cos(.6*math.sin(k_*.55+sk*2)+.9),0,math.sin(.6*math.sin(k_*.55+sk*2)+.9)) for k_ in range(n)]);we=np.interp(np.linspace(0,1,n),[0,.12,.5,1],[.010,.020,.027,.022])*(.86+.28*zw.random(n));wl=np.interp(np.linspace(0,1,n),[0,.12,.5,1],[.010,.020,.026,.018])*(.86+.28*zw.random(n));we[-1]*=.25;wl[-1]*=.8
+        two(xf(sheet(np.stack([pr-tw*wl[:,None],pr+np.cross(tw,(0,1,0))*.004,pr+tw*we[:,None]],1),lambda v_,u:uvc('cloth',v_*.9,u*.6+.2),Cc('#5c1511',.9),sway=np.linspace(0,1,n)**1.3*1.6),None,HO),'head')
+    f=1.95;b0=O_+(A(1,0,0)*math.sin(f)+e2*math.cos(f))*(float(np.interp(0,LV,TB_[:,int(f/(2*PI)*KF)]))+.012);parts.append(w(xf(S().ell((0,0,0),(.017,.022,.020),'#4a100d',sym=False).cap((-.004,.016,-.010),(.006,-.018,.012),.012,.011,'#5c1511',.006,sym=False).mesh((-.04,-.04,-.04),(.04,.04,.04),.0055,130,'cloth',6.,.9),rot((0,0,1),.3),b0+HO),'head'))
     # rogi: karby u nasady, jasny środek, czarny czubek
     H0=[(.085,.120,-.07),(.19,.175,-.10),(.32,.21,-.10),(.44,.29,-.06),(.51,.42,.0),(.51,.56,.06),(.46,.67,.10)];rr=[.054,.051,.045,.038,.029,.018,.004];t0=np.linspace(0,1,7);t=np.linspace(0,1,42)
     from scipy.interpolate import CubicSpline

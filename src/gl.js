@@ -4,9 +4,10 @@ import {run,uparcie} from './pliki.js';
 export const MOON=new THREE.Vector3(-.52,.74,.42).normalize();
 const V3=THREE.Vector3,val=v=>({value:v});
 export const Q={etc:false,aniso:4,nrm:true,spec:true,shadow:true,cube:128};
-const blank=(()=>{const t=new THREE.DataTexture(new Uint8Array([90,84,78,255]),1,1);t.needsUpdate=true;return t;})(),flat=(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,180,255]),1,1);t.needsUpdate=true;return t;})();
+export const plaska=(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,180,255]),1,1);t.needsUpdate=true;return t;})();
+const blank=(()=>{const t=new THREE.DataTexture(new Uint8Array([90,84,78,255]),1,1);t.needsUpdate=true;return t;})(),flat=plaska;
 const noCube=new THREE.CubeTexture();
-export const U={uT:val(0),uC:val(new V3(0,-99,0)),uR:val(0),uDay:val(0),uL:val(new V3(0,-99,0)),uLC:val(new V3()),uLR:val(10),uMoon:val(new V3(.60,.80,1.14).multiplyScalar(5.5)),uSky:val(new V3(.40,.62,1.).multiplyScalar(13)),uCan:val(new V3(1.,.675,.375).multiplyScalar(.60)),uMist:val(new THREE.Vector4(.03,.042,.058,0)),uPud:val(1),uAmb:val(new V3(.034,.047,.070)),uFogN:val(new THREE.Vector4(.012,.018,.028,.012)),uFogT:val(new THREE.Vector4(.05,.028,.012,.004)),uFogH:val(0),tNoise:val(null),tSh:val(null),uShM:val(new THREE.Matrix4()),uShOn:val(0),tRf:val(null),uRf:val(new THREE.Vector4(0,0,1,1)),uEdge:val(1),uDark:val(0),uSnow:val(0),uShake:val(0)};
+export const U={uT:val(0),uC:val(new V3(0,-99,0)),uR:val(0),uDay:val(0),uL:val(new V3(0,-99,0)),uLC:val(new V3()),uLR:val(10),uMoon:val(new V3(.60,.80,1.14).multiplyScalar(5.5)),uSky:val(new V3(.40,.62,1.).multiplyScalar(13)),uCan:val(new V3(1.,.675,.375).multiplyScalar(.60)),uMist:val(new THREE.Vector4(.03,.042,.058,0)),uPud:val(1),uAmb:val(new V3(.034,.047,.070)),uFogN:val(new THREE.Vector4(.012,.018,.028,.012)),uFogT:val(new THREE.Vector4(.05,.028,.012,.004)),uFogH:val(0),tNoise:val(null),tSh:val(null),uShM:val(new THREE.Matrix4()),uShOn:val(0),tRf:val(null),uRf:val(new THREE.Vector4(0,0,1,1)),uEdge:val(1),uDark:val(0),uSnow:val(0),uShake:val(0),uHr:val(new THREE.Vector4(0,-99,0,0))};
 // szum powtarzalny 128x128 (r: chmury, g: drobny, b: komórki)
 (()=>{const n=128,d=new Uint8Array(n*n*4),rnd=(s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9E3779B9|0)>>>0)/4294967296)(7);const lat=k=>{const g=new Float32Array(k*k);for(let i=0;i<k*k;i++)g[i]=rnd();return(x,y)=>{x*=k/n;y*=k/n;const i=x|0,j=y|0;let f=x-i,h=y-j;f=f*f*(3-2*f);h=h*h*(3-2*h);const a=(p,q)=>g[(q%k)*k+p%k];return(a(i,j)*(1-f)+a(i+1,j)*f)*(1-h)+(a(i,j+1)*(1-f)+a(i+1,j+1)*f)*h;};};
  const L=[4,8,16,32,64].map(lat),M=[16,32,64].map(lat);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let s=0,a=.5;for(const f of L){s+=a*f(x,y);a*=.55;}let t=0;a=.5;for(const f of M){t+=a*f(x,y);a*=.6;}const i=(y*n+x)*4;d[i]=Math.min(255,s*268);d[i+1]=Math.min(255,t*262);d[i+2]=rnd()*255;d[i+3]=255;}
@@ -90,8 +91,8 @@ void main(){vec3 p=uLo+position*uSz,n=normal;
 export const LIGHT=/*glsl*/`
 uniform sampler2D tSh;uniform mat4 uShM;uniform float uShOn;
 float shadow(vec3 w,float nl){if(uShOn<.5)return 1.;vec4 p=uShM*vec4(w,1.);if(p.w<=.05)return 1.;vec3 q=p.xyz/p.w*.5+.5;if(q.x<.01||q.y<.01||q.x>.99||q.y>.99)return 1.;float z=p.w,b=.035+.05*(1.-nl)+z*.008;vec2 s=1./vec2(textureSize(tSh,0));vec2 u=q.xy/s-.5,f=fract(u);u=(floor(u)+.5)*s;
- vec4 d=vec4(textureLod(tSh,u,0.).r,textureLod(tSh,u+vec2(s.x,0),0.).r,textureLod(tSh,u+vec2(0,s.y),0.).r,textureLod(tSh,u+s,0.).r);const float n=.06,fa=14.;d=n*fa/(fa-d*(fa-n));vec4 c=step(vec4(z-b),d);float v=mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y);float e=max(abs(q.x-.5),abs(q.y-.5));return mix(v,1.,smoothstep(.42,.49,e));}
-vec3 lantern(vec3 w,vec3 n,vec3 N,vec3 V,vec3 alb,float ro,float me){vec3 ld=uL-w;float d2=dot(ld,ld);if(d2>uLR*uLR)return vec3(0);vec3 l=ld*inversesqrt(max(d2,1e-6));float nl=dot(n,l),g=dot(N,l);if(nl<=0.)return vec3(0);float at=1./(d2+.45);float q=1.-d2/(uLR*uLR);at*=q*q*smoothstep(-.05,.15,g);
+ vec4 d=vec4(textureLod(tSh,u,0.).r,textureLod(tSh,u+vec2(s.x,0),0.).r,textureLod(tSh,u+vec2(0,s.y),0.).r,textureLod(tSh,u+s,0.).r);const float n=.10,fa=14.;d=n*fa/(fa-d*(fa-n));vec4 c=step(vec4(z-b),d);float v=mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y);float e=max(abs(q.x-.5),abs(q.y-.5));return mix(v,1.,smoothstep(.42,.49,e));}
+vec3 lantern(vec3 w,vec3 n,vec3 N,vec3 V,vec3 alb,float ro,float me){vec3 ld=uL-w;float d2=dot(ld,ld);if(d2>uLR*uLR)return vec3(0);vec3 l=ld*inversesqrt(max(d2,1e-6));float nl=dot(n,l),g=dot(N,l);if(nl<=0.)return vec3(0);float at=1.14/(d2+1.2);float q=1.-d2/(uLR*uLR);at*=q*q*smoothstep(-.05,.15,g);
  vec3 h=nz(l+V);float nh=max(dot(n,h),0.),nv=max(dot(n,V),.05),a=max(ro*ro,.02),a2=a*a,dn=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*dn*dn),G=.25/((nl*(1.-a*.5)+a*.5)*(nv*(1.-a*.5)+a*.5));vec3 F0=mix(vec3(.04),alb,me);vec3 F=F0+(1.-F0)*f5(dot(h,V));
  return uLC*at*nl*(alb*(1.-me)/3.1416+min(D*G,8.)*F)*3.1416*shadow(w,g);}`;
 // Postać w TERAZ. Goście: to, co zostało z ludzi po stu latach – zbutwiałe ubrania, popękane maski, pusto w środku.
@@ -104,7 +105,9 @@ float gn(vec2 p){return texture(tNoise,p).r;}float l3(vec3 a){return dot(a,vec3(
 // x: ile zostało (ujemne = dziura), y: brzeg dziury, z: maska
 vec3 zjedz(bool mk){vec3 o=vO;float a=gn(o.xy*1.15+o.z*vec2(.8,.5)+uZ),b=texture(tNoise,o.zy*vec2(3.3,2.7)+o.x*1.9+uZ).g,z;
  if(mk){float sg=uZ>.5?1.:-1.;vec2 e=vec2(o.x*sg-uOk.x,o.y-uOk.y)/uOk.w;z=length((e-vec2(.036,-.062))*vec2(1.,.72))-.030-(b-.5)*.050-(a-.5)*.03;z=min(z*9.,length((e-vec2(-.052,.082))*vec2(.8,1.))*9.-.10-(b-.5)*.5);}
- else{z=(.640-a*.72-b*.34)*(vX.y>.02?1.35:1.);if(vX.y>.12){float r=texture(tNoise,vec2(atan(o.x,o.z+.02)*.95+uZ,o.y*.10)).g,q=texture(tNoise,vec2(atan(o.x,o.z+.02)*3.1,o.y*.21+uZ)).r;z=min(z,(o.y-.02-.62*pow(clamp(r*1.25-.10,0.,1.),2.2)-.16*q)*1.6);}}
+ else{z=(.640-a*.72-b*.34)*(vX.y>.02?1.35:1.);if(vX.y>.12){float r=texture(tNoise,vec2(atan(o.x,o.z+.02)*.95+uZ,o.y*.10)).g,q=texture(tNoise,vec2(atan(o.x,o.z+.02)*3.1,o.y*.21+uZ)).r;z=min(z,(o.y-.02-.62*pow(clamp(r*1.25-.10,0.,1.),2.2)-.16*q)*1.6);}
+  // nogawki i rękawy są cienkie: dziura nie może połknąć całej nogi
+  else if(vX.y<.03)z=max(z,mix(.055,-.5,smoothstep(.72,1.,o.y)));}
  // zjawia się i znika strzępami, nie kropkami
  float w=uSha.x*1.5-(a*.8+b*.42);z=min(z,w);return vec3(z,smoothstep(0.,mk?.10:.085,z),mk?1.:0.);}
 void zgnilizna(inout vec3 alb,inout float ro,inout float me,bool mk,vec3 z){vec3 o=vO;float l=dot(alb,vec3(.3,.6,.1)),a=gn(o.xy*2.3+o.z*1.1+uZ),b=texture(tNoise,o.zy*7.1+o.x*5.3).g;

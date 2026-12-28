@@ -52,25 +52,51 @@ def teatrzyk(x,y,z,ry):
     p=at(.10,y+.90,.03);put('bark',lathe_mesh([(0,-.15),(.05,-.13),(.066,-.04),(.06,.06),(.035,.14),(0,.155)],10),*p,ry=ry,rz=PI/2);q=at(-.10,y+.89,.05);put('wood',lathe_mesh([(0,-.07),(.02,-.065),(.034,0),(.03,.05),(0,.065)],8),*q,ry=ry,rz=PI/2-.25)
     for t in(-1,1): put('trim',tube_mesh([at(-.075,y+.915,.05+t*.02),at(-.06,y+.96,.05+t*.045),at(-.085,y+1.0,.05+t*.04)],.008,5,r1=.002))
     osolid(x,z,.68,.27,ry,y,y+2.1)
+M('lalt',('lalt_n','#d6d0c4'),('lalt','#fff8ee'),1.,.10,.35);M('porc',('trim_n','#b8b0a2'),('trim','#efe0d2'),1.,.10,.30)
+def glowka(hair,at=(0,0,0),n=44,m=34):
+    """porcelanowa główka: kula z oczodołami, nosem, policzkami i brodą; twarz to malunek rzutowany z przodu; at = środek głowy"""
+    th=np.linspace(.0,PI,m);fi=np.linspace(-PI,PI,n+1);T,F=np.meshgrid(th,fi,indexing='ij');x=np.sin(T)*np.sin(F);y=np.cos(T);z=np.sin(T)*np.cos(F);X_=x*.0665*(1-.10*np.clip(-y,0,1)**2);Y_=y*.0790;Z_=z*np.where(z>0,.0640,.0700)
+    g=lambda a,b,sa,sb:np.exp(-((X_-a)/sa)**2-((Y_-b)/sb)**2);fr=np.clip(z,0,1)**.5
+    dz_=fr*(.0105*g(0,-.0075,.0062,.0115)+.0035*g(0,.006,.0050,.016)-.0040*(g(.0245,.0085,.0135,.0085)+g(-.0245,.0085,.0135,.0085))+.0032*(g(.031,-.020,.017,.016)+g(-.031,-.020,.017,.016))+.0040*g(0,-.0345,.0105,.0055)+.0050*g(0,-.058,.017,.011)+.0016*g(0,.036,.030,.016));Z_=Z_+dz_
+    P=np.stack([X_,Y_,Z_],-1).reshape(-1,3);I=[]
+    for j in range(m-1):
+        for i in range(n):
+            a=j*(n+1)+i;I+=[(a,a+n+1,a+1),(a+1,a+n+1,a+n+2)]
+    I=np.array(I);c=np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]);bad=(c*P[I].mean(1)).sum(1)<0;I[bad]=I[bad][:,::-1];c[bad]*=-1;N=np.zeros_like(P);[np.add.at(N,I[:,k],c) for k in range(3)]
+    for j in range(m): a=j*(n+1);q=N[a]+N[a+n];N[a]=N[a+n]=q
+    N=nz(N);A=np.array(at);Q=np.stack([P[:,0]/.150+.5,P[:,1]/.170+.5],1);fz=P[I][:,:,2].min(1)>.004;ok=np.abs(c).sum(1)>1e-12;zw=lambda m_,P_,N_,U_,J:(lambda u,v:add(m_,P_[u]+A,N_[u],U_[u],v.reshape(-1,3)))(*np.unique(J,return_inverse=True));zw('lalt',P,N,Q,I[fz&ok]);zw('porc',P,N,P[:,:2]*4,I[~fz&ok])
+    # włosy: czepiec z grzywką nad czołem i loki po bokach
+    h=1.075+.018*np.sin(F*23)+.010*np.sin(T*31+F*5);H_=np.stack([X_*h*1.02,Y_*h,(z*.0690)*h-.002],-1).reshape(-1,3);yy=P[I][:,:,1].min(1);zz=P[I][:,:,2].max(1);xx=np.abs(P[I][:,:,0]).max(1);k=(yy>.040+.010*np.cos(P[I][:,:,0].mean(1)*150))|(zz<.012)|((xx>.0575)&(yy>-.03));k&=~((yy<-.052)&(zz>-.01));cn=np.cross(H_[I[:,1]]-H_[I[:,0]],H_[I[:,2]]-H_[I[:,0]]);Nh=np.zeros_like(H_);[np.add.at(Nh,I[:,q],cn) for q in range(3)];zw(hair,H_,nz(Nh),H_[:,:2]*5,I[k&ok])
+    # grzywka: pasemka od ciemienia na czoło
+    for i_ in range(13):
+        u=(i_-6)/6;xa=.0500*u;yb=.0365+.0035*math.sin(i_*2.3)-.010*u*u;pts=[]
+        for w in np.linspace(0,1,9):
+            yy=.0770*(1-w)+yb*w if w<1 else yb;rx_=max(0,1-(yy/.0820)**2)**.5;xx_=xa*(.35+.65*w);zz_=.0700*max(0,rx_*rx_-(xx_/.0690)**2)**.5;pts.append((A[0]+xx_*1.05,A[1]+yy*1.055,A[2]+zz_*1.075+.001))
+        put(hair,tube_mesh(pts,.0062,7,.0030))
+    for t in(-1,1):
+        for(b,r0,l_,q0) in((.012,.0125,.088,0.),(-.016,.0115,.098,1.4),(-.040,.0110,.092,2.6)):
+            pts=[(A[0]+t*(.0640+.010*u+.0055*math.cos(u*21+q0)),A[1]+.024-l_*u,A[2]+b+.0055*math.sin(u*21+q0)) for u in np.linspace(0,1,20)];put(hair,tube_mesh(pts,r0,8,r0*.45))
 def lalka(i,x,y,z,ry,cl,hair):
     """porcelanowa lalka; głowa to osobny obiekt lal<i>"""
     U,N,at=fr3(x,z,ry);lathe(cl,x,y,z,[(.125,0),(.13,.015),(.085,.10),(.050,.19),(.046,.215),(.030,.235),(0,.24)],14);lathe('trim',x,y+.205,z,[(.052,0),(.062,.008),(.040,.028),(.02,.034)],12)
     for t in(-1,1):
         put('trim',tube_mesh([at(t*.040,y+.035,.07),at(t*.048,y+.030,.18),at(t*.050,y-.04,.215),at(t*.050,y-.13,.222)],.017,6));put('ink',lathe_mesh([(.021,-.030),(.024,-.01),(.018,.012),(0,.014)],8),*at(t*.050,y-.135,.232),s=(1,1,1.6),ry=ry);put(cl,tube_mesh([at(t*.040,y+.195,.0),at(t*.082,y+.15,.03),at(t*.075,y+.095,.085)],.022,6,.016));put('trim',lathe_mesh([(0,-.014),(.014,0),(0,.014)],6),*at(t*.070,y+.088,.098))
     with obj('lal%d'%i,x,y+.232,z,ry):
-        S=[(.066*math.sin(t),.075-.074*math.cos(t)) for t in np.linspace(0,PI,11)];lathe('trim',0,-.012,0,[(.022,0),(.020,.03)],8);put('trim',lathe_mesh(S,18,70),0,0,0,s=(.96,1.05,.98))
-        P,Nn,Q,I=lathe_mesh([(.0735*math.sin(t),.079-.079*math.cos(t)) for t in np.linspace(.34,PI,12)],20,70);k=(P[I][:,:,2].max(1)<.022)|(P[I][:,:,1].min(1)>.112);put(hair,(P,Nn,Q,I[k]),0,0,0)
-        for t in(-1,1):
-            put('ink',lathe_mesh([(0,-.0085),(.0085,0),(0,.0085)],8,70),t*.0235,.080,.0585,s=(1,1.15,.6));put('toy_n1',lathe_mesh([(.011,0),(0,.003)],8),t*.038,.056,.0465,rx=PI/2,ry=t*.62);put(hair,tube_mesh([(t*.066,.09,-.01),(t*.080,.03,.0),(t*.070,-.04,.012)],.020,7,.008))
-        put('toy',lathe_mesh([(0,-.005),(.009,0),(0,.005)],8,70),0,.042,.0625,s=(1,.8,.5));[put('velvet',lathe_mesh([(0,-.022),(.018,-.012),(.018,.012),(0,.022)],7),t*.022,.152,-.012,rz=PI/2+t*.3,s=(1,1,.5)) for t in(-1,1)]
+        lathe('porc',0,-.012,0,[(.022,0),(.019,.022)],12);glowka(hair,(0,.075,0));[put('velvet',lathe_mesh([(0,-.022),(.018,-.012),(.018,.012),(0,.022)],10),t*.022,.162,-.004,rz=PI/2+t*.3,s=(1,1,.5)) for t in(-1,1)]
 def krzeselko(x,y,z,ry,m='trim'):
     U,N,at=fr3(x,z,ry);bx=lambda a,h0,b,w,h,d,mm=m:box(mm,*at(a,y+h0,b),w,h,d,ry)
     [bx(a*.14,0,b*.13,.026,.30 if b>0 else .66,.026) for a in(-1,1) for b in(-1,1)];bx(0,.29,0,.33,.022,.31,'toy_n1');bx(0,.60,-.13,.31,.07,.02);bx(0,.46,-.13,.29,.04,.016);osolid(x,z,.17,.17,ry,y,y+.6)
 def tube(side,bx,p,y,H,name=None,era=3):
-    """rura głosowa: pion przy ścianie, gwizdek i lejek"""
-    O,N=onwall(side,bx,p,y,.06);put('brass',tube_mesh([O+Y*1.45,O+Y*(H-.05)],.026,8),era=era);[lathe('brass',*(O+Y*h),[(.026,0),(.036,.01),(.036,.03),(.026,.04)],8,era) for h in(1.6,2.4,3.2)]
-    T=flora(O+Y*1.47,O+Y*1.36,O+Y*1.34+N*.02,O+Y*1.36+N*.12,8);put('brass',tube_mesh(T,.026,8,.03),era=era);S=np.cross(Y,N);f=lathe_mesh([(.028,0),(.032,.03),(.055,.07),(.075,.085),(.078,.09),(.05,.075),(.02,.03),(0,.02)],14);Pp,Nn,Q,I=f;R=np.stack([S,N,-Y]);Pp=Pp[:, [0,2,1]];Pp=np.stack([f[0][:,0],f[0][:,1],f[0][:,2]],1);R=np.stack([S,N*.9+Y*.35,-np.cross(S,N*.9+Y*.35)]);R=nz(R);add('brass',T[-1]+Pp@R,nz(Nn@R),Q,I,era)
-    if name: v=T[-1]+N*.1;mark(name,v[0],v[1],v[2],math.atan2(N[0],N[2]))
+    """rura głosowa: pion przy ścianie, łagodne kolano i toczony kielich z wywiniętym brzegiem"""
+    O,N=onwall(side,bx,p,y,.075);R_=.030;c0=1.62;rb=.15
+    L=[O+Y*(H-.05),O+Y*(c0+.35),O+Y*c0]+[O+Y*(c0-rb*math.sin(t))+N*rb*(1-math.cos(t)) for t in np.linspace(.12,1.32,14)];put('brass',tube_mesh(L,R_,20),era=era)
+    for h in(1.72,2.45,3.2,H-.25): lathe('brass',*(O+Y*h),[(R_,-.030),(R_+.010,-.026),(R_+.012,0),(R_+.010,.026),(R_,.030)],20,era);box('brass',*(O+Y*(h-.012)-N*.045),.12 if abs(N[0])<.5 else .05,.024,.05 if abs(N[0])<.5 else .12,era=era)
+    d=nz(L[-1]-L[-2]);S=nz(np.cross(Y,d));B=np.cross(S,d);pr=[(.0305,-.012),(.036,-.010),(.038,.0),(.036,.010),(.031,.014),(.032,.030),(.036,.055),(.044,.080),(.057,.103),(.073,.118),(.088,.126),(.094,.128),(.0975,.1255),(.0985,.121),(.0975,.1165),(.092,.1155)]
+    ins=[(.092,.1262),(.080,.1195),(.064,.109),(.050,.091),(.040,.066),(.030,.030),(.016,.012),(0,.010)]
+    f=lathe_mesh(pr,40,70);M_=np.stack([S,d,B]);add('brass',L[-1]+f[0]@M_,nz(f[1]@M_),f[2],f[3] if np.linalg.det(M_)>0 else f[3][:,::-1],era)
+    g=lathe_mesh(ins,40,70);nn=-nz(g[1]@M_);gI=g[3][:,::-1] if np.linalg.det(M_)>0 else g[3];g0=g[0]@M_;ge=g[0][:,1]>.062   # lathe_mesh zawsze patrzy na zewnątrz, tu widać środek
+    add('brass',L[-1]+g0,nn,g[2],gI[ge[gI].all(1)],era);add('ink',L[-1]+g0,nn,g[2],gI[~ge[gI].all(1)],era)
+    if name: v=L[-1]+d*.12;mark(name,v[0],v[1],v[2],math.atan2(N[0],N[2]))
 def childbed(x,z,y,ry=0,cl='velvb'):
     c,s=math.cos(ry),math.sin(ry);at=lambda a,b:(x+a*c+b*s,z-a*s+b*c);bx=lambda m,a,h0,b,w,h,d,**k:box(m,*[at(a,b)[0],y+h0,at(a,b)[1]],w,h,d,ry,**k)
     bx('trim',0,0,-.92,1.12,1.35,.07);bx('trim',0,0,.92,1.12,.85,.07);[bx('trim',t*.54,.28,0,.05,.22,1.8) for t in(-1,1)];bx('trim',0,.36,0,1.02,.14,1.78,era=3);bx(cl,0,.50,.2,1.04,.10,1.36,era=2);bx('trim',0,.50,-.66,.7,.13,.36,era=2);bx(cl,0,.49,.25,1.0,.05,1.2,era=1)
@@ -93,6 +119,7 @@ def build():
     with obj('bujak',19.9,Yy,7.4,-2.4): prop('Rockingchair_01',0,0,0,0,1.,3,'#7d766b')
     osolid(19.9,7.4,.35,.45,-2.4,Yy,Yy+1.)
     for i,(a,c,rr,cl,hr) in enumerate(((11.55,6.62,.42,'toy_n1','hair1'),(12.75,8.02,-2.45,'toy_n2','hair2'),(11.15,7.62,1.75,'velvb','hair3'),(12.86,6.80,-1.0,'velvet','hair1'))): krzeselko(a,Yy,c,rr);lalka(i,a,Yy+.312,c,rr,cl,hr)
+    krzeselko(11.86,Yy,8.20,PI-.10);mark('puste',11.86,Yy+.312,8.20,PI-.10)
     teatrzyk(20.95,Yy,3.95,-PI/2);mark('teatr',20.7,Yy+1.2,3.95,-PI/2)
     prop('dutch_ship_large_01',19.6,Yy+1.155,8.45,PI,.030,3,'#8a8175');box('wood',19.6,Yy+1.02,8.55,1.3,.05,.4);[box('wood',19.6+d,Yy+1.07,8.45,.035,.055,.13) for d in(-.22,.16)];[box('wood',19.6+d,Yy+.80,8.68,.07,.22,.13) for d in(-.5,.5)];prop('chess_set',12.35,Yy,5.4,.5,1.,3,'#8a8175')
     

@@ -1,9 +1,9 @@
 # zapis materiałów i tekstur rekwizytów
 import json,os,sys,ast,numpy as np
-sys.path.insert(0,'/home/user/ostatki/tools')
+sys.path.insert(0,'/home/user/noce/tools')
 import etc
 from PIL import Image
-O='/home/user/ostatki/assets/t/'
+O='/home/user/noce/assets/t/'
 SR=['/home/user/w/m/','/tmp/claude-0/s/997879121388/scratchpad/as/m/']
 def proptex(n,i,sz=512):
     f=f'p_{n}_{i}'
@@ -22,7 +22,7 @@ def proptex(n,i,sz=512):
     Image.fromarray((nr*255).astype('u1')).save(O+f+'.jpg',quality=80,subsampling=0);print(f,b//1000,flush=True)
 HERO={'gothic_statue','GothicBed_01','horse_statue_01','ArmChair_01','Sofa_01','GothicCabinet_01','vintage_grandfather_clock_01'}
 def write(RT):
-    fn='/home/user/ostatki/assets/mats.json';J=json.load(open(fn)) if os.path.exists(fn) else {}
+    fn='/home/user/noce/assets/mats.json';J=json.load(open(fn)) if os.path.exists(fn) else {}
     J.update(RT);json.dump(J,open(fn,'w'),separators=(',',':'))
     for k in RT:
         if k.startswith('p_'): b=RT[k]['n']['t'][2:];n,i=b.rsplit('_',1);proptex(n,int(i),1024 if n in HERO else 512)

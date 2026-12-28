@@ -29,7 +29,7 @@ def katalog(x,y,z):
 def build():
     z=zone('lib',1024,22);H=10.6;b=(-21.3,-10.,-1.2,8.8);x0,x1,z0,z1=b
     W=[win(p,1.7,7.6,.9,1,.7,ny=9) for p in(-13.1,-18.2)]
-    room(*b,G,H,dict(s=W,e=[op(4.,1.9,3.5,d=.3)],w=[op(5.7,1.5,3.0,d=.7,nocas=1)],n=[op(-12.2,1.2,2.6,d=.3)]),wall_='panel',low='panel',hd=0,fl='herr',ceil='panel',base='wood',corn='wood',wood='wood',door_cas='wood',broken=.4)
+    room(*b,G,H,dict(s=W,e=[op(4.,1.9,3.5,d=.3),op(4.,1.5,3.,y=U_-G,d=.3,nocas=1)],w=[op(5.7,1.5,3.0,d=.7,nocas=1)],n=[op(-12.2,1.2,2.6,d=.3)]),wall_='panel',low='panel',hd=0,fl='herr',ceil='panel',base='wood',corn='wood',wood='wood',door_cas='wood',broken=.4)
     for o in W: drapes('s',b,o,'velvg',G)
     # kasetony
     for i in range(4):
@@ -72,7 +72,12 @@ def build():
     def row(side,y,h,lst,d=.36,**k):
         for p,w in lst: O,N=onwall(side,b,p,y,d/2+.02);bookcase(O[0],O[2],y,w,h,math.atan2(N[0],N[2]),d,'wood',**k)
     lo=ge-G-.42;up=G+H-ge-.95
-    row('n',G,lo,[(-19.6,2.9),(-16.4,2.9),(-14.05,1.6)]);row('w',G,lo,[(.5,2.8),(3.3,2.6),(7.7,1.9)]);row('e',G,lo,[(.4,2.9),(6.9,3.2)]);row('n',ge,up-1.2,[(-19.6,2.9),(-16.4,2.9),(-13.4,2.8)],corn=True);row('w',ge,up-1.2,[(.5,2.8),(3.5,2.9),(6.7,3.)]);row('e',ge,up-1.2,[(.6,3.),(3.8,2.9),(7.,3.)])
+    row('n',G,lo,[(-19.6,2.9),(-16.4,2.9),(-14.05,1.6)]);row('w',G,lo,[(.5,2.8),(3.3,2.6),(7.7,1.9)]);row('e',G,lo,[(.4,2.9),(6.9,3.2)]);row('n',ge,up-1.2,[(-19.6,2.9),(-16.4,2.9),(-13.4,2.8)],corn=True);row('w',ge,up-1.2,[(.5,2.8),(3.5,2.9),(6.7,3.)]);row('e',ge,up-1.2,[(.6,3.),(7.,3.)])
+    O_,U2_,_l=basis('e',*b,G);casing('wood',O_,U2_,Y,4.-z0,U_-G,1.5,3.)
+    for i_ in range(3): box('wood',x1-.15-.14*(3-i_)-.02,ge+.2*i_,4.,.28*(3-i_)+.04,.2,1.62,sub=.6);box('runner',x1-.15-.14*(3-i_)-.02,ge+.2*i_+.2,4.,.28*(3-i_)+.05,.006,.9,sub=.6)
+    floor(x1-.45,x1+.1,3.19,4.81,U_);ramp(x1-1.02,x1-.45,3.19,4.81,ge,U_,1)
+    # przejście na galerię jest węższe niż drzwi na dole: bez tych brzegów wchodziło się w mur
+    for z_ in((3.0,3.25),(4.75,5.0)): solid(x1-.02,x1+.32,*z_,ge,ge+3.7)
     # ruchomy regał-drzwi (oddzielny obiekt)
     with obj('regal',x0+.2,G,5.7,PI/2): bookcase(0,0,0,1.62,3.1,0,.38,'wood',sol=False,first=.3,empty=0);box('wood',0,0,-.205,1.62,3.1,.014,faces='z')
     for p in cur().parts:
@@ -98,7 +103,7 @@ def build():
     c=(-21.3,-10.,-8.8,-1.8);K=5.2;W2=[win(p,1.5,3.0,1.0,1,.6) for p in(-13.4,-18.)]
     room(*c,G,K,dict(s=[op(-12.2,1.2,2.6,d=.3)],n=W2,w=[win(-5.3,1.5,3.0,1.0,1,.6)]),wall_='damr',low='panel',hd=1.1,fl='herr',ceil='stucco',corn='wood',base='wood',door_cas='wood',wood='wood',cs=.9,crest=False)
     for o in W2: drapes('n',c,o,'velvg',G)
-    table(-15.6,-5.4,G,2.4,1.1,.8,'wood');prop('ArmChair_01',-15.6,G,-6.5,0,1.1,3,'#402d24',sol=(.4,.4,1.));candelabra(-14.8,G+.8,-5.5,.45,3,.13,I=1.3);prop('book_encyclopedia_set_01',-16.6,G+.8,-5.2,2.7,1.,3,'#8a8175');box('trim',-15.7,G+.80,-5.35,.42,.006,.30,.2);mark('desk',-15.7,G+.82,-5.3)
+    table(-15.6,-5.4,G,2.4,1.1,.8,'wood');prop('ArmChair_01',-15.6,G,-6.5,0,1.1,3,'#402d24',sol=(.4,.4,1.));candelabra(-14.8,G+.8,-5.5,.45,3,.13,I=1.3);prop('book_encyclopedia_set_01',-16.38,G+.8,-5.25,2.7,1.,3,'#8a8175');box('trim',-15.7,G+.80,-5.35,.42,.006,.30,.2);mark('desk',-15.7,G+.82,-5.3)
     fireplace('e',c,-5.3,G,1.6,1.3,'mgreen');painting('e',c,-5.3,G+2.78,1.5,2.1,'paint1',(.25,.04,.5,.4055),fw=.14);prop('vintage_grandfather_clock_01',-19.2,G,-2.05,PI,1.1,3,'#7d766b',sol=(.3,.25,2.2));zegarek(-10.25,G+1.38,-5.3,-PI/2,1.3,3,'orzech')
     for p,w in((-16.4,2.4),): O,N=onwall('s',c,p,G,.2);bookcase(O[0],O[2],G,w,3.4,PI,.36,'wood')
     prop('GothicCabinet_01',-20.85,G,-7.9,PI/2,.95,3,'#7a7368',sol=(.86,.42,2.2));prop('kite_shield',-21.24,G+2.6,-3.0,PI/2,1.4,3,'#7a7368');chandelier(-15.6,G+3.1,-5.2,.62,((1.,8),),2,1.2,.9);rect('rug',(-17.8,G+.012,-3.2),X,-Zz,4.4,4.4,uvs=4.4,lit='V',occ=0)

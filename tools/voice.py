@@ -4,7 +4,7 @@ from snd import *
 import pyworld as pw,subprocess,wave,multiprocessing as mp
 TT='/tmp/claude-0/s/997879121388/scratchpad/tts/vits-piper-pl_PL-%s-medium/pl_PL-%s-medium.onnx';RAW=W+'snd/raw/';os.makedirs(RAW,exist_ok=True)
 # kto: (model, tempo, noise, noisew, f0×, zakres×, formanty×, szept, filtr dolny/górny)
-P={'zosia':('gosia',1.08,.75,.9,1.42,1.28,1.20,.03,(170,9000)),'hel':('gosia',1.24,.6,.8,1.34,.92,1.17,.22,(190,7000)),'hrabia':('darkman',1.20,.62,.8,.86,1.18,.93,.0,(60,8000)),'auto':('mc_speech',1.05,.4,.5,1.,.8,1.,0,(250,3400)),
+P={'zosia':('gosia',1.08,.75,.9,1.42,1.28,1.20,.03,(170,9000)),'hel':('gosia',1.24,.6,.8,1.34,.92,1.17,.22,(190,7000)),'hrabia':('darkman',1.20,.62,.8,.86,1.18,.93,.0,(60,8000)),'auto':('mc_speech',1.05,.4,.5,1.,.8,1.,0,(250,3400)),'tur':('gosia',1.34,.7,.9,.60,1.05,.74,.30,(55,6500)),
 'stork':('mc_speech',1.15,.6,.8,.92,1.,.97,.05,(80,7000)),'goat':('darkman',1.02,.75,.9,.98,1.3,1.02,.05,(80,7000)),'bear':('darkman',1.15,.6,.8,.74,1.,.86,.02,(50,6000)),'crow':('mc_speech',1.2,.6,.8,.84,1.,.92,.18,(80,6500)),'moon':('mc_speech',1.2,.6,.8,1.02,.9,1.02,.08,(80,7000)),'cat':('gosia',1.12,.6,.8,.95,1.15,1.0,.30,(120,8000)),'fox':('darkman',1.12,.6,.8,1.08,1.,1.04,.06,(80,7000)),'owl':('gosia',1.12,.55,.8,.86,.95,.95,.06,(100,7500)),'peacock':('gosia',1.1,.7,.9,1.06,1.4,.98,.0,(110,9000)),'swan':('gosia',1.22,.6,.8,1.05,.9,1.02,.20,(130,8000)),'butterfly':('gosia',1.05,.75,.9,1.50,1.3,1.22,.03,(190,9000)),'death':('mc_speech',1.32,.5,.7,.72,.85,.88,.34,(50,6000))}
 def raw(jobs):
     """jobs: [(plik, model, tempo, ns, nw, tekst)] przez API pipera w osobnym interpreterze"""
@@ -36,11 +36,11 @@ def trim(x,th=.012,pre=.04,post=.18):
     a=np.abs(x).max(1);m=a.max();i=np.where(a>m*th)[0];return x[max(0,i[0]-int(pre*SR)):i[-1]+int(post*SR)]
 def one(j):
     k,w,t,p=j;m,ls,ns,nw,f0x,rng,fm,br,(lo,hi)=P[w];x=trim(world(p,f0x,rng,fm,br));x=flt(x,lo,hi)
-    if w=='hrabia': x=pk(pk(x,140,3,.8),2600,2.5,1.)
+    if w in('hrabia','tur'): x=pk(pk(x,140,3,.8),2600,2.5,1.)
     if w in('zosia','butterfly'): x=pk(x,3400,2.5,.9)
     x=comp(nm(x),.30,3.,.004,.12);x=x*(.13/max(1e-5,rms(x[np.abs(x).max(1)>.02])));x=lim(x,.93);q=W+f'snd/v_{k}.mp3';mp3(fade(x,.006,.05),q,56);return k,q,len(x)/SR
 def lines():
-    o=subprocess.run(['node','--input-type=module','-e',"import {T} from '/home/user/ostatki/src/text.js';console.log(JSON.stringify(T))"],capture_output=True,text=True,check=True).stdout;T=json.loads(o);L=[]
+    o=subprocess.run(['node','--input-type=module','-e',"import {T} from '/home/user/noce/src/text.js';console.log(JSON.stringify(T))"],capture_output=True,text=True,check=True).stdout;T=json.loads(o);L=[]
     for k,(w,t) in T.items():
         if '{' in t:
             for i,s in enumerate('mt'): L.append((f'{k}_{s}',w,re.sub(r'\{([^|}]*)\|([^}]*)\}',lambda m:m[1+i],t)))
@@ -55,7 +55,7 @@ def voices():
     with mp.Pool(4) as pool: R_=pool.map(one,J,chunksize=4)
     H={};b=b''
     for k,q,d in R_: D=open(q,'rb').read();H[k]=[len(b),len(D),round(d,2)];b+=D
-    o='/home/user/ostatki/assets/s/voice';open(o+'.mp3','wb').write(b);open(o+'.json','w').write(json.dumps(H,separators=(',',':'),ensure_ascii=False)+'\n');print('głosy',len(R_),'%.0f s'%sum(r[2] for r in R_),len(b)>>10,'kB')
+    o='/home/user/noce/assets/s/voice';open(o+'.mp3','wb').write(b);open(o+'.json','w').write(json.dumps(H,separators=(',',':'),ensure_ascii=False)+'\n');print('głosy',len(R_),'%.0f s'%sum(r[2] for r in R_),len(b)>>10,'kB')
 GW=['Proszę państwa, jeszcze jeden walc.','Cóż za noc, doprawdy, cóż za noc.','Podobno na wsi spadł śnieg.','A pani mąż? Nie widziałem go od wieków.','Kieliszek wina? Bardzo proszę.','Która to godzina? Ach, wciąż ta sama.','Hrabia jest dziś w znakomitym humorze.','Ta mała tańczy najładniej ze wszystkich.','Nie, nie wybieramy się jeszcze do domu.','Słyszała pani tę historię o lekarzu?','Orkiestra przyjechała aż z Wiednia.','Proszę spojrzeć na zegar. Jak ładnie stoi.']
 def extra():
     J=[(RAW+f'gw{i}_{v}.wav',v,1.1,.8,.9,t) for i,t in enumerate(GW) for v in('gosia','darkman','mc_speech')];S=['Idź do domu.','Śpij.','Nie patrz.','Zostań z nami.','Zgaś.'];J+=[(RAW+f'sz{i}_{v}.wav',v,1.35,.7,.9,t) for i,t in enumerate(S) for v in('gosia','mc_speech')];J+=[(RAW+'mm.wav','gosia',2.6,.4,.5,'Mmmm mmmm mmmm.'),(RAW+'aa.wav','gosia',2.8,.3,.3,'Naaa naaa naaa.')];raw(J);r=np.random.default_rng(4);o=[]

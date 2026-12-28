@@ -2,7 +2,7 @@
 import numpy as np, json, math, gzip, os, sys, struct, zapis
 from scipy.spatial import cKDTree
 import fast_simplification as fs
-PI=math.pi;D='/home/user/w/src/mpfb/mpfb2-master/src/mpfb/data/';OUT='/home/user/ostatki/assets/c/';os.makedirs(OUT,exist_ok=True);CA='/home/user/w/c/'
+PI=math.pi;D='/home/user/w/src/mpfb/mpfb2-master/src/mpfb/data/';OUT='/home/user/noce/assets/c/';os.makedirs(OUT,exist_ok=True);CA='/home/user/w/c/'
 A=lambda *v:np.array(v,float)
 def nz(v): v=np.asarray(v,float);return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 def rot(ax,a): x,y,z=nz(ax);c,s=math.cos(a),math.sin(a);t=1-c;return np.array([[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]])
