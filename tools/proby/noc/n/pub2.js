@@ -1,0 +1,5 @@
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const zle=new Set();p.on('response',r=>{if(r.status()>=400)zle.add(r.status()+' '+r.url().replace(/.*:\d+\//,''));});p.on('requestfailed',r=>zle.add('F '+r.url().replace(/.*:\d+\//,'')));
+await ev(async()=>{G.god=true;G.noise=()=>{};for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}});
+const L_=[['u1','taj',-41,-3.4,-5.7,.05],['u2','por',-28,1.6,5.7,1.57],['u3','cha',-50,1.6,2.9,1.45],['v1','cry',-61.5,-3.4,-1.5,1.57],['u5','tow',-13,7.6,-6.5,1.45],['u6','dining',14,1.6,6.8,0],['u7','kit',30.6,-2.6,-1.6,-2.6],['u8','nurs',14,7.6,1,0],['v2','lib',-15,1.6,2,1.57],['v3','hall',0,1.6,4,0]],M_=[['w1','mir',34.4,1.6,3,3.14],['w2','ora',43.2,1.6,5.7,-1.2],['w3','ball',0,1.6,-24,3.14],['w4','gar',5.25,0,-64.75,3.14],['w5','gar',0,.9,-97,3.1],['w6','front',0,0,30,0]];
+for(const[n,z,x,y,zz,yaw]of(process.env.CZ==='2'?M_:L_)){await ev(async([z,x,y,zz,yaw])=>{G.lamp.q=1;await G.place(x,y,zz,yaw,[z]);await B.lamp(true);for(let i=0;i<8;i++){await B.tick(3);await new Promise(r=>setTimeout(r,60));}},[z,x,y,zz,yaw]);console.log(n);}
+console.log('braki',[...zle].join('\n'));

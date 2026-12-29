@@ -65,8 +65,8 @@ const hak=(nr,L)=>{const W=640,H=420;return{w:1,h:H/W,s0:.8,g:ark(1,H/W,{wa:.020
  b:async()=>{const i=await papier('stary'),[c,x]=ply(W,H);x.drawImage(i,40,500,600,394,0,0,W,H);return T(c);}};};
 // ---------- mały kwit z futerału i kartka przy dźwigni ----------
 const swistek=(L,o={})=>{const W=o.W||720,H=o.H||560;return{w:1,h:H/W,s0:.85,g:ark(1,H/W,{wa:.018,wb:.012,ws:o.ws||2}),tr:o.tr??.005,e:[.62,.55,.40],bm:.003,
- a:async()=>{const[i]=await Promise.all([papier(o.p||'papier'),fo('90px Caveat','italic 500 60px Corm','700 40px Cinzel')]),[c,x]=ply(W,H);x.drawImage(i,20,o.oy||160,728,728*H/W,0,0,W,H);x.globalCompositeOperation='multiply';let y=o.y||150;for(const[t,s,q={}]of L){reka(x,t,q.x??W/2,y,s,{k:o.k||'#14182e',s:y|0,a:q.a??-.02,al:1,...q});y+=q.d||s*1.12;}return T(c);},
- b:async()=>{const i=await papier(o.p||'papier'),[c,x]=ply(W,H);x.drawImage(i,20,400,728,728*H/W,0,0,W,H);return T(c);}};};
+ a:async()=>{const[i]=await Promise.all([papier(o.p||'papier'),fo('90px Caveat','italic 500 60px Corm','700 40px Cinzel')]),[c,x]=ply(W,H);const oy=o.oy??160,sw=Math.min(728,(i.height-oy)*W/H);x.drawImage(i,20,oy,sw,sw*H/W,0,0,W,H);x.globalCompositeOperation='multiply';let y=o.y||150;for(const[t,s,q={}]of L){reka(x,t,q.x??W/2,y,s,{k:o.k||'#14182e',s:y|0,a:q.a??-.02,al:1,...q});y+=q.d||s*1.12;}return T(c);},
+ b:async()=>{const i=await papier(o.p||'papier'),[c,x]=ply(W,H);const oy=Math.min(400,Math.max(0,i.height-728*H/W)),sw=Math.min(728,(i.height-oy)*W/H);x.drawImage(i,20,oy,sw,sw*H/W,0,0,W,H);return T(c);}};};
 // ---------- plan domu narysowany kredkami ----------
 const plan=()=>{const W=1280,H=960;return{w:1,h:.75,g:ark(1,.75,{wa:.016,wb:.010,ws:7}),tr:.005,e:[.62,.55,.40],bm:.003,
  a:async()=>{const[i]=await Promise.all([papier('papier'),fo('90px Caveat')]),[c,x]=ply(W,H),r=los(19);x.save();x.translate(W/2,H/2);x.rotate(PI/2);x.drawImage(i,0,0,768,1024,-H/2,-W/2,H,W);x.restore();x.globalCompositeOperation='multiply';x.lineCap=x.lineJoin='round';
@@ -106,6 +106,8 @@ export const RZ={teatrzyk:()=>({w:1.21,h:1,a:'dek_a',b:'dek_b',g:ark(1.21,1,{t:.
  hakh:()=>hak(1,[['Wyd. do stołu.',76],['Miejsce 19.',76]]),hakb:()=>hak(2,[['Wzięła panienka.',84]]),
  futeral:()=>swistek([['Wydano:',64],['długą wskazówkę.',78],['Gabinet.',78,{d:120}],['Zawilski',58,{x:520,f:'Corm',i:'italic 500',k:'#2a1a12'}]],{y:140,k:'#2a1c14',p:'stary',ws:3}),
  dzwignia:()=>swistek([['Zamyka tylko',98],['jedno naraz.',98,{d:128}],['Słuchaj, skąd idzie.',80]],{y:170,ws:9}),
+ karnet:w=>swistek([['Karnet',120,{f:'Corm',i:'italic 500',d:112}],['1. Polonez',58,{x:210,k:'#4a3a2c'}],['17. Mazur: Zawilski',58,{x:285}],['18. Walc: Zawilski',58,{x:275}],['19. Ostatni:',58,{x:215,d:70}],[G(w,'zegarmistrzyni','zegarmistrz'),74,{k:'#5a1620',d:66}],[G(w,'Nie zdążyła.','Nie zdążył.'),62,{k:'#5a1620',d:128}],['Gdy orkiestra milknie,',50,{f:'Corm',i:'italic 500',k:'#4a3a2c',d:52,a:0}],['nikt się nie rusza.',50,{f:'Corm',i:'italic 500',k:'#4a3a2c',a:0}]],{W:620,H:890,y:130,oy:0,k:'#1c1a30',p:'stary',ws:4}),
+ filce:()=>swistek([['W nich mnie',96],['nie słyszy.',96,{d:130}],['1921',84,{x:520}]],{y:190,ws:6}),
  kucharka:w=>zesz(['Niedziela: żurek.','Poniedziałek: karp.','Wtorek: pączki.',G(w,'Zegarmistrzyni je','Zegarmistrz je')+' zawsze to samo i zawsze się dziwi, skąd wiemy.'],{s:72,d:80,g:.35,k:'#33261c',ws:3}),
  maska:br('maska',.19,.25,{snd:'silk',snd2:'silk',trz:null,y0:-.5,nap:wMasce('Pasuje.')}),swieca:br('swiec',.05,.17,{snd:'silk',snd2:'silk',trz:null}),ogl33:()=>ogloszenie('I tak pojedziesz.'),
- kprac:br('klucz0',.17,.27),khel:br('klucz1',.17,.27),kbib:br('klucz2',.17,.27),lalka:br('lalz',.34,.46,{snd:'silk',snd2:'silk',trz:null,y0:-.5,stan:1}),wsk:br('hand1',.30,1.30,{r3:[0,0,.0]})};
+ kprac:br('klucz0',.17,.27),khel:br('klucz1',.17,.27),kbib:br('klucz2',.17,.27),klis:br('klucz3',.17,.27),buty:br('buty',.34,.34,{snd:'silk',snd2:'silk',trz:null,y0:-.6}),lalka:br('lalz',.34,.46,{snd:'silk',snd2:'silk',trz:null,y0:-.5,stan:1}),wsk:br('hand1',.30,1.30,{r3:[0,0,.0]})};

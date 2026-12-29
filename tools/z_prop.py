@@ -35,7 +35,7 @@ def pol_walizki(g):
     if g==0: pquad('wal',A3(-.225,.004,.470),A3(.997,.07,0)*.155,A3(-.07,.997,0)*.10,Zz,(3/5,3/4,4/5,1),1,2,3)
     rect('podsz',(-w,lo,z0),X,Y,2*w,hi-lo);rect('podsz',(w,lo,z1),-X,Y,2*w,hi-lo);rect('podsz',(-w,lo,z1),-Zz,Y,z1-z0,hi-lo);rect('podsz',(w,lo,z0),Zz,Y,z1-z0,hi-lo)
 def klucz(k):
-    """duży klucz: ucho w zerze, trzon w dół; ucho mówi, skąd jest: 0 koło zębate, 1 gwiazda, 2 księżyc"""
+    """duży klucz: ucho w zerze, trzon w dół; ucho mówi, skąd jest: 0 koło zębate, 1 gwiazda, 2 księżyc, 3 liść"""
     put('klm',tube_mesh([(0,-.026,0),(0,-.160,0)],.0068,10));lathe('klm',0,-.034,0,[(.0068,-.008),(.0125,-.005),(.0125,.002),(.0085,.005),(.0068,.008)],14);lathe('klm',0,-.050,0,[(.0068,-.004),(.0105,-.002),(.0105,.002),(.0068,.004)],14);lathe('klm',0,-.160,0,[(0,-.006),(.0062,-.004),(.0068,0)],12)
     # pióro z wycięciami
     for a_,b_,c_,d_ in((.0,.010,-.156,-.112),(.010,.034,-.156,-.146),(.010,.040,-.140,-.128),(.010,.034,-.122,-.112),(.030,.038,-.154,-.150)): box('klm',(a_+b_)/2,c_,0,b_-a_,d_-c_,.0072,sub=.2)
@@ -47,6 +47,15 @@ def klucz(k):
         Q=[(.0205*math.sin(t),.0205*math.cos(t)+.004) for t in np.linspace(0,2*PI,33)[:-1]];S_=Polygon(P).difference(Polygon(Q));poly('klm',(0,0,.0042),X,Y,S_);poly('klm',(0,0,-.0042),-X,Y,af.scale(S_,-1,1,origin=(0,0)));put('klm',tube_mesh([(a,b,0) for a,b in P+P[:1]],.0042,6));put('klm',tube_mesh([(a,b,0) for a,b in Q+Q[:1]],.0040,6))
         for i in range(3): a_=i*2*PI/3+PI/3;put('klm',tube_mesh([(0,.004,0),(.021*math.sin(a_),.021*math.cos(a_)+.004,0)],.0032,8))
         put('klm',lathe_mesh([(0,-.0050),(.0062,-.0045),(.0062,.0045),(0,.0050)],14),0,.004,0,rx=PI/2)
+    elif k==3:
+        # liść bluszczu: trzy ostre klapy, nerwy i łodyżka przechodząca w trzon
+        o=[(0,-.026),(.012,-.022),(.030,-.026),(.044,-.010),(.034,.002),(.030,.010),(.032,.022),(.018,.026),(.010,.038),(0,.058)];o=o+[(-a,b_) for a,b_ in o[::-1][1:-1]];S_=Polygon(o).buffer(.0016).buffer(-.0016);Q_=[];ot=[]
+        for sg in(-1,1): t_=Polygon([(sg*.0050,-.012),(sg*.026,-.013),(sg*.030,-.006),(sg*.0050,.002)]);u_=Polygon([(sg*.0050,.010),(sg*.0195,.013),(sg*.0125,.022),(sg*.0050,.034)]);Q_+=[t_,u_]
+        for t_ in Q_: S_=S_.difference(t_)
+        poly('klm',(0,0,.0034),X,Y,S_);poly('klm',(0,0,-.0034),-X,Y,__import__('shapely.affinity',fromlist=['scale']).scale(S_,-1,1,origin=(0,0)))
+        put('klm',tube_mesh([(a,b_,0) for a,b_ in o+o[:1]],.0040,6))
+        for t_ in Q_: c_=list(t_.exterior.coords);put('klm',tube_mesh([(a,b_,0) for a,b_ in c_],.0028,6))
+        put('klm',tube_mesh([(0,-.030,0),(0,.052,0)],.0040,8,.0018))
     elif k==1:
         P=[((.041 if i%2==0 else .0175)*math.sin(i*PI/5),(.041 if i%2==0 else .0175)*math.cos(i*PI/5)+.006) for i in range(10)];Q=[(p[0]*.52,(p[1]-.006)*.52+.006) for p in P];S_=Polygon(P).difference(Polygon(Q))
         poly('klm',(0,0,.0036),X,Y,S_);poly('klm',(0,0,-.0036),-X,Y,__import__('shapely.affinity',fromlist=['scale']).scale(S_,-1,1,origin=(0,0)));put('klm',tube_mesh([(p[0],p[1],0) for p in P+P[:1]],.0042,6));put('klm',tube_mesh([(p[0],p[1],0) for p in Q+Q[:1]],.0032,6))
@@ -180,7 +189,7 @@ def build():
     # kieliszek do rzucania i jego kawałki
     with obj('kiel',0,0,0): lathe('szklo',0,0,0,[(0,.0),(.032,.001),(.033,.003),(.012,.007),(.0045,.014),(.0038,.040),(.0052,.062),(.0045,.078),(.012,.086),(.028,.100),(.0355,.122),(.0365,.146),(.0335,.172),(.0322,.172),(.0350,.146),(.0340,.123),(.027,.103),(.008,.090),(0,.088)],18)
     with obj('odl',0,0,0): poly('szklo',(0,0,0),X,Y,[(-.016,-.010),(.013,-.014),(.020,.004),(.002,.017)]);poly('szklo',(0,0,-.0012),-X,Y,[(-.020,.004),(-.013,-.014),(.016,-.010),(-.002,.017)][::1])
-    for k_ in range(3):
+    for k_ in range(4):
         with obj('klucz%d'%k_,0,0,0): klucz(k_)
     with obj('wald',0,0,0): pol_walizki(0)
     with obj('walg',0,0,0): pol_walizki(1)
@@ -255,5 +264,37 @@ def build():
         for i in range(84):
             t=qd.random()*2*PI;c,s_=math.cos(t),math.sin(t);r0=1.12+.42*qd.random();r1=.50+.62*qd.random();w=(qd.random()-.5)*.9;c1,s1=math.cos(t+w*.5),math.sin(t+w*.5);put('bark',tube_mesh([(.36*c*r0,.96+.61*s_*r0,-.10),(.36*c1*(r0+r1)*.5,.96+.61*s1*(r0+r1)*.5,.055+.05*qd.random()),(.36*c1*r1,.96+.61*s1*r1,.015+.05*qd.random())],.0062,4,.0022))
         td=qd.random(260)*2*PI;rd=1.02+.42*qd.random(260);Pd=np.stack([.37*np.cos(td)*rd,.96+.62*np.sin(td)*rd,.0+.05*qd.random(260)],1);Nd=np.stack([np.cos(td)*.5,np.sin(td)*.5,np.ones(260)],1);fluff('hedge',Pd,Nd,330,(.05,.13),.55,3,78)
+    # czapka błazna: zero w środku głowy, trzy rogi z dzwonkami; w galerii luster nosi ją odbicie
+    with obj('czapka',0,0,0):
+        pr=[(.128,-.075),(.134,-.055),(.137,-.02),(.134,.03),(.118,.075),(.088,.108),(.045,.128),(0,.134)]
+        for k in range(4): put('wst' if k%2 else 'velvg',lathe_mesh(pr,10,70,k*PI/2,(k+1)*PI/2))
+        for a_,m_,l_ in((-1.45,'wst',1.),(1.45,'velvg',1.),(PI,'velvet',.92)):
+            d_=A3(math.sin(a_),0,math.cos(a_));q_=[A3(0,.045,0)+d_*.055,A3(0,.150,0)+d_*.110*l_,A3(0,.200,0)+d_*.205*l_,A3(0,.165,0)+d_*.300*l_,A3(0,.070,0)+d_*.352*l_];t_=np.linspace(0,1,13);f_=np.array([sum(np.array(q_[i])*c_*u**i*(1-u)**(4-i) for i,c_ in enumerate((1,4,6,4,1))) for u in t_]);put(m_,tube_mesh(f_,.082,12,.018));e_=f_[-1]
+            put('klm',lathe_mesh([(.0001,.026),(.015,.022),(.025,.010),(.027,0),(.025,-.010),(.015,-.022),(.0001,-.026)],14),*(e_-Y*.018))
+        for i in range(12):   # ząbkowany kołnierz, na każdym zębie dzwoneczek
+            a_=i*PI/6;c,q_=math.cos(a_),math.sin(a_);c1,q1=math.cos(a_+PI/12),math.sin(a_+PI/12);c0,q0=math.cos(a_-PI/12),math.sin(a_-PI/12);pquad if False else None
+            T_=np.array([(.118*c0,-.205,.118*q0),(.118*c1,-.205,.118*q1),(.232*c,-.262,.232*q_)]);add('wst' if i%2 else 'velvg',T_,np.tile(nz(A3(c*.45,.9,q_*.45)),(3,1)),T_[:,[0,2]],np.array([(0,1,2)]));put('klm',lathe_mesh([(0,.012),(.0085,.008),(.012,0),(.0085,-.008),(0,-.012)],10),.236*c,-.272,.236*q_)
+        lathe('velvg',0,0,0,[(.098,-.150),(.112,-.175),(.122,-.208)],24)
+    # klapa do lodowni: kamienna rama w ziemi, a skrzydło osobno, zawias na -z
+    with obj('klapa',0,0,0):
+        for sg in(-1,1): box('stone',sg*.62,-.10,0,.24,.24,1.48,sub=.4);box('stone',0,-.10,sg*.62,1.0,.24,.24,sub=.4)
+        rect('black',(-.5,-.02,.5),X,-Zz,1.,1.,lit='V')
+        for sg in(-1,1): put('iron',tube_mesh([(sg*.30-.07,.142,-.53),(sg*.30+.07,.142,-.53)],.022,8))
+    with obj('klapd',0,0,0):
+        for i in range(5): box('plank',-.40+.2*i,0,.505,.192,.045,.99,sub=.5)
+        for sg in(-1,1):
+            box('iron',sg*.30,.045,.46,.065,.008,.90,sub=.4);put('iron',tube_mesh([(sg*.30-.05,.030,.0),(sg*.30+.05,.030,.0)],.019,8))
+            for q_ in(.14,.42,.70): put('iron',lathe_mesh([(.013,0),(.010,.006),(0,.009)],8),sg*.30,.053,q_)
+        box('iron',0,.045,.86,.13,.007,.07);put('iron',tube_mesh([(-.026,.052,.86),(-.026,.075,.86),(0,.084,.86),(.026,.075,.86),(.026,.052,.86)],.0075,7));put('iron',tube_mesh([(.062*math.cos(t),.064+.010*math.sin(t),.925+.062*math.sin(t)) for t in np.linspace(0,2*PI,22)],.0085,7))
+    # papierowa latarnia na kiju, którą Hrabia niesie ponad żywopłotami
+    with obj('latar',0,0,0):
+        put('wood',tube_mesh([(0,0,0),(.004,1.3,0),(0,2.72,0)],.017,8,.013));put('iron',tube_mesh([(0,2.70,0),(0,2.86,.02),(0,2.92,.11),(0,2.88,.20),(0,2.82,.215)],.0075,7,.005));put('gold',lathe_mesh([(0,.024),(.020,.012),(.024,0),(.020,-.012),(0,-.024)],10),0,2.735,0)
+        lathe('paper',0,2.40,.215,[(.055,0),(.130,.055),(.165,.150),(.165,.235),(.130,.330),(.055,.385)],16,2);lathe('ink',0,2.40,.215,[(.057,-.012),(.060,0),(.052,.012)],14);lathe('ink',0,2.785,.215,[(.057,-.012),(.060,0),(.030,.022),(0,.028)],14);put('ink',tube_mesh([(0,2.81,.215),(0,2.845,.215)],.004,5))
+    # filcowe buty na mróz: para, jeden trochę wysunięty; nosek na +z
+    with obj('buty',0,0,0):
+        for sg,dz_,ry_ in((-1,.0,.07),(1,.035,-.13)):
+            ms=[tube_mesh([(0,.055,-.045),(0,.16,-.042),(0,.27,-.052),(0,.335,-.056)],.054,16,.062)];P_,N_,U_,I_=lathe_mesh([(0,.0),(.050,.002),(.056,.018),(.055,.050),(.046,.082),(.026,.100),(0,.106)],22);P_=P_*A3(.92,1,2.35)+A3(0,0,.028);P_[:,1]*=np.where(P_[:,2]>.06,1-.42*np.clip((P_[:,2]-.06)/.10,0,1),1);ms.append((P_,nz(N_/A3(.92,1,2.35)),U_,I_));put('filc',merge(ms),sg*.078,.012,dz_,ry_)
+            ps=[(.0545*math.cos(t),.0,.139*math.sin(t)) for t in np.linspace(0,2*PI,30)];put('okl',tube_mesh([(a,.010,c+.028) for a,_,c in ps],.0085,7),sg*.078,0,dz_,ry_);lathe_=lathe_mesh([(.0625,-.012),(.0665,-.004),(.0665,.004),(.0600,.012),(.0525,.008),(.0500,-.03)],18);put('filc',lathe_,sg*.078+math.sin(ry_)*-.056,.347,dz_-.056*math.cos(ry_),ry_)
+            put('wst',tube_mesh([(sg*.078+.0600*math.cos(t)-.056*math.sin(ry_),.250+.004*math.sin(3*t),dz_-.049+.0600*math.sin(t)) for t in np.linspace(0,2*PI,26)],.0055,6))
     probes(-1,1,-1,1,(1.,),2.);z.box=[-1,-1,-1,1,1,1];z.cam=[0,0,0];return z
 if __name__=='__main__': build();finish(.3)

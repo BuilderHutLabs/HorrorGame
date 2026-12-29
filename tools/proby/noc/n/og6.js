@@ -1,0 +1,15 @@
+// altana: buty, powrót po lodzie z Hrabią i lodownia; TRYB: ucieka (biegnie łukiem), stoi (nie rusza się z altany po ciemku), prosto (idzie wprost na niego)
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const e=async f=>console.log(await ev(f));const TR=process.env.TRYB||'ucieka';
+await ev(async()=>{for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}
+ await G.place(0,0,-72.4,0,['gar']);for(let i=0;i<80&&!G.X.og.hr;i++){await B.tick(2);await new Promise(r=>setTimeout(r,60));}
+ B.idz=async v=>{const p=G.p;const s=v*2.35/30;const q={x:p.x-Math.sin(p.yaw)*s,y:p.y,z:p.z-Math.cos(p.yaw)*s};G.W.push(q,.38,G.W.ph);p.x=q.x;p.z=q.z;await B.tick(1);p.sp=v*2.35;};});
+await e(async()=>{G.lamp.q=1;await B.lamp(true);let n=0,nc=G.f.nc||0;while(G.p.z>-96.5&&n<900&&!G.dead){G.p.yaw=Math.atan2(G.p.x-0,G.p.z+98)-0;G.p.yaw=Math.atan2(-(0-G.p.x),-(-98-G.p.z));await B.idz(1);n++;}return'na wyspę '+(n/30).toFixed(1)+' s, y '+G.p.y.toFixed(2)+' lampa '+G.lamp.q.toFixed(2)+' '+G.lamp.up+' H '+JSON.stringify(G.X.og.stan());});
+await ev(async()=>{G.p.yaw=Math.atan2(-(0-G.p.x),-(-98-G.p.z));G.p.pitch=-.2;await B.tick(6);});await sh('bu1');
+await e(async()=>{G.lamp.up=false;await B.tick(10);const a=await B.use('Dolej nafty',{n:12,x:1.55,z:-97.3});const r=await B.use('Weź buty',{n:20,x:0,z:-98});await B.tick(30);return'nafta '+a+' buty '+r+' f.buty '+G.f.buty+' ręce '+!!(G.X.rz&&G.X.rz.on);});await sh('bu2');
+await e(async()=>{for(let i=0;i<40&&!(G.X.og.stan&&G.X.og.stan().st==='szuka');i++){document.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',key:'e'}));document.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyE',key:'e'}));for(const b of document.querySelectorAll('button'))if(/Odłóż|Zamknij|Dalej|Schowaj/.test(b.textContent)&&b.offsetParent)b.click();await B.tick(10);await new Promise(r=>setTimeout(r,30));}return'Hrabia '+JSON.stringify(G.X.og.stan())+' ekw '+JSON.stringify(G.f.eq);});
+await ev(async()=>{await B.tick(40);});await sh('bu3');
+await e(async()=>{return null;});
+console.log(await ev(async tr=>{const nc=G.f.nc||0;let n=0,mn=99,w=0;const o=G.X.og.hr.o.position;const cel=tr==='ucieka'?[[-13,-92],[-15,-84],[-6,-75.4],[4.6,-73.2]]:tr==='prosto'?[[0,-76],[4.6,-73.2]]:[];let i=0;G.lamp.q=Math.max(G.lamp.q,.6);if(cel.length)await B.lamp(true);
+ for(;n<30*22&&!G.dead&&(G.f.nc||0)===nc;n++){const d=Math.hypot(o.x-G.p.x,o.z-G.p.z);mn=Math.min(mn,d);if(i<cel.length){const[x,z]=cel[i];G.p.yaw=Math.atan2(-(x-G.p.x),-(z-G.p.z));if(Math.hypot(x-G.p.x,z-G.p.z)<.6)i++;else await B.idz(tr==='ucieka'?1.55:1);if(n===70)window.__s=1;}else{await B.tick(1);if(cel.length)break;}}
+ let r='';if(!G.dead&&cel.length){r=await B.use('Otwórz klapę',{n:14,x:4.6,z:-71.9});await B.tick(36);r+=await B.use('Zejdź na dół',{n:14,x:4.6,z:-71.9});for(let k=0;k<60&&G.W.cur!=='kit'&&!G.dead;k++){await B.tick(3);await new Promise(r=>setTimeout(r,40));}}
+ return tr+': '+(G.dead||(G.f.nc||0)!==nc?'ZŁAPANY':'cały')+' po '+(n/30).toFixed(0)+' s, najbliżej '+mn.toFixed(1)+', punkt '+i+' '+r+' sala '+G.W.cur+' H '+JSON.stringify(G.X.og.stan())+' '+(window.__err||'');},TR));await sh('bu4');

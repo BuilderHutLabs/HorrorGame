@@ -12,6 +12,8 @@ import {strachy} from './strachy.js';
 import {LOZKO,RURA,rura,STOL} from './izba.js';
 import {strych} from './strych.js';
 import {zachod} from './zachod.js';
+import {wschod} from './wschod.js';
+import {ogrod} from './ogrod.js';
 import {mis as mis_} from './mis.js';
 import {nafta} from './nafta.js';
 import {podlogi} from './podlogi.js';
@@ -24,8 +26,8 @@ const LALA=[[18.55,8.12,-2.75,Math.PI],[15.8,8.06,-2.4,Math.PI],[18.9,8.13,-2.5,
 const SWG=[-11.6,8.02,4.6],SZAFA=[-21.28,-3.93],sw=(a,b,c)=>[SZAFA[0]+c,1.6+b,SZAFA[1]-a];
 export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
  return async fresh=>{const f=G.f,lat=f.lat,E=X.eq,kiedy=(c,fn)=>bg(async()=>{await G.until(c);await fn();}),gdzie=()=>pokoj(p.x,p.y,p.z);
-  X.doors(['din','bed','cha'],{key:{tow:'kprac',nurs:'khel',lib:'kbib'},bolt:{nb:1,up:-1},kl:['ball','mir','kor','att']});Object.assign(W.D.front,{lock:2,kl:1,gra:1,open:0,to:0,nosol:0});
-  E.znak('tow',0,1);E.znak('nurs',1,-1);E.znak('lib',2,1);
+  X.doors(['din','bed','cha','mir','ora','gar','ves'],{key:{tow:'kprac',nurs:'khel',lib:'kbib',ball:'klis'},bolt:{nb:1,up:-1,kor:1},kl:['att']});Object.assign(W.D.front,{lock:2,kl:1,gra:1,open:0,to:0,nosol:0});
+  E.znak('tow',0,1);E.znak('nurs',1,-1);E.znak('lib',2,1);E.znak('ball',3,1);
   L.have=true;G.setFull(false);
   if(fresh){ui.veil(1,0);const q=f.gp||[STOL[0]+.55,1.6,STOL[1]+1,.5];await G.place(...q,['hall']);ui.veil(0,1.4);}else await W.need('hall');
   ui.play(1);G.quiet=0;X.stolik();iz.otworz(f.dzw||0);iz.rygiel();iz.obraz();iz.zycie();strych(X);S.music('groza',{vol:.24,fade:6});X.gotowe=1;
@@ -44,10 +46,10 @@ export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
    if(!f.tab)for(let i=0;i<7;i++){S.at('hoof',{x:-6+i*1.4,y:8,z:6.8},{vol:.55,rate:.78,ref:5,occ:0});if(i%3===1)S.at('bell',{x:-6+i*1.4,y:9,z:6.8},{vol:.18,rate:.7,ref:5,occ:0});await G.wait(.74);}};
   if(!f.bal1)bg(pierwszyRaz);else{G.quiet=0;}
   // ---------- Turoń ----------
-  const daleko=()=>{const D=droga([[A.blisko(p.x,p.z,p.y),0]],null,e=>e.l);let b='r2',m=0;for(const n in D)if(D[n]<9e8&&D[n]>m&&!'tuls'.includes(n[0])&&(W.D.por.open>.5||!'oae'.includes(n[0]))){m=D[n];b=n;}return b;};
+  const daleko=()=>{const D=droga([[A.blisko(p.x,p.z,p.y),0]],null,e=>e.l);let b='r2',m=0;for(const n in D)if(D[n]<9e8&&D[n]>m&&!'tuls'.includes(n[0])&&(W.D.por.open>.5||!'oae'.includes(n[0]))&&(n[0]!=='q'||!W.D.ball.lock)){m=D[n];b=n;}return b;};
   const tur=async n=>{const a=PKT[n],T=await A.spawn(a[0],a[1],a[2],null,{prac:0});T.na=n;return T;};
   const idz=(x,z,y,why,dl)=>{const T=A.turon;if(!T||T.hot||T.mode==='bite'||T.mode==='rwie')return;T.why=why;T.tx=x;T.tz=z;T.ty=y;T.srch=2;T.pk=0;T.F=null;T.L=[];T.mode='idzie';T.t=0;T.dl=dl;};
-  let tr=0;iz.poSmierci=()=>{tr=[24,16,12][lat];hz();X.nf.wstan();};X.pj.onkoniec=v=>{tr=v;};X.pj.start();bg(()=>G.until(dt=>{if(!f.tur||A.turon||X.pj.gon()||G.dead||G.falling||G.loading||G.wv)return false;if((tr-=dt)>0)return false;tr=6;bg(()=>tur(daleko()));return false;}));
+  let tr=0;iz.poSmierci=()=>{tr=[24,16,12][lat];hz();X.nf.wstan();};X.pj.onkoniec=v=>{tr=v;};X.pj.start();bg(()=>G.until(dt=>{if(!f.tur||A.turon||W.cur==='gar'||X.pj.gon()||G.dead||G.falling||G.loading||G.wv)return false;if((tr-=dt)>0)return false;tr=6;bg(()=>tur(daleko()));return false;}));
   // ---------- Hrabia: przychodzi do światła. Rusza się, kiedy nikt na niego nie patrzy; zgaszonej lampy nie widzi ----------
   let h=null,lt=0,cd=10,ak=0,nw=0,wy=0,mis=0;const T0=[16,9.5,7.5][lat],hz=()=>{ak=0;lt=0;cd=10;if(h){h.do=0;h.k=0;h.a.vis=false;if(G.hr===h)G.hr=null;}};
   const wolnoHr=()=>f.bal1&&L.up&&L.r>2&&!G.full&&!G.wv&&!G.dead&&!G.hid&&!G.camF&&G.lockMove<=0&&!iz.wPrac()&&!f.ucz&&!mis&&!(A.turon&&(A.turon.hot||A.turon.nd<9));
@@ -62,12 +64,12 @@ export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
     // krok w stronę światła, dopóki nikt nie patrzy
     if(!wid){nw-=dt;if(nw<0){nw=[1.5,1.05,.85][lat];const s=Math.min(d-.9,1.7),v={x:o.x+(p.x-o.x)/d*s,y:o.y,z:o.z+(p.z-o.z)/d*s};W.push(v,.3,2);const g=W.ground(v.x,v.z,o.y,2,.6,1);if(g>-50)o.set(v.x,g,v.z);S.at('silk',{x:o.x,y:o.y+.6,z:o.z},{vol:.8,ref:3,occ:0,rate:.75+.1*R()});}}else nw=Math.max(nw,.45);
     if(d<1.25){G.fearMin=0;G.caught('count',h.a);if(!G.dead)hz();}return false;});});
-  bg(()=>G.until(()=>{if(!ak&&!f.ucz&&G.fearMin>0&&!G.wv&&!bs)G.fearMin=0;return false;}));let bs=0;
+  bg(()=>G.until(()=>{if(!ak&&!f.ucz&&G.fearMin>0&&!G.wv&&!bs&&!X.str)G.fearMin=0;return false;}));let bs=0;
   // ---------- ciche zdarzenia: każde raz ----------
   // niesiona lalka: ktoś odtacza za graczem piłkę
   if(!f.pil)kiedy(()=>f.lal&&!f.lal2&&W.cur==='hall'&&p.y>7&&p.x>7&&!G.wv&&!G.dead&&!ak&&!A.turon?.hot,async()=>{f.pil=1;const s=p.z<1?1:-1,z=cl(p.z+s*6.2,-4.6,8.2);S.at('kroki1',{x:8.4,y:8,z},{vol:.5,ref:3,occ:0});await G.wait(.5);await st.pilka(8.35,7.6,z);});
   // po kluczu z konika w sieni stoi ktoś, kogo światło nie zatrzymuje, i zostaje na całą noc
-  X.ms=mis_(X,{gdzie,miejsce,zajety:()=>ak>0,blok:v=>{mis=v;},cd:0});X.nf=nafta(X);
+  X.ms=mis_(X,{gdzie:()=>{const r=gdzie();return r==='ball'?'':r;},miejsce,zajety:()=>ak>0,blok:v=>{mis=v;},cd:0});X.nf=nafta(X);
   // ---------- kuchnia: tablica z kluczami ----------
   const pierwszy=async()=>{const dz=()=>W.Z.kit?.objs.dz5;let t=0;for(let i=0;i<3;i++)bg(async()=>{await G.wait(i*.55);S.at('dzwonek',{x:28.2,y:-1,z:-5.4},{vol:1,ref:5,occ:0,rate:.92});});bg(()=>G.until(dt=>{t+=dt;const o=dz();if(o)o.rotation.z=.6*Math.exp(-t*.5)*Math.sin(t*17);return t>6;}));
    await G.wait(2.8);G.shock=Math.max(G.shock,.2);for(let i=0;i<5;i++){S.at('hoof',{x:p.x-9+i*1.3,y:p.y+4.6,z:p.z+2},{vol:.9,rate:.72,ref:6,occ:0});await G.wait(.62);}
@@ -84,7 +86,7 @@ export const noc=X=>{const{G,W,A,L,p,H,PI,cl,sst,bg}=X,iz=X.iz,st=strachy(X);
   if(!f.prac)kiedy(()=>iz.wPrac(),async()=>{f.prac=1;G.check(...LOZKO);X.odnow('hall');X.odnow('tow');X.zapis();S.play('cue_odkryc',{vol:.35});});
   // kryjówki, które należą do sali, i kieliszki: brzęk szkła odciąga Turonia
   const kryj=(Z,L)=>{Z.J.extra.push(...L);X.zap(()=>{for(const e of L){const i=Z.J.extra.indexOf(e);if(i>=0)Z.J.extra.splice(i,1);}});},szklo=(id,x,y,z)=>{if(f.kie?.[id])return;const u=X.rz.put(x,y,z);u.cb0=()=>{(f.kie=f.kie||{})[id]=1;X.zapis();};};
-  zachod(X,{szklo,idz,tr:v=>{if(!A.turon)tr=Math.min(tr,v);}});
+  zachod(X,{szklo,idz,tr:v=>{if(!A.turon)tr=Math.min(tr,v);}});X.ws=wschod(X,{szklo,kryj,idz,tr:v=>{if(!A.turon)tr=Math.min(tr,v);}});X.og=ogrod(X,{szklo,idz,hz,tr:v=>{if(!A.turon)tr=v;}});
   // ---------- jadalnia: miejsce dziewiętnaste ----------
   X.przy('dining',Z=>{X.kartka('wizytowka',19.62,2.408,3.66,{a:[G.who],w:.15,h:.10,rx:-.35,ry:1.35,l:'Obejrzyj karteczkę',r:1.6,cos:.93,wg:1.8,blysk:{s:.8}});
    // pod obrusem można się schować: widać same nogi

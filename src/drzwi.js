@@ -7,7 +7,7 @@ const H=Math.hypot,rnd=Math.random;
 export const strona=(d,x,z)=>(d.ax==='x'?x-d.x:z-d.zz)<0?-1:1;
 // pokój dokładniej niż strefa: kredens, sypialnia i gabinet mają własne drzwi
 export const pokoj=(x,y,z)=>{const n=zoneAt(x,y+.4,z);return n==='dining'?z<-.9?'kredens':n:n==='nurs'?z<-.9?'sypialnia':n:n==='lib'?z<-1.5?'gabinet':n:n==='tow'?y>12?'strych':n:n;};
-export const LACZY={din:['hall','dining'],pan:['dining','kredens'],stair:['kredens','kit'],nurs:['hall','nurs'],bed:['hall','sypialnia'],nb:['nurs','sypialnia'],lib:['hall','lib'],up:['hall','lib'],stu:['lib','gabinet'],tow:['hall','tow'],front:['hall','front'],mir:['dining','mir'],kor:['kit','ora'],por:['lib','por'],cha:['por','cha'],cry:['cha','cry']};
+export const LACZY={din:['hall','dining'],pan:['dining','kredens'],stair:['kredens','kit'],nurs:['hall','nurs'],bed:['hall','sypialnia'],nb:['nurs','sypialnia'],lib:['hall','lib'],up:['hall','lib'],stu:['lib','gabinet'],tow:['hall','tow'],front:['hall','front'],mir:['dining','mir'],ora:['mir','ora'],ball:['hall','ball'],gar:['ball','gar'],kor:['kit','ora'],por:['lib','por'],cha:['por','cha'],cry:['cha','cry']};
 const MUR=4.6,CHOD={bieg:{o:2.3,z:5,n:8,nz:9},normal:{o:1,z:1.15,n:5,nz:4},cicho:{o:.62,z:.62,n:1.5,nz:1.2}};
 export class Drzwi{
  constructor(G){this.G=G;this.prz={};this.st={};}

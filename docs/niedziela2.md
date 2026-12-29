@@ -69,12 +69,27 @@ Zapis: ciągły (przedmioty, drzwi, ostatnie spokojne miejsce), także przy wyj�
 - Próby: `tj1`–`tj6` (przejście, regał, kaplica, krypta, pościg w murze), `mis2` i `mis3` (niedźwiedź i gasnąca lampa), `pam1` (pamięć kryjówki),
   `des2` (deski, rysy, bańki), `luz1` (miejsca dla niedźwiedzia), `trud` (nieostrożny gracz), `cala` (cała noc), `../drogi.js` (odcinki Turonia).
 
+## Etap z 2026-12-29: wschodnie skrzydło, sala balowa i ogród
+- **Galeria luster** (src/wschod.js, sala `mir`): lustra zawsze pokazują 1914 rok, gości widać tylko w odbiciu, a odbicie gracza stoi tyłem w czapce błazna.
+  Po chwili patrzenia odwraca głowę, goście przysuwają się do szkła, a lustra pękają (`f.lus`). Kryjówka za zasłoną.
+- **Oranżeria** (`ora`): druga pętla ucieczki jadalnia → lustra → oranżeria → kuchnia. Klucz z liściem (`klis`) leży na wysepce, kładka istnieje tylko
+  w świetle lampy. Po zabraniu klucza goście stukają w szyby i ściągają Turonia. Tłuczone szkło na podłodze hałasuje.
+- **Sala balowa** (src/ogrod.js, `ball`, otwiera ją `klis`): cztery pary tańczą po ciemku (na telefonie trzy). Kiedy muzyka milknie, tancerze idą do tego,
+  kto się rusza. Przeciąg gasi lampę. Zasadę zdradza karnet na fortepianie.
+- **Labirynt** (`gar`): ciernie przepuszczają tylko w świetle lampy, niektóre żywopłoty tylko po ciemku, w świetle widać ślady dziecka.
+  Pilnuje go Hrabia z latarnią (`straz`): idzie do zapalonej lampy i do biegnącego gracza, a stojącego po ciemku mija o krok. Turoń do ogrodu nie wchodzi.
+- **Altana na stawie**: filcowe buty (`buty`, kroki słychać o połowę bliżej), potem Hrabia wychodzi na lód. Klapa lodowni przy brzegu prowadzi do spiżarni.
+  Cała ta droga jest dodatkowa: noc da się skończyć bez niej.
+- **Wczytywanie sal**: najpierw najbliższe. Na schodach i w przejściach bez drzwi gracz czeka, aż wczyta się sala po drugiej stronie (`W.wczytuje`).
+- Próby: `ws1`–`ws6` (lustra i oranżeria), `og1` (bal), `og5` (labirynt, `TRYB=ostr|niedb`, `SEED`), `og6` (altana i lód, `TRYB=ucieka|stoi`),
+  `og8` (złapanie i klucz, `CZ=ogrod|bal|klucz`), `og9` (start z zapisu, pole `gp`), `og10` (koszt obrazu), `sch3` (schody przy wolnej sieci).
+
 ## Narzędzia i próby
 - Skrypty mają na stałe wpisane ścieżki `/home/user/noce` (to repozytorium) i `/home/user/w` (katalog roboczy).
   Przygotowanie: `mkdir -p /home/user/w/{log,sh,tmp}`, potem `cp tools/proby/*.js tools/proby/sheet.py /home/user/w/` i `cp -r tools/proby/noc/* /home/user/w/`.
 - Składnia modułów: `chk.sh`. Jedna próba: `PRE=x T=85 N=30 n/f.sh <port> <m|d> <rozdział> <poziom> '{flagi}' n/<skrypt>.js`.
   Cała noc: `T=300 N=60 n/f.sh 8371 d 2 1 '{"list":1,"lampa":1}' n/cala.js`.
-- Strona z grą w Claude mieści najwyżej 512 plików. Nie trafiają tam: `tools/`, `docs/`, ogród (`assets/z/gar*`), postacie tylko z dawnej gry
+- Strona z grą w Claude mieści najwyżej 512 plików. Nie trafiają tam: `tools/`, `docs/`, postacie tylko z dawnej gry
   i tekstury `p_brass_candleholders_*`, `p_mantel_clock_01_0`, `p_ornate_mirror_01_0`, `plqz`, `velvet*`, których niedziela nie używa.
 - Wypiek światła: `bakn.sh 1.0 <wątki> <strefy>`, po nim zawsze `python3 matm.py` (pilnuje wspólnych kolorów z `mats0.json`).
 - Poza repozytorium zostają surowce do pobrania od nowa (spis w docs/PLAN.md) i środowisko Pythona z bpy.

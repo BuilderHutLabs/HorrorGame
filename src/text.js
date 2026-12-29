@@ -20,6 +20,8 @@ ogl33:()=>['Ogłoszenie z walizki','<h3>Potrzebny zegarmistrz</h3><p>Na trzy noc
 list:w=>['List',`<p>${G(w,'Szanowna Pani','Szanowny Panie')},</p><p>proszę wybaczyć, że nie witam osobiście.</p><p>Zegar w sieni stoi i ma stać do wtorku. Za to płacę.</p><p>Klucz do pracowni wisi w kuchni, na tablicy. Po północy pracownię się rygluje.</p><p>Jeden z gości nie widzi. Proszę go nie wołać.</p>${H('ale słyszy')}<p>Z rur w ścianach słychać czasem głosy. Nie odpowiadamy.</p><p>Lampy nie gasimy.</p>${H('Zgaś, kiedy on patrzy.')}<p>Kolację podano. Miejsce dziewiętnaste.</p><p><i>Zawilski</i></p>`,'print'],
 hakh:()=>['Karteczka z gwiazdą',H('Wyd. do stołu. Miejsce 19.'),''],
 hakb:()=>['Karteczka z księżycem',H('Wzięła panienka.'),''],
+karnet:w=>['Karnet balowy',H('17. Mazur: Zawilski. 18. Walc: Zawilski. 19. Ostatni: '+(w==='t'?'zegarmistrz. Nie zdążył.':'zegarmistrzyni. Nie zdążyła.'))+H('Gdy orkiestra milknie, nikt się nie rusza.'),''],
+filce:()=>['Kartka z butów',H('W nich mnie nie słyszy. 1921'),''],
 futeral:()=>['Kwit z futerału',H('Wydano: długą wskazówkę. Gabinet.'),''],
 plan:()=>['Plan domu',H('Góra: pracownia, schody, mój pokój, Mama.')+H('Dół: Tata, książki, sień, jadalnia.')+H('Pod spodem: kuchnia.')+H('Zosia śpi u Mamy.'),''],
 wizytowka:w=>['Karteczka przy talerzu',`<h3>${G(w,'Zegarmistrzyni','Zegarmistrz')}</h3><p>miejsce 19</p>`,'print'],

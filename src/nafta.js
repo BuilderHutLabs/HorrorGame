@@ -3,7 +3,7 @@
 // Flagi: naf ile zostało (0..1), nk które bańki są już puste.
 import {S} from './audio.js';
 // [znak, sala, x, y, z, obrót, od którego poziomu już jej nie ma]
-const BANKI=[['kuch','kit',20.55,-2.6,-7.0,.5,9],['spiz','kit',31.7,-2.6,.3,-.4,2],['jad','dining',13.4,1.6,8.2,2.2,2],['gal','hall',9.05,7.6,8.2,-2.4,9],['syp','nurs',17.1,7.6,-5.3,.9,2],['gab','lib',-14.75,1.6,-8.3,.3,9],['port','por',-29.4,1.6,7.95,2.8,2],['kryj','taj',-40.15,-3.4,-6.35,-.9,9]];
+const BANKI=[['kuch','kit',20.55,-2.6,-7.0,.5,9],['spiz','kit',31.7,-2.6,.3,-.4,2],['jad','dining',13.4,1.6,8.2,2.2,2],['gal','hall',9.05,7.6,8.2,-2.4,9],['syp','nurs',17.1,7.6,-5.3,.9,2],['gab','lib',-14.75,1.6,-8.3,.3,9],['port','por',-29.4,1.6,7.95,2.8,2],['oran','ora',55.6,2.5,4.45,.8,9],['alt','gar',1.55,.905,-97.3,.6,9],['kryj','taj',-40.15,-3.4,-6.35,-.9,9]];
 export function nafta(X){const{G,L,bg}=X,f=G.f,lat=f.lat,ile=[.8,.55,.5][lat],q={};f.nk=f.nk||{};
  L.naf=f.naf??.75;L.zap=[230,130,95][lat];X.zk.push(()=>{L.naf=null;});bg(()=>G.until(()=>{f.naf=L.naf;return false;}));
  q.dolej=(v=ile)=>{L.naf=Math.min(1,L.naf+v);f.naf=L.naf;S.play('nafta',{vol:.8});bg(async()=>{await G.wait(1.1);S.play('zapal',{vol:.35,rate:1.3});});};

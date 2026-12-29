@@ -39,7 +39,7 @@ export function turonAI(G,A){const W=G.W,D=()=>G.dz;
  // dokąd teraz: najchętniej tam, gdzie dawno nie był, a co jakiś czas tam, gdzie jest gracz (im wyższy poziom, tym częściej)
  const nowy=T=>{const p=G.p,rg=sala(p.x,p.y,p.z),D_=droga(starty(T),null,koszt(T)),K={};for(const n in D_)if(D_[n]<9e8&&n[0]!=='t'){const a=PKT[n],r=sala(a[0],a[2],a[1]);(K[r]=K[r]||[]).push(n);}
   const od=T.odw=T.odw||{},rt=sala(T.x,T.y,T.z);let r=null;if(T.rez<=0&&!G.hid&&!A.spokoj){if(K[rg]&&rg!==rt&&!((T.omija?.[rg]||0)>G.t)){T.rez=P0().rez*(.85+.4*R());r=rg;}else T.rez=8;}
-  if(!r){const L=Object.keys(K).filter(k=>k!==rt),w=L.map(k=>cl((G.t-(od[k]??-50))/70,.05,1.4)*(k===rg?(A.lat?.3:0):1)*((T.omija?.[k]||0)>G.t?.01:1)*(k==='cry'?.25:k==='por'||k==='cha'?.55:1)/(1+Math.min(...K[k].map(n=>D_[n]))/45));let s=0;for(const q of w)s+=q;let k=R()*s;for(let i=0;i<L.length;i++)if((k-=w[i])<=0){r=L[i];break;}}
+  if(!r){const L=Object.keys(K).filter(k=>k!==rt),w=L.map(k=>cl((G.t-(od[k]??-50))/70,.05,1.4)*(k===rg?(A.lat?.3:0):1)*((T.omija?.[k]||0)>G.t?.01:1)*(k==='cry'?.25:k==='por'||k==='cha'||k==='mir'||k==='ora'?.55:k==='ball'?.2:1)/(1+Math.min(...K[k].map(n=>D_[n]))/45));let s=0;for(const q of w)s+=q;let k=R()*s;for(let i=0;i<L.length;i++)if((k-=w[i])<=0){r=L[i];break;}}
   if(!r)return;const M=K[r].filter(n=>D_[n]>3);if(M.length)idz(T,M[R()*M.length|0]);};
  // ---------- słuch ----------
  // r: jak daleko niesie się dźwięk; zamknięte drzwi go tłumią (drzwi.js), a kiedy Turoń nasłuchuje, słyszy dwa razy dalej

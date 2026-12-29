@@ -12,6 +12,7 @@ M('checker',('checker_n',),('checker',),3.2,.16,.40,gl=1);M('herr',('herr_n',),(
 for q,a in(('damr',.12),('damg',.12),('damb',.14),('damy',.42),('nurs',.55)): M(q,(q+'_n',),(q,),1.42 if q!='nurs' else 1.7,.15,a)
 M('zodiac',('zodiac_n',),('zodiac',),1.,.12,.12);M('books',('books_n','#a39a8e'),('books',),1.45,.06,.12);M('wood',('wood_n',),('wood','#b98f78'),1.6,.09,.14);M('panel',('panel_n',),('panel','#c9a38c'),2.0,.09,.14)
 M('runner',('runner_n',),('runner',),1.,.05,.12);M('rug',('rug_n',),('rug',),1.,.05,.14);M('velvet',('velv0','#4a2622'),('velv0','#a01824'),1.6,.06,.12,ds=1);M('velvg',('velv0','#2c3a30'),('velv0','#285a42'),1.6,.06,.10,ds=1);M('velvb',('velv0','#2a3446'),('velv0','#2f5fa8'),1.6,.06,.10,ds=1)
+M('filc',('velv0','#8f887c'),('velv0','#a19a8c'),1.6,.05,.10,ds=1)
 M('brass',('brass_n',W1,1,1,.8),('brass',W1,1,1,1),.8,.14,.5);M('iron',('iron_n',W1,1,1,.3),('iron',W1,1,1,.6),1.,.06,.08)
 M('fac',('fac_n',),('fac',),3.4,.28,.55);M('brick',('brick',),('brick','#dcb8a8'),2.2,.14,.2);M('stone',('stone','#c4c2bc'),('stone',),2.6,.20,.28);M('cellar',('cellar',),('cellar','#fff0dc'),2.4,.14,.2);M('roof',('roof',),('snow','#e6ecf6'),2.4,.08,.75)
 M('gravel',('gravel','#a4a9ae'),('snow',),3.,.16,.8,u=3.);M('leaves',('leaves',),('snow',),2.4,.10,.8);M('snow',('snow',),('snow',),3.,.8,.8);M('cobble',('cobble',),('snow',W1,.6),2.2,.14,.8);M('flag',('flag',),('flag','#ece6da'),2.4,.22,.32,gl=1)

@@ -1,0 +1,3 @@
+// start z zapisanego miejsca (pole gp w stanie gry)
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const e=async(f,a)=>console.log(await ev(f,a));
+await e(async()=>{G.god=true;let i=0;for(;i<130;i++){await B.tick(3);await new Promise(r=>setTimeout(r,30));if(i>70&&!G.loading&&!G.lockMove)break;}const D=k=>{const d=G.W.D[k];return d?k+':'+d.open.toFixed(1)+'/'+d.lock+(d.key?'/'+d.key:''):''};return G.W.cur+' '+[G.p.x,G.p.y,G.p.z,G.p.yaw].map(v=>v.toFixed(2))+' ch '+G.ch+' strażnik '+!!G.X.og?.hr+' lustra '+!!G.mir+' tancerze '+G.X.A.mobs.filter(m=>m.sh===19).length+' drzwi '+['ball','ves','gar','ora','mir','kor'].map(D).join(' ')+' buty '+!!G.f.buty+' ekw '+JSON.stringify(G.f.eq)+' '+(window.__err||'');});await sh('kon');

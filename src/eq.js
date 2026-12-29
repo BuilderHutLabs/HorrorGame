@@ -14,6 +14,8 @@ export const RZECZY={
  kprac:{n:'Klucz z zębatką',s:'brzdek',i:I('<circle cx="20" cy="11" r="4.3"/><path d="M20 3.6V6M20 16V18.5M12.6 11H15M25 11H27.4M14.8 5.8L16.5 7.5M23.5 14.5L25.2 16.2M25.2 5.8L23.5 7.5M16.5 14.5L14.8 16.2"/>'+TRZ)},
  khel:{n:'Klucz z gwiazdą',s:'brzdek',i:I(`<path d="${gw}"/>`+TRZ)},
  kbib:{n:'Klucz z księżycem',s:'brzdek',i:I('<path d="M23.4 4.4A7.2 7.2 0 1 0 26.8 13.8A6 6 0 0 1 23.4 4.4Z"/>'+TRZ)},
+ klis:{n:'Klucz z liściem',s:'brzdek',i:I('<path d="M20 3L23 8.2L27.6 7.6L26.4 11.4L29 14.6L23.4 15.6L20 18.4L16.6 15.6L11 14.6L13.6 11.4L12.4 7.6L17 8.2Z"/>'+TRZ)},
+ buty:{n:'Filcowe buty',s:'silk',i:I('<path d="M12.5 5H20.5V24.5C24 26 28.5 26.8 29.5 29.6C30 31.4 29.4 33.5 28.6 34.5H12C11.4 29 12.5 27 12.5 5ZM12.3 11H20.5"/>')},
  lalka:{n:'Lalka',s:'silk',i:I('<circle cx="20" cy="9.5" r="4.7"/><path d="M15 9C14.4 3 25.6 3 25 9M17.2 15.5L11 31H29L22.8 15.5ZM16 19L10.5 24M24 19L29.5 24M17 31V36M23 31V36"/>')},
  wsk:{n:'Długa wskazówka',s:'brzdek',i:I('<path d="M20 2.5L23.2 11.5L21.3 13.6V29.4A3.5 3.5 0 1 1 18.7 29.4V13.6L16.8 11.5Z"/>')},
  swieca:{n:'Świeca',s:'silk',i:I('<path d="M16 16H24V35H16ZM20 16V12.5M20 3.5C23 7 23.6 8.6 23.2 10.4A3.3 3.3 0 0 1 16.8 10.4C16.4 8.6 17 7 20 3.5Z"/>')},

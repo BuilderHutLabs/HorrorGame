@@ -1,0 +1,11 @@
+// pętla: jadalnia → galeria luster → oranżeria → schody → rygiel → korytarz kuchenny
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const e=async f=>console.log(await ev(f));
+await ev(async()=>{G.god=true;for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}
+ window.K=async(n,L)=>{const r=[];for(const q of L){const w=await B.go(q[0],q[1],{y:q[2],r:q[3]||.4,max:24,...(q[4]?{line:1}:{})});if(w!=='ok')r.push(w+'@'+q.join(','));}return n+' '+(r.length?'!! '+r.join(' '):'ok')+' p='+[G.p.x,G.p.y,G.p.z].map(v=>v.toFixed(1))+' '+G.W.cur+' ';};
+ window.U=async(l,x,z,n,pt)=>{B.face(x,z);G.p.pitch=pt||0;await B.tick(4);const r=await B.use(l,{n:n||40});await B.tick(20);G.p.pitch=0;return'['+l+' '+r+'] ';};});
+await e(async()=>{await G.place(41.0,-2.6,-4.7,-1.57,['kit']);await B.tick(6);const c=G.cur;const l=c&&(typeof c.label==='function'?c.label():c.label);const u=await B.use(l,{n:10});await B.tick(20);return'z korytarza: '+l+' '+u+' otwarte '+G.W.D.kor.to;});
+await e(async()=>{await G.place(20.6,1.6,5.8,-1.57,['dining']);await B.tick(4);return await U('Otwórz',22.05,5.7)+await K('galeria',[[23.6,5.7,1.6],[32,5.6,1.6],[40.3,5.7,1.6]])+await U('Otwórz',41.65,5.7)+await K('oranżeria',[[42.6,5.7,1.6]]);});
+await e(async()=>{const r=await K('po ciemku naokoło',[[46.0,6.9,1.6,.3,1],[46.9,8.45,1.6,.25,1],[48.6,8.3,1.6,.3,1],[51.5,8.35,1.6,.3,1],[54.6,7.6,1.6,.3,1],[56.7,5.4,1.6,.3,1]]);return r+await U('Weź naftę',55.6,4.45,40,-.3);});
+await e(async()=>await K('drugi bok',[[56.6,3.9,1.6,.25,1],[56.56,1.2,1.6,.25,1],[53.4,-1.7,1.6],[50,-2.75,1.6],[49.9,-4.2,1.6]])+await K('schody',[[49.9,-4.7,1.6,.25,1],[43.9,-4.7,-1.96,.35,1]])+await U('Odsuń rygiel',43,-4.7,60)+await U('Otwórz',43,-4.7)+await K('korytarz',[[41.4,-4.7,-2.6]]));
+await e(async()=>{const h=G.W.Z.ora?G.W.Z.ora.J.extra.filter(e=>e[0]==='hide').length:-1;await G.place(49.4,1.6,8.3,3.14,['ora']);await B.tick(6);const c=G.cur;const l=c&&(typeof c.label==='function'?c.label():c.label);await B.use(l,{n:10});await B.tick(30);return'kryjówki '+h+' napis '+l+' schowany '+!!G.hid+' dr '+JSON.stringify(G.f.dr)+' bledy '+(window.__err||'');});await sh('kry1');
+await ev(async()=>{G.hide(null);await B.tick(10);await G.place(44.4,1.6,-1.6,0,['ora']);await B.tick(8);});await sh('kry2');
