@@ -1,0 +1,7 @@
+// rękawiczka przywiązana do małego płaszczyka: ktoś mały zbiega między płaszczami; potem numerki przy małym płaszczyku
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const L=JSON.stringify;
+await ev(async()=>{window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason?.stack||e.reason).slice(0,400);});window.G.god=true;for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}});
+const M=await ev(async()=>{const G=window.G;await G.place(-7.2,-1.87,6.4,1.57);await B.tick(20);return G.W.Z.szat.J.marks.maly;});console.log('maly',L(M));
+const T=(s,o={})=>ev(async([s,o])=>{const G=window.G,p=G.p;for(let i=0;i<s*30;i++){if(o.na){const[x,y,z]=o.na;p.yaw=Math.atan2(-(x-p.x),-(z-p.z));p.pitch=Math.atan2(y-p.y-1.62,Math.hypot(x-p.x,z-p.z));}if(o.lamp!=null){G.lamp.up=!!o.lamp;G.lamp.q=1;}if(o.use&&i===0)window.__ui.inp.use=true;await B.tick(1);if(i%3===0)await new Promise(r=>setTimeout(r,7));}return{t:+G.t.toFixed(1),p:[p.x,p.y,p.z].map(v=>+v.toFixed(1)).join(','),use:G.cur?(typeof G.cur.label==='function'?G.cur.label():G.cur.label):null,eq:(G.f.eq||[]).join(),rek:G.f.rek,kto:(G.X.sz.kto||[]).map(k=>k.x.toFixed(1)+','+k.z.toFixed(1)).join(' '),err:window.__err};},[s,o]);
+console.log(L(await T(1.4,{na:[M[0]+.1,-.95,M[2]],lamp:1})));await sh('rek1');console.log(L(await T(1.6,{na:[M[0]+.1,-1.2,M[2]],use:1,lamp:1})));await sh('rek2');
+for(let i=0;i<6;i++){console.log(L(await T(.7,{lamp:1,na:i<2?[-7,-1,6.4]:[-2.35,-1,4.6]})));if(i===2||i===3||i===4)await sh('rek'+(i+1));}

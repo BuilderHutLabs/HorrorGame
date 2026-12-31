@@ -1,0 +1,7 @@
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+await ev(async()=>{window.G.god=true;for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}});
+const r=await ev(async()=>{const G=window.G;await G.place(4.4,1.6,4.6,0);G.lamp.up=false;for(let i=0;i<40;i++){await B.tick(1);await new Promise(r=>setTimeout(r,10));}const m=G.ai.mobs.find(m=>m.bli);const O=[];G.sc.traverse(o=>{if(o.isMesh||o.isGroup||o.isObject3D){const e=o.matrixWorld.elements;if(Math.hypot(e[12]-m.x,e[14]-m.z)<1.1&&e[13]>1.6&&e[13]<2.2&&o.parent&&!o.isBone)O.push([o.name,o.type,e[12].toFixed(2),e[13].toFixed(2),e[14].toFixed(2),o.visible,o.children.length].join(' '));}});return{m:[m.x,m.z,m.ry],O:O.slice(0,20)};});
+console.log(JSON.stringify(r));
+const k=r.O.map(s=>s.split(' ')).find(a=>Math.abs(Math.hypot(+a[2]-r.m[0],+a[4]-r.m[1])-1.04)<.08);console.log(k);
+const lx=k?+k[2]:2,lz=k?+k[4]:3,dx=lx-r.m[0],dz=lz-r.m[1],q=Math.hypot(dx,dz)||1;
+let n=0;for(const l of[0,1]){console.log(await ev(async([lx,lz,ux,uz,l])=>{const G=window.G;for(const d of[2.4,2,1.7,1.4]){for(const a of[0,.5,-.5,1,-1]){const vx=ux*Math.cos(a)-uz*Math.sin(a),vz=ux*Math.sin(a)+uz*Math.cos(a),x=lx+vx*d,z=lz+vz*d;if(!G.W.blocked(x,z,1.6,.3,1)&&G.W.los(x,z,lx,lz,1.9,1)){const yaw=Math.atan2(-(lx-x),-(lz-z));await G.place(x,1.6,z,yaw);G.lamp.up=!!l;G.lamp.q=1;for(let i=0;i<30;i++){G.p.yaw=yaw;G.p.pitch=-.42;await B.tick(1);await new Promise(r=>setTimeout(r,8));}return[x,z,d,a];}}}return'nie ma skąd';},[lx,lz,dx/q,dz/q,l]));await sh('so2'+(n++));}

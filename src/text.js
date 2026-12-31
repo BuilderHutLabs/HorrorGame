@@ -1,5 +1,5 @@
-// Teksty pierwszej nocy. Kwestie mówione: id: [kto, tekst]; {a|b} = wersja dla zegarmistrzyni | dla zegarmistrza
-export const WHO={zosia:'',hel:'Helenka'};
+// Teksty nocy. Kwestie mówione: id: [kto, tekst]; {a|b} = wersja dla zegarmistrzyni | dla zegarmistrza
+export const WHO={zosia:'',hel:'Helenka',leon:'',aniela:'',blaz:''};
 export const T={
 hel1:['hel','Halo? Tu Helenka. Mów cicho, bo on słucha.'],
 hel2:['hel','Masz dziś inny płaszcz. Ten jest ładniejszy.'],
@@ -11,7 +11,45 @@ he13:['hel','Nie śpisz? To dobrze. Ja też już nie śpię.'],
 he14:['hel','Kogut! Słyszysz? Jest rano!'],
 he15:['hel','Tu mnie nie ma. Stąd tylko mnie słychać.'],
 zo1:['zosia','{Mamo|Tato}?'],
+// ---------- poniedziałek ----------
+hp1:['hel','Słyszysz? Zegar się pomylił. Raz.'],
+hp2:['hel','Bona umiała naśladować wszystkich. Nawet mnie.'],
+hp3:['hel','Niedźwiedź kiedyś uczył mnie jeździć konno.'],
+hp4:['hel','Mój płaszczyk był granatowy. Ten mały nie jest mój.'],
+hp5:['hel','Panna Aniela poszła. Nawet się nie obejrzała.'],
+hp6:['hel','Nakręć go. Proszę. Tylko raz.'],
+hp7:['hel','On już wie, że masz klucz.'],
+// dyżur: prawdziwa Helenka za każdym razem mówi inaczej
+hd1:['hel','Dziś są dwa. Jeden nie ma cienia.'],
+hd2:['hel','W rurach zostają stare słowa. Słuchaj tylko nowych.'],
+hd3:['hel','Ktoś chodzi za twoim zegarem.'],
+hw1:['hel','Stoi na korytarzu. Oddycha.'],
+hw2:['hel','Drzwi. Teraz drzwi.'],
+hw3:['hel','Idzie od sieni, po dywanie.'],
+hw4:['hel','Chodzi mi nad głową. Zejdzie schodami.'],
+hw5:['hel','Na strychu coś upadło.'],
+hw6:['hel','Schodzi. Liczę stopnie.'],
+hw7:['hel','Jest w ścianie. Za zegarem.'],
+hw8:['hel','Drapie w cegły.'],
+hw9:['hel','Idzie naszym przejściem. Tym od zabawy.'],
+hr1:['hel','Oddasz mu klucz?'],
+// ci, którym oddano imię
+nb1:['leon','To ja miałem być turoniem. Ktoś zabrał strój przed północą.'],
+nw1:['aniela','Szukałam obojga. Znalazłam jedno.'],
+// błazen: ma głos gracza
+bz0:['blaz','Wczoraj nikt cię nie złapał. Pierwszy raz od dziewiętnastu lat.'],
+bz1:['blaz','Dopadł cię Turoń. Bolało krótko. Ja to pamiętam, ty już nie.'],
+bz2:['blaz','Goście wzięli cię za ręce. Mieli zimne rękawiczki. Ja to pamiętam, ty już nie.'],
+bz3:['blaz','{Poszłaś|Poszedłeś} do jego światła. Zawsze idziesz. Ja to pamiętam, ty już nie.'],
+bz4:['blaz','Zapytaj o jedno. Na więcej nie starczy ciemności.'],
+bq1:['blaz','Dziewiętnaście kartek, jedna ręka. Piszesz je w Popielec, kiedy jeszcze pamiętasz. A potem przychodzi zima i odpowiadasz na ogłoszenie.'],
+bq2:['blaz','Ktoś, kto poprosił o jeszcze trzy minuty. Dostał wszystkie, jakie były.'],
+bq3:['blaz','Nie szuka. Liczy, że to jego ktoś znajdzie.'],
+bz5:['blaz','A teraz zapal. Już są.'],
+bz6:['blaz','Jedno. Umawialiśmy się.'],
 };
+// kto mówi głosem gracza: zawsze dwie wersje nagrania
+export const PO_GRACZU=['blaz'];
 const H=s=>`<p class="me">${s}</p>`,G=(w,a,b)=>w==='t'?b:a;
 // dziennik: [tytuł, treść, klasa]. Tylko to, co jest napisane na kartce
 export const N={
@@ -30,6 +68,20 @@ ksiega:w=>{const z=G(w,'zegarmistrzyni','zegarmistrz');return['Księga z gabinet
 dzwignia:()=>['Kartka przy dźwigni',H('Zamyka tylko jedno naraz.')+H('Słuchaj, skąd idzie.'),''],
 kucharka:w=>['Zeszyt kucharki',`<p class="old">Niedziela: żurek. Poniedziałek: karp. Wtorek: pączki.</p><p class="old">${G(w,'Zegarmistrzyni je','Zegarmistrz je')} zawsze to samo i zawsze się dziwi, skąd wiemy.</p>`,'print'],
 gazeta33:()=>['Gazeta','<p class="old">Niedziela, 26 lutego 1933</p><h3>Potrzebny zegarmistrz</h3><p>Na trzy noce. Od niedzieli do wtorku. Zapłata z góry.</p><p>Pałac Zawilskich w Głuszy.</p>'+H('Przyjadę.'),'print'],
+list2:w=>['Drugi list',`<p>${G(w,'Szanowna Pani','Szanowny Panie')} Fredr,</p><p>o zmierzchu zegar w sieni tyknął. Jeden raz.</p><p>Ktoś ma klucz do nakręcania. Proszę go znaleźć i oddać mnie.</p><p>Dwoje gości nie pamięta swoich imion. Proszę im ich nie przypominać.</p>${H('Po imieniu odchodzą.')}<p>Okryć w szatni nie ruszamy. Wizytówki czytamy przy świetle.</p>${H('Nie przy jego.')}<p>Kolacja o zwykłej porze. Karp.</p><p class="r">Zawilski</p>`,''],
+wykaz:()=>['Spis okryć z szatni','<p>24 lutego 1914. Numer okrycia jest numerem miejsca przy stole.</p>'+[['3','futro damskie','I'],['5','surdut, laseczka lekarska','VI'],['7','płaszcz do konnej jazdy','IV'],['9','peleryna','II'],['11','szuba','III'],['12','płaszcz popielaty','VII'],['15','palto z aksamitem','V'],['19','płaszcz podróżny','VIII']].map(([a,b,c])=>`<p class="old">${a}. ${b}, rząd ${c}</p>`).join('')+'<p class="old">płaszczyk, bordo</p>'+H('Bez numerka. Kto z nim przyszedł?'),'print'],
+recepta:()=>['Recepta',H('Dla p. koniuszego. Maść kamforowa. Lewe kolano, na noc.')+'<p>Dr Morwicz</p>',''],
+lekarz:()=>['Karta wizytowa','<p>Dr Ignacy Morwicz, lekarz domowy</p>'+H('Hrabina: nie budzić.'),''],
+lekcje:()=>['Kartka z peleryny',H('Fortepian, środa. Helenka: gama, dwa razy.')+H('To drugie dziecko nie chce zdjąć rękawiczek.'),''],
+brama:()=>['Kartka z polecenia','<p>Bramę zamknąć o północy. Nikogo nie wypuszczać aż do Popielca.</p><p>Zawilski</p>',''],
+cukier:()=>['Kartka z wyścigów',H('Gonitwa trzecia. Na Karego: 50 koron.')+H('Przyszedł ostatni.'),''],
+bilet:()=>['Bilet','<p>Głusza – Lwów. Powrotny, klasa druga.</p><p>25 lutego 1914. Nieskasowany.</p>','print'],
+rekp:()=>['Dwie rękawiczki','<p class="old">Granatowa, na prawą dłoń. Bordowa, mniejsza, na lewą. Każda bez pary.</p>',''],
+podpis:()=>['Wnętrze zegara',H('Zatrzymane 24 II 1914, 23:57. Fredro.'),''],
+taca:()=>['Karta na tacy','<p>Klucz proszę położyć tutaj.</p>','print'],
+nieod:()=>['Kartka spod pokrywy',H('Nie oddawaj mu klucza.'),''],
+mbear:n=>['Maska niedźwiedzia',H((n||'Leon Bartnik')+'. Turoń. Zamieniono na niedźwiedzia.'),''],
+numerki:()=>['Dwa numerki','<p class="old">19 i 19a. Na jednym kółku.</p>',''],
 teatrzyk:()=>['Teatrzyk Helenki','<p class="old">Akt drugi będzie jutro.</p>','print'],
 };
 export const tx=(t,w)=>t.replace(/\{([^|}]*)\|([^}]*)\}/g,(_,a,b)=>w==='t'?b:a);

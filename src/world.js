@@ -6,12 +6,14 @@ const V3=THREE.Vector3,H=Math.hypot,cl=(x,a,b)=>x<a?a:x>b?b:x;
 // przejścia: strefa A (po stronie mniejszej współrzędnej osi), B, środek, oś normalnej, szerokość, wysokość
 export const PORT={
  front:['hall','front',0,1.6,9.06,'z',2.4,4.3],din:['hall','dining',9.7,1.6,4,'x',1.9,3.5],lib:['lib','hall',-9.7,1.6,4,'x',1.9,3.5],nurs:['hall','nurs',9.7,7.6,4,'x',1.5,3.],bed:['hall','nurs',9.7,7.6,-4.8,'x',1.3,2.9],tow:['tow','hall',-9.7,7.6,-4.8,'x',1.3,2.9],
- up:['lib','hall',-9.7,7.6,4,'x',1.5,3.],ball:['ball','hall',0,1.6,-6.3,'z',2.2,2.6],mir:['dining','mir',22.05,1.6,5.72,'x',1.7,3.2],kor:['kit','ora',43,-2.6,-4.7,'x',1.5,2.4],ora:['mir','ora',41.65,1.6,5.7,'x',1.7,3.2],por:['por','lib',-21.65,1.6,5.7,'x',1.5,3.],cha:['cha','por',-41.65,1.6,5.7,'x',1.7,3.2],cry:['cry','cha',-58.4,-3.4,3,'x',1.6,3.],gar:['gar','ball',0,1.6,-25.75,'z',2.4,4.6],stair:['dining','kit',11.3,-2.6,-3.05,'x',1.7,3.]};
+ up:['lib','hall',-9.7,7.6,4,'x',1.5,3.],ball:['ball','hall',0,1.6,-6.3,'z',2.2,2.6],mir:['dining','mir',22.05,1.6,5.72,'x',1.7,3.2],kor:['kit','ora',43,-2.6,-4.7,'x',1.5,2.4],ora:['mir','ora',41.65,1.6,5.7,'x',1.7,3.2],por:['por','lib',-21.65,1.6,5.7,'x',1.5,3.],cha:['cha','por',-41.65,1.6,5.7,'x',1.7,3.2],cry:['cry','cha',-58.4,-3.4,3,'x',1.6,3.],gar:['gar','ball',0,1.6,-25.75,'z',2.4,4.6],stair:['dining','kit',11.3,-2.6,-3.05,'x',1.7,3.],szat:['hall','szat',8.7,-1.87,-4.5,'z',1.1,2.12]};
 const INNER={pan:['dining',19.6,1.6,-.9,'z',1.2,2.6],nb:['nurs',12.2,7.6,-.9,'z',1.2,2.6],stu:['lib',-12.2,1.6,-1.5,'z',1.2,2.6],ves:['ball',0,1.6,-9.62,'z',2.6,4.],att:['tow',-2.3,14.2,3.15,'z',1.3,2.4]};
 // progi: podłoga w grubości muru, której nie ma w żadnej ze stref
 const SILL=['din','lib','nurs','bed','tow','ball','mir','ora','up'].map(k=>{const[a,b,x,y,z,ax,w]=PORT[k],l=.45,h=w/2+.12;return[ax==='x'?x-l:x-h,ax==='x'?x+l:x+h,ax==='x'?z-h:z-l,ax==='x'?z+h:z+l,y,a,b];});
 export function zoneAt(x,y,z){const a=Math.abs(x);
  // tajne przejście: tunel pod kaplicą i schody w murze za gabinetem
+ // schody z sieni w dół i szatnia pod posadzką
+ if(y<1.3&&a<9.45&&z>-6.2&&z<9.06)return z<-4.5?'hall':'szat';
  if(x<-21.65&&z<2&&(y<-1.4?x>-60:x>-41.65)&&z>-25.75)return'taj';if(y<-1.4&&x<-52)return'cry';
  // kaplica i oranżeria wychodzą na południe dalej niż reszta pałacu
  if(z>9.06)return a>41.65&&a<60.4&&z<12.4&&y<14?(x<0?'cha':'ora'):y>13&&a<3.4&&z<9.6?'tow':'front';if(z<-25.75)return'gar';

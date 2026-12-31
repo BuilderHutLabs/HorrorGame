@@ -1,0 +1,8 @@
+// tylko prawdziwy cień: MI='x,z,yaw' miejsce gracza, TR=b|w
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+const TR=process.env.TR||'b',TG=process.env.TG||'c'+TR,[px,pz,pw]=(process.env.MI||'1.5,7.4,.25').split(',').map(Number);
+await ev(async()=>{window.G.god=true;for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}});
+const T=(s,o={})=>ev(async([s,o])=>{const G=window.G,p=G.p,X=G.X;for(let i=0;i<s*30;i++){const m=X.ms.jest()||X.wr.jest();if(o.na&&m){p.yaw=Math.atan2(-(m.x-p.x),-(m.z-p.z));p.pitch=.04;}G.lamp.up=true;G.lamp.q=Math.max(G.lamp.q,.6);await B.tick(1);if(i%3===0)await new Promise(r=>setTimeout(r,6));if(o.do&&G.hr?.cel&&!o.x){o.x=1;break;}}const m=X.ms.jest()||X.wr.jest(),h=G.hr;return{t:+G.t.toFixed(1),p:[p.x,p.z].map(v=>+v.toFixed(1)),m:m&&[m.n,m.x,m.z,m.lit].map(v=>typeof v==='number'?+v.toFixed(2):v),h:h&&[h.o.position.x,h.o.position.z,h.k,h.niz].map(v=>+v.toFixed(1)),cm:[G.f.cmb,G.f.cmw],err:window.__err};},[s,o]);
+const L=JSON.stringify;
+await ev(async([TR,px,pz,pw])=>{const G=window.G,X=G.X;window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason?.stack||e.reason).slice(0,300);});await G.place(px,1.6,pz,pw);G.lamp.up=true;for(let i=0;i<20;i++){await B.tick(1);await new Promise(r=>setTimeout(r,12));}X.wr.cd(999);G.f.im={7:{z:0},12:{z:0},3:{z:0}};const s=[px-Math.sin(pw)*3.2,pz-Math.cos(pw)*3.2,1.6];if(TR==='b')X.ms.stan(3,9);else{G.f.wab=1;X.wr.stan(s);}},[TR,px,pz,pw]);
+console.log('a',L(await T(9,{na:1,do:1})));for(const n of['1','2','3']){console.log(n,L(await T(n==='1'?.9:1.5,{na:1})));await sh(TG+n);}console.log('k',L(await T(4.5,{na:1})));await sh(TG+'4');

@@ -1,0 +1,8 @@
+// jak często przychodzi wrona, kiedy gracz zna już jej nazwisko: chodzi po sali, jadalni i bibliotece; zapis, co ją blokuje
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const SE=+(process.env.SE||200),LP=+(process.env.LP||0);
+await ev(async()=>{for(let i=0;i<14;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}G.god=true;});
+console.log(await ev(async([SE,LP])=>{const X=G.X,O=[],C={};let po='',tn=0,i=0;const P=[[8.4,4,1.6],[11,4,1.6],[8.4,4,1.6],[0,3.4,1.6],[-8.4,4,1.6],[0,3.4,1.6]];const t0=B.t;let stal=0;
+ const cz=()=>{const A=X.A,T=A.turon,D=X.wr.dg?.();const r=[];if(!G.f.wab)r.push('wab');if(G.f.imw)r.push('imw');if(G.scena)r.push('scena');if(G.wv)r.push('wv');if(G.hid)r.push('hid');if(G.camF)r.push('camF');if(G.lockMove>0)r.push('lock');if(G.quiet)r.push('quiet');if(G.hr)r.push('hrabia');if(X.ms.jest())r.push('niedzwiedz');if(A.tz)r.push('tz');if(T&&!T.off&&(T.hot||T.nd<9))r.push('turon'+(T.hot?'H':T.nd.toFixed(0)));if(X.wr.jest())r.push('JEST');return r.join(',')||'nic';};
+ const each=()=>{const s=cz();C[s]=(C[s]||0)+B.dt;if(s!==po){O.push((B.t-t0).toFixed(1)+' '+s+' '+G.W.cur+(X.wr.jest()?' d='+Math.hypot(X.wr.jest().x-G.p.x,X.wr.jest().z-G.p.z).toFixed(1):''));po=s;}};
+ while(B.t-t0<SE){const q=P[i++%P.length];G.lamp.up=!!LP;const w=await B.go(q[0],q[1],{y:q[2],r:.5,max:14,each});if(w!=='ok'){const l=G.cur&&(typeof G.cur.label==='function'?G.cur.label():G.cur.label);if(/Otwórz/.test(l||'')){window.__ui.inp.use=true;await B.tick(20);}}for(let k=0;k<20;k++){await B.tick(1);each();}}
+ return O.join('\n')+'\nrazem '+JSON.stringify(Object.fromEntries(Object.entries(C).map(([k,v])=>[k,+v.toFixed(0)])));},[SE,LP]));

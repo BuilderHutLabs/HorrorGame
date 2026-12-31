@@ -19,6 +19,10 @@ export const RZECZY={
  lalka:{n:'Lalka',s:'silk',i:I('<circle cx="20" cy="9.5" r="4.7"/><path d="M15 9C14.4 3 25.6 3 25 9M17.2 15.5L11 31H29L22.8 15.5ZM16 19L10.5 24M24 19L29.5 24M17 31V36M23 31V36"/>')},
  wsk:{n:'Długa wskazówka',s:'brzdek',i:I('<path d="M20 2.5L23.2 11.5L21.3 13.6V29.4A3.5 3.5 0 1 1 18.7 29.4V13.6L16.8 11.5Z"/>')},
  swieca:{n:'Świeca',s:'silk',i:I('<path d="M16 16H24V35H16ZM20 16V12.5M20 3.5C23 7 23.6 8.6 23.2 10.4A3.3 3.3 0 0 1 16.8 10.4C16.4 8.6 17 7 20 3.5Z"/>')},
+ karty:{n:'Wizytówki',s:'kartka',i:I('<path d="M10 9H35V25M5 14H30V31H5ZM9.5 20H25.5M9.5 25H18"/>')},
+ laska:{n:'Laska',s:'stuk',i:I('<path d="M25.5 36.5V11.5A5.3 5.3 0 0 0 14.9 11.5V14M23.4 18.5H27.6M23.4 21H27.6"/>')},
+ rekaw:{n:'Rękawiczka',s:'silk',i:I('<path d="M14.5 34V26.5C11.6 21 12 11.5 17.4 8C22.6 5 28 9.4 28 16V34ZM14.5 29.5H28M13 21.6C9.6 19.6 6.6 22.4 8.6 25.6L14.5 29"/>')},
+ knak:{n:'Klucz do zegara',s:'brzdek',i:I('<circle cx="14.4" cy="9.6" r="4.9"/><circle cx="25.6" cy="9.6" r="4.9"/><path d="M20 12V28M17.2 28H22.8V35.5H17.2ZM17.6 17.5H22.4"/>')},
  plan:{n:'Plan domu',s:'kartka',i:I('<path d="M6.5 17L20 6L33.5 17V34H6.5ZM6.5 25.5H33.5M20 17V34M11 34V30H15V34"/>')}};
 export function ekwipunek(X){const {G,W,p}=X,q={},BL=X.blysk=new Blysk(G),bar=el('eq'),nap=el('eqn');let Z=[],nt=0;
  const L=()=>{const a=G.f.eq||(G.f.eq=[]);for(let i=a.length;i--;)if(!RZECZY[a[i]])a.splice(i,1);return a;};
@@ -29,7 +33,7 @@ export function ekwipunek(X){const {G,W,p}=X,q={},BL=X.blysk=new Blysk(G),bar=el
  q.lista=L;q.ma=id=>L().includes(id);q.rys=()=>rys();
  q.daj=(id,cicho)=>{if(q.ma(id))return;L().push(id);if(!cicho)S.play(RZECZY[id].s,{vol:.9,wet:.2});rys(cicho?null:id);X.zapis?.();};
  q.zabierz=id=>{const i=L().indexOf(id);if(i<0)return;L().splice(i,1);rys();X.zapis?.();};
- q.pokaz=i=>{const id=L()[i];if(!id||G.rece.on||ui.modal||G.dead||G.falling||G.loading||G.camF||G.lockMove>0||G.wv)return;nap.classList.remove('on');X.bg(()=>G.rece.wez(id,G.who));};
+ q.pokaz=i=>{const id=L()[i];if(!id||G.rece.on||ui.modal||G.dead||G.falling||G.loading||G.camF||G.lockMove>0||G.wv)return;nap.classList.remove('on');X.bg(()=>id==='karty'?X.karty?.():G.rece.wez(id,G.who));};
  ui.oneq=q.pokaz;
  // ---------- rzeczy leżące w pokojach ----------
  const jasno=(g,x,y,z,k=1)=>{const o={g,x,y,z,k,b:g.userData.uP.value.map(v=>v.clone()),a:0};Z.push(o);return o;},ciemno=o=>{Z=Z.filter(e=>e!==o);};

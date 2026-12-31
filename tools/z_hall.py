@@ -1,8 +1,41 @@
 from rooms import *
+# schody do szatni: otwór w posadzce [x0, x dna schodów, x1 otworu, z0, z1], dno, ściana na końcu spocznika
+SZ=(3.0,8.1,6.55,-5.85,-4.65);FS=-1.87;SXK=9.3
+M('stopk',('stone','#a9a59c'),('stone','#e6dfd2'),1.8,.16,.24)
+def zejscie():
+    """strome schody pod prawym biegiem: w dół na wschód, na dole spocznik i drzwi do szatni od południa"""
+    a,b,c,za,zb=SZ;n=19;flight(b,a,za,zb,FS,G,n,1,m='stopk',ri='stopk',kd='stone');floor(b,SXK,za,zb,FS,3,'stone')
+    poly('flag',(0,FS,0),X,-Zz,sbox(b,-zb,SXK,-za))
+    # mury studni: nad schodami do posadzki, nad spocznikiem do stropu; w ścianie południowej drzwi
+    T=G-.26;dr=dict(u=SXK-8.7,w=1.1,h=2.12,y=0,d=.30,rm='wood')
+    H=G-FS;L_=SXK-a;k_=b-a   # pod stopniami muru nie widać
+    wall('cellar',(a,za),(SXK,za),FS,G,solid_=False,cut=Polygon([(-.1,-.1),(k_-.5,-.1),(-.1,H-.42)]));wall('cellar',(SXK,zb),(a,zb),FS,G,[dr],solid_=False,cut=Polygon([(L_+.1,-.1),(L_-k_+.5,-.1),(L_+.1,H-.42)]));wall('cellar',(SXK,za),(SXK,zb),FS,G,solid_=False)
+    solid(a,SXK+.3,z0_-.3,za,FS-.2,G-.05);solid(SXK,SXK+.4,za-.1,zb+.1,FS-.2,G-.05)
+    for l,r in((a,8.7-.55),(8.7+.55,SXK+.3)): solid(l,r,zb,zb+.32,FS-.2,G-.05)
+    solid(8.7-.55,8.7+.55,zb,zb+.32,FS+2.12,G-.05)
+    rect('stucco',(c,T,za),X,Zz,SXK-c,zb-za);rect('stone',(c,T,za),Zz,Y,zb-za,G-T)   # strop nad spocznikiem i czoło posadzki
+    # krawędź otworu: kamienna opaska
+    for p_,q_ in(((a,za),(c,za)),((c,zb),(a,zb))): d=1 if q_[0]>p_[0] else -1;box('stone',(p_[0]+q_[0])/2,G-.02,p_[1]+(-.07 if d>0 else .07),abs(q_[0]-p_[0]),.045,.14,sub=.8)
+    # poręcz: żelazne słupki i drewniany pochwyt od południa i od wschodu
+    por=lambda P:(put('wood',tube_mesh(P,.032,8)),[lathe('iron',x_,G,z_,[(.03,0),(.03,.02),(.011,.05),(.011,.46),(.022,.50),(.011,.54),(.011,.93)],7) for x_,z_ in[(P[0][0]+(P[-1][0]-P[0][0])*t,P[0][2]+(P[-1][2]-P[0][2])*t) for t in np.linspace(0,1,max(2,int(np.hypot(P[-1][0]-P[0][0],P[-1][2]-P[0][2])/.24)+1))]])
+    por([(a+.04,G+.94,zb+.06),((a+c)/2,G+.94,zb+.06),(c+.06,G+.94,zb+.06)]);por([(c+.06,G+.94,zb+.06),(c+.06,G+.94,(za+zb)/2),(c+.06,G+.94,za-.02)])
+    lathe('brass',a+.04,G+.90,zb+.06,[(0,-.02),(.05,.0),(.058,.045),(.045,.085),(0,.10)],12)
+    solid(a,c+.12,zb-.02,zb+.13,G-.05,G+1.15);solid(c,c+.13,za-.1,zb,G-.05,G+1.15)
+    # poręcz przy murze i kinkiet na dole
+    P=[(a+(b-a)*t,G+(FS-G)*t+.90,za+.07) for t in np.linspace(0,1,9)];put('iron',tube_mesh(P,.018,6));[box('iron',P[i][0],P[i][1]-.05,za+.035,.03,.06,.07) for i in(0,3,5,8)]
+    sconce((6.9,FS+2.15,zb),-Zz,arms=1,I=1.5,m='iron',s=.9);sconce((8.7,FS+2.45,za),Zz,arms=2,I=1.3,m='iron',s=.9)
+    # drzwi: opaska i próg; skrzydło dostają w grze
+    casing('wood',(SXK,FS,zb),-X,Y,SXK-8.7,0,1.1,2.12);rect('flag',(8.15,FS,zb+.30),X,-Zz,1.1,.30,q=.6);floor(8.15,9.25,zb,zb+.30,FS,3,'stone')
+    # liście i kurz nawiane na dół
+    leafpile(8.75,FS,-5.5,.55,.06,seed=61);leafpile(3.6,G-.36,-5.55,.30,.03,seed=62) if False else None;litter(8.4,-5.2,.8,26,seed=63,y=FS)
+    beam(4.9,G+2.9,-5.1,.42,(.22,-1,-.05),.05,.5)
+z0_=-6.
 def build():
     z=zone('hall',1536,26);x0,x1,z0,z1=-9.4,9.4,-6.,8.8;C=13.0
     # posadzka
-    poly('checker',(0,G,0),X,-Zz,sbox(x0,-z1,x1,-z0),uvo=(0,0));floor(x0,x1,z0,z1,G,3,'stone')
+    otw=sbox(SZ[0],-SZ[4],SZ[2],-SZ[3]);poly('checker',(0,G,0),X,-Zz,sbox(x0,-z1,x1,-z0).difference(otw),uvo=(0,0))
+    for r_ in((x0,SZ[0],z0,z1),(SZ[0],x1,SZ[4],z1),(SZ[0],x1,z0,SZ[3]),(SZ[2],x1,SZ[3],SZ[4])): floor(*r_,G,3,'stone')
+    zejscie()
     for a,b,c,d in((x1,9.78,3.05,4.95),(-9.78,x0,3.05,4.95),(-1.1,1.1,-6.31,z0),(-1.2,1.2,z1,9.14)): poly('checker',(0,G,0),X,-Zz,sbox(a,-d,b,-c),uvo=(0,0),q=.8)
     # ściany parteru
     F=[dict(u=9.4,w=2.4,h=4.3,arch=1,d=.7,rm='trim')]+[dict(u=9.4+s*5.2,w=1.7,h=3.7,y=.95,arch=1,d=.7,kind='window',rm='trim') for s in(-1,1)]
@@ -132,7 +165,7 @@ def build():
         for dz in(-.6,.6): candelabra(s*(x1-.3),G+.98,-2.9+dz,.45,3,.13,I=.9)
         prop('marble_bust_01',s*(x1-.3),G+.98,-2.9,-s*PI/2,1.15,3,'#9a958c')
         prop('potted_plant_02',s*8.6,G,7.9,s,1.7,2);prop('ArmChair_01',s*8.5,G,6.6 if s<0 else 1.8,-s*PI/2,1.05,3,'#402d24',sol=(.4,.4,1.))
-    prop('vintage_grandfather_clock_01',-8.9,G,-4.9,PI/2,1.15,3,'#7d766b',sol=(.35,.3,2.2));prop('Sofa_01',8.6,G,-4.7,-PI/2,1.1,2,sol=(.8,.35,.9));prop('Sofa_01',7.6,G,-4.4,-2.5,1.1,1,'#5d564d',rx=0,sol=(.8,.35,.9))
+    prop('vintage_grandfather_clock_01',-8.9,G,-4.9,PI/2,1.15,3,'#7d766b',sol=(.35,.3,2.2));prop('Sofa_01',8.6,G,-4.7,-PI/2,1.1,2,sol=(.8,.35,.9));prop('Sofa_01',7.95,G,-4.0,-2.5,1.1,1,'#5d564d',rx=0,sol=(.8,.35,.9))
     prop('dining_chair_02',3.5,G+.12,5.1,1.,1.,1,'#7d766b',rx=1.5);prop('dining_chair_02',-3.9,G,4.7,2.2,1.,1,'#7d766b');prop('dining_chair_02',-5.,G+.2,.3,.4,1.,1,'#7d766b',rz=1.55)
     # stolik z księgą gości
     prop('small_table' if False else 'gothic_coffee_table',4.6,G,7.4,0,1.,3,'#8a8175',sol=(.5,.35,.6)) if os.path.exists(W+'p/gothic_coffee_table.npz') else box('wood',4.6,G,7.4,1.1,.8,.6,sol=True)
@@ -142,8 +175,9 @@ def build():
     # świeczniki stojące
     for a,b in((-4.4,7.2),(3.4,1.7),(-3.4,1.7),(6.3,-3.0),(-6.3,-3.0)): candelabra(a,G,b,1.55,6,.24,I=.85,both=False);csolid(a,b,.18,G,G+1.6,2)
     wops=dict(s=[win(o['p'],o['w'],o['h'],o['y'],1,.7) for o in [dict(p=t*5.2,w=1.7,h=3.7,y=.95) for t in(-1,1)]+[dict(p=t*5.2,w=1.9,h=4.1,y=7.0+.6+.55-G) for t in(-1,0,1)]])
-    shell(x0,x1,z0,z1,G,C,wops,.72,top=Polygon([(a,-b) for a,b in jag(-.6,.6,1.9,18,4,.1)]))
-    probes(x0,x1,z0,z1,(G+.9,G+2.6,U_+1.3,U_+3.4),1.9)
+    shell(x0,x1,z0,z1,G,C,wops,.72,top=Polygon([(a,-b) for a,b in jag(-.6,.6,1.9,18,4,.1)]),bot=False)
+    poly('black',(0,G-.3,0),X,-Zz,sbox(x0-.7,-z1-.7,x1+.7,-z0+.7).difference(sbox(SZ[0]-.02,-SZ[4]-.02,SZ[2]+.02,-SZ[3]+.02)),lit='V');z.parts[-1]['mode']='H';shell(SZ[0],SXK,SZ[3],SZ[4],FS,G-.5,{},.33,top=False)
+    probes(x0,x1,z0,z1,(FS+1.1,G+.9,G+2.6,U_+1.3,U_+3.4),1.9)
     z.box=[x0,G,z0,x1,C,z1];z.cam=[0,G+2.4,3.4];mark('start',0,G,7.6,0);mark('landing',0,G+3,-4.6);mark('clock',0,9.98,z0+.3)
     return z
 def clock(x,y,zz,R=1.5,hands=True):

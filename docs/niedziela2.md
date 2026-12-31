@@ -89,7 +89,9 @@ Zapis: ciągły (przedmioty, drzwi, ostatnie spokojne miejsce), także przy wyj�
   Przygotowanie: `mkdir -p /home/user/w/{log,sh,tmp}`, potem `cp tools/proby/*.js tools/proby/sheet.py /home/user/w/` i `cp -r tools/proby/noc/* /home/user/w/`.
 - Składnia modułów: `chk.sh`. Jedna próba: `PRE=x T=85 N=30 n/f.sh <port> <m|d> <rozdział> <poziom> '{flagi}' n/<skrypt>.js`.
   Cała noc: `T=300 N=60 n/f.sh 8371 d 2 1 '{"list":1,"lampa":1}' n/cala.js`.
-- Strona z grą w Claude mieści najwyżej 512 plików. Nie trafiają tam: `tools/`, `docs/`, postacie tylko z dawnej gry
-  i tekstury `p_brass_candleholders_*`, `p_mantel_clock_01_0`, `p_ornate_mirror_01_0`, `plqz`, `velvet*`, których niedziela nie używa.
+- Strona z grą w Claude mieści najwyżej 512 plików. Paczkę składa `tools/paczka.py <pusty katalog> <esbuild>`: bez `tools/`, `docs/`, postaci tylko
+  z dawnej gry i nieużywanych tekstur, a moduły z `src/` w jednym pliku. W repozytorium kod zostaje w osobnych modułach.
+  Osobno powstaje `src/watek.js` (wczytywanie w tle). Składanie zatrzymuje się, gdy kod prosi o plik pominięty na liście `POZA`,
+  a każda próba wypisuje `BRAK PLIKU` z adresem; przed wgraniem ma nie być ani jednego. `n/wat.js` pokazuje, czy wątki w tle pracują.
 - Wypiek światła: `bakn.sh 1.0 <wątki> <strefy>`, po nim zawsze `python3 matm.py` (pilnuje wspólnych kolorów z `mats0.json`).
 - Poza repozytorium zostają surowce do pobrania od nowa (spis w docs/PLAN.md) i środowisko Pythona z bpy.

@@ -85,7 +85,7 @@ export class Rece{
  zoom(z){this.zt=cl(z,1,3.4);if(z>1.3)$('rH').textContent='';}
  ruch(dx,dy,k){if(!dx&&!dy)return;const s=opt.sen;if(this.zt>1.12){const w=2/innerHeight*k*s;this.ox+=dx*w;this.oy-=dy*w;this.idle=0;return;}const g=.0092*k*s;this.ya+=dx*g;this.vy=this.vy*.5+dx*g*30;this.pi=cl(this.pi+dy*g*.8,-1.15,1.15);this.vp=0;if(this.def.trz&&(this.tz=(this.tz||0)+Math.abs(dx)*g+Math.abs(dy)*g)>.7){this.tz=0;S.play(this.def.trz,{vol:.22+.2*Math.random(),rate:.94+.14*Math.random()});}this.idle=0;this.dir=dx>0?1:dx<0?-1:this.dir;this.moved=(this.moved||0)+Math.abs(dx)*g;if(this.moved>1.6)$('rH').textContent='';}
  // ---------- klatka ----------
- tick(dt){this.t+=dt;this.u.uT.value=this.t;const hold=this.pts.size>0||document.pointerLockElement&&this.idle<.55;this.idle+=dt;
+ tick(dt){this.t+=dt;this.u.uT.value=this.t;this.def?.tick?.(this,dt);const hold=this.pts.size>0||document.pointerLockElement&&this.idle<.55;this.idle+=dt;
   if(!hold){if(this.idle<8&&this.idle>0){const q=this.ya+this.vy*.16;this.ty=Math.round(q/PI)*PI;this.idle=9;}const w=8.5,x=this.ya-this.ty,ac=-w*w*x-2*w*this.vy;this.vy+=ac*dt;this.ya+=this.vy*dt;const a2=-60*this.pi-15.5*this.vp;this.vp+=a2*dt;this.pi+=this.vp*dt;}else this.vy*=Math.exp(-dt*6);
   this.lift=Math.max(0,this.lift-dt*2.1);this.z+=(this.zt-this.z)*Math.min(1,dt*12);const L=(this.z-1)*.55;if(this.zt<=1.12){this.ox*=Math.exp(-dt*10);this.oy*=Math.exp(-dt*10);}this.ox=cl(this.ox,-L*.62,L*.62);this.oy=cl(this.oy,-L,L);
   this.a=this.out?Math.max(0,this.a-dt/.26):Math.min(1,this.a+dt/.55);this.txt();if(this.out&&this.a<=0)this.koniec();}

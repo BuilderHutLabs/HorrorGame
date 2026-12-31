@@ -23,7 +23,7 @@ export function mis(X,o){const{G,W,A,L,p,H,PI,cl,sst,bg}=X,f=G.f,lat=f.lat;let m
  const malo=()=>L.naf!=null&&L.naf<.2;
  // w świetle: kołysze się na granicy blasku, a im słabszy płomień, tym stoi bliżej i dalej wyciąga ręce
  const wSwietle=m=>{const u={value:0};for(const q of m.c.m.mats)if(q&&!q.__p){q.__p=1;q.vertexShader=q.vertexShader.replace('out vec2 vUv,vX;','out vec2 vUv,vX;out vec3 vQ;out float vJ;uniform float uUst;').replace('n=normal;','n=normal;vQ=p;vJ=0.;if(int(aB.x+.5)==5&&aW.x>.55){float w=smoothstep(1.712,1.648,p.y)*smoothstep(-.01,.12,p.z)*uUst,a=w*.62,y=p.y-1.715,z=p.z-.03;p.y=1.715+y*cos(a)-z*sin(a);p.z=.03+z*cos(a)+y*sin(a);vJ=z*uUst;}');const s=q.fragmentShader,i=s.lastIndexOf('if(uDis>0.)c+=');q.fragmentShader=(s.slice(0,i)+PASZCZA+s.slice(i)).replace('in vec2 vX;','in vec2 vX;in vec3 vQ;in float vJ;uniform float uUst;');q.uniforms.uUst=u;q.needsUpdate=true;}
-  let B=null,sz=0,gl=2,kat=0,kc=0;m.sw=0;return(m,dt,d)=>{const c=m.c;if(!m.lit||!B){c.pose('a');B=c.X.slice();}m.sw+=dt;const t=G.t,k=Math.min(1,dt*3),q=L.up&&!G.full?L.q:.6,cel=1.45+2.5*q*q+.3-(malo()?.35:0);let vx=(p.x-m.x)/(d||1),vz=(p.z-m.z)/(d||1),v=cl((d-cel)*1.5,-2.6,malo()?1.6:1.05);if(Math.abs(d-cel)<.12)v=0;const w={x:m.x+vx*v*dt+vz*.35*Math.sin(t*.9)*dt,y:m.y,z:m.z+vz*v*dt-vx*.35*Math.sin(t*.9)*dt};if(A.inS(w.x,w.z,m.y,.4)){w.x=m.x;w.z=m.z;}W.push(w,.30,2);let g=W.ground(w.x,w.z,m.y,2,.7,1);if(g<m.y-.7)g=m.y;else{m.x=w.x;m.z=w.z;}if(g>-50)m.y+=(g-m.y)*Math.min(1,dt*7);m.ry+=wr(Math.atan2(p.x-m.x,p.z-m.z)-m.ry)*k;
+  let B=null,sz=0,gl=2,kat=0,kc=0;m.sw=0;return(m,dt,d)=>{const c=m.c;if(!m.lit||!B){c.pose('a');B=c.X.slice();}m.sw+=dt;const t=G.t,k=Math.min(1,dt*3),q=L.up&&!G.full?L.q:.6,cel=1.45+2.5*q*q+.3-(malo()?.35:0);let vx=(p.x-m.x)/(d||1),vz=(p.z-m.z)/(d||1),v=cl((d-cel)*1.5,-2.6,malo()?1.6:1.05);if(Math.abs(d-cel)<.12)v=0;if(m.slucha)vx=vz=0;const w={x:m.x+vx*v*dt+vz*.35*Math.sin(t*.9)*dt,y:m.y,z:m.z+vz*v*dt-vx*.35*Math.sin(t*.9)*dt};if(A.inS(w.x,w.z,m.y,.4)){w.x=m.x;w.z=m.z;}W.push(w,.30,2);let g=W.ground(w.x,w.z,m.y,2,.7,1);if(g<m.y-.7)g=m.y;else{m.x=w.x;m.z=w.z;}if(g>-50)m.y+=(g-m.y)*Math.min(1,dt*7);m.ry+=wr(Math.atan2(p.x-m.x,p.z-m.z)-m.ry)*k;
    const s=Math.sin(t*1.55),s2=Math.sin(t*1.55-.7),e=Math.min(1,m.sw*.7),z=e*Math.max(sst(3.1,1.7,d),.25*sst(.5,.2,q));
    c.X.set(B);c.dk=.95*e;c.X[2]+=.17*s*e;c.X[0]+=.16*e+.12*z;c.X[5]+=.16*s2*e;c.X[8]-=.34*s2*e;c.X[9]+=.075*s*e;c.X[10]-=.03*Math.abs(s)*e;
    // ręce: zwisają do kolan, potem się podnoszą
@@ -33,12 +33,12 @@ export function mis(X,o){const{G,W,A,L,p,H,PI,cl,sst,bg}=X,f=G.f,lat=f.lat;let m
    c.L[0]=0;c.L[1]=.06*Math.sin(t*3.1);c.L[2]=(-.12*s2+kat)*e;c.licz();c.o.position.set(m.x,m.y,m.z);c.o.rotation.y=m.ry;u.value+=(e*(.35+.65*sst(3.6,1.7,d))-u.value)*Math.min(1,dt*2);
    if((sz-=dt)<0){sz=3.4;S.at('nuci',{x:m.x,y:m.y+1.8,z:m.z},{vol:.7,rate:.52,ref:2,occ:0});}G.fearMin=Math.max(.32*sst(4.5,1.6,d),.55*sst(.35,.08,L.q)*sst(4.6,2.6,d));m.lt=(m.lt||0)-dt;if(m.lt<0){m.lt=.5;c.light();}};};
  // jedno spotkanie: od chwili, gdy stanął w sali, aż zniknie
- const stan=async(d0,d1,pierw=0)=>{const s=o.miejsce(d0,d1,luz);if(!s)return false;o.blok(1);const s0=o.gdzie(),n0=f.nc||0;
-  m=(await X.guests([['bear',s[0],s[1],s[2],Math.atan2(p.x-s[0],p.z-s[1])]]))[0];m.act=false;m.sh=9.5;m.c.o.scale.setScalar(SKALA);m.zly=wSwietle(m);let t=0,wid=0,kon=0,kr=0,bl=0,out=0,sz=1.2,po=0;const M=m,dl=[34,46,60][lat];
+ const stan=async(d0,d1,pierw=0)=>{const s=o.scn?.(d0,d1,luz)||o.miejsce(d0,d1,luz);if(!s)return false;o.blok(1);const s0=o.gdzie(),n0=f.nc||0;
+  m=(await X.guests([['bear',s[0],s[1],s[2],Math.atan2(p.x-s[0],p.z-s[1])]]))[0];m.act=false;m.sh=9.5;m.c.o.scale.setScalar(SKALA);m.zly=wSwietle(m);let t=0,wid=0,kon=0,kr=0,bl=0,out=0,sz=1.2,po=0;const M=m,dl=o.dl||[34,46,60][lat];
   const stoi=(x,z)=>{const v={x,y:m.y,z};W.push(v,.30,2);const g=W.ground(v.x,v.z,m.y,2,.7,1);if(g<-50||Math.abs(g-m.y)>.6||H(v.x-x,v.z-z)>.3)return false;m.x=v.x;m.z=v.z;m.y+=(g-m.y)*.5;m.c.o.position.set(m.x,m.y,m.z);return true;};
   // za pierwszym razem tylko straszy: gaśnie światło, ktoś oddycha przy uchu i już go nie ma
   const chwyt=()=>{S.at('wydech',{x:p.x,y:p.y+1.5,z:p.z},{vol:1.3,ref:1.4,occ:0});if(!pierw)return G.caught('guest',m);kon=1;G.shock=1;G.shake=.45;S.play('cue_reveal',{vol:1,rate:.7});navigator.vibrate?.([60,30,120]);if(L.up)X.snuff(.3);};
-  await G.until(dt=>{t+=dt;const dx=p.x-m.x,dz=p.z-m.z,d=H(dx,dz)||1,blisko=Math.abs(p.y-m.y)<1.4;out=o.gdzie()!==s0?out+dt:0;
+  await G.until(dt=>{if(M.trzym)return!!M.koniec||G.dead;t+=dt;const dx=p.x-m.x,dz=p.z-m.z,d=H(dx,dz)||1,blisko=Math.abs(p.y-m.y)<1.4;out=o.gdzie()!==s0?out+dt:0;
    if(m.lit){if(!wid){G.shock=Math.max(G.shock,.3);S.play('cue_reveal',{vol:.7});}wid+=dt;po=0;}
    else{po+=dt;G.fearMin=.22*sst(5,1.5,d);const widz=A.seen(m);if(!widz||po<.2){m.ry=Math.atan2(dx,dz);m.c.o.rotation.y=m.ry;}
     if((sz-=dt)<0){sz=5.2;S.at('nuci',{x:m.x,y:m.y+1.8,z:m.z},{vol:.5,rate:.52,ref:2,occ:0});}
@@ -49,10 +49,10 @@ export function mis(X,o){const{G,W,A,L,p,H,PI,cl,sst,bg}=X,f=G.f,lat=f.lat;let m
     if(blisko&&d<.66&&t>1.5&&!kon)chwyt();}
    // płomień skończył się przy nim
    if(blisko&&d<3.6&&wid>.6&&L.zg&&G.t-L.zg<.25&&W.los(m.x,m.z,p.x,p.z,m.y+1.2,2)){L.zg=0;chwyt();}
-   const T=A.turon;return kon||G.dead||(f.nc||0)!==n0||out>1.1||d>19||t>dl&&!A.seen(m)&&!m.lit||t>90||T&&!T.off&&(T.hot||T.nd<6)||G.wv||!!f.ucz;});
+   const T=A.turon;return kon||M.koniec||G.dead||(f.nc||0)!==n0||out>1.1||d>19||t>dl&&!A.seen(m)&&!m.lit||t>90||T&&!T.off&&(T.hot||T.nd<6)||G.wv||!!f.ucz;});
   G.fearMin=0;m=null;A.rm(M);o.blok(0);f.misn=(f.misn||0)+1;cd=[62,44,32][lat];return true;};
- const mozna=()=>G.ch===2&&f.kb&&!f.ucz&&!G.wv&&!G.dead&&!G.hid&&!G.camF&&!(G.lockMove>0)&&!G.quiet&&!o.zajety()&&!['tow','taj','front'].includes(W.cur)&&!X.pj.gon()&&!A.tz&&!(A.turon&&!A.turon.off&&(A.turon.hot||A.turon.nd<9));
+ const mozna=()=>G.wol&&f.kb&&!f.imb&&!f.ucz&&!o.stop?.()&&!G.wv&&!G.dead&&!G.hid&&!G.camF&&!(G.lockMove>0)&&!G.quiet&&!o.zajety()&&!['tow','taj','front'].includes(W.cur)&&!X.pj.gon()&&!A.tz&&!(A.turon&&!A.turon.off&&(A.turon.hot||A.turon.nd<9));
  let zaj=0;bg(()=>G.until(dt=>{if(m||zaj)return false;const r=o.gdzie();if(r!==sala){sala=r;ts=0;}ts+=dt;cd-=dt*(malo()?2:1);if(!r||!mozna())return false;
   if(!f.nies){if(W.cur!=='hall'||!L.up||L.r<3||!o.miejsce(5.6,13,luz))return false;f.nies=1;zaj=1;bg(async()=>{try{await stan(5.6,13,1);}finally{zaj=0;}});return false;}
   if(cd>0||ts<.5||ts>7&&!malo())return false;const[a,b]=[[8,14],[6.6,11.5],[5.4,9.5],[4.6,8],[3.9,7]][Math.min(4,(f.misn||0)+(malo()?1:0))];zaj=1;bg(async()=>{try{if(!await stan(a,b))cd=2.5;}finally{zaj=0;}});return false;}));
- return{jest:()=>m};}
+ return{jest:()=>m,stan};}

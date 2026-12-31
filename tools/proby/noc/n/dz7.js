@@ -1,0 +1,8 @@
+// niedźwiedź w pracowni podczas dyżuru: zdjęcia po ciemku i w świetle
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const NM=process.env.NM||'dn',L=q=>JSON.stringify(q).slice(0,420);
+await ev(async()=>{window.__log=[];window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason?.stack||e.reason).slice(0,500);});for(let i=0;i<14;i++){await B.tick(3);await new Promise(r=>setTimeout(r,20));}});
+const T=(s,o={})=>ev(async([s,o])=>{const G=window.G,p=G.p,D=G.X.dyT;for(let i=0;i<s*30;i++){const m=D().mis;if(o.f)G.f.hak=1;if(o.patrz){const q=m||{x:-13.6,z:-4.6};p.yaw=Math.atan2(-(q.x-p.x),-(q.z-p.z));p.pitch=-.05;}if(o.lamp!=null&&!(G.lamp.lock>0)){G.lamp.up=!!o.lamp;}await B.tick(1);if(i%3===0)await new Promise(r=>setTimeout(r,6));if(o.do&&eval(o.do))break;}const m=D().mis;return{t:+G.t.toFixed(1),p:[p.x,p.z].map(v=>+v.toFixed(1)).join(','),s:G.X.iz.I?.s,at:G.X.iz.I?.at&&[G.X.iz.I.at.q,+G.X.iz.I.at.t.toFixed(1)],blok:D().blok,m:m&&[+m.x.toFixed(1),+m.z.toFixed(1),m.lit?1:0],nc:G.f.nc,lamp:G.lamp.up,q:+G.lamp.q.toFixed(2),dead:!!G.dead,use:G.cur?(typeof G.cur.label==='function'?G.cur.label():G.cur.label):null,err:window.__err};},[s,o]);
+const stan=(x,z)=>ev(async([x,z])=>{const p=G.p;p.x=x;p.z=z;p.vx=p.vz=0;await B.tick(2);},[x,z]);
+await stan(-16.7,-5.2);let r=await T(20,{f:1,lamp:0,do:'D().mis'});console.log(L(r));r=await T(1.6,{f:1,lamp:0,patrz:1});console.log(L(r));await sh(NM+'1');
+r=await T(1.2,{f:1,lamp:1,patrz:1});console.log(L(r));await sh(NM+'2');for(let i=0;i<4;i++){r=await T(1.5,{f:1,lamp:1,patrz:1});console.log(L(r));}await sh(NM+'3');
+await stan(-13.9,-5.0);r=await T(.5,{f:1,lamp:1,patrz:1});console.log(L(r));for(let i=0;i<4;i++){r=await T(1.5,{f:1,lamp:0});console.log(L(r));}

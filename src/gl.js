@@ -7,7 +7,10 @@ export const Q={etc:false,aniso:4,nrm:true,spec:true,shadow:true,cube:128};
 export const plaska=(()=>{const t=new THREE.DataTexture(new Uint8Array([128,128,180,255]),1,1);t.needsUpdate=true;return t;})();
 const blank=(()=>{const t=new THREE.DataTexture(new Uint8Array([90,84,78,255]),1,1);t.needsUpdate=true;return t;})(),flat=plaska;
 const noCube=new THREE.CubeTexture();
-export const U={uT:val(0),uC:val(new V3(0,-99,0)),uR:val(0),uDay:val(0),uL:val(new V3(0,-99,0)),uLC:val(new V3()),uLR:val(10),uMoon:val(new V3(.60,.80,1.14).multiplyScalar(5.5)),uSky:val(new V3(.40,.62,1.).multiplyScalar(13)),uCan:val(new V3(1.,.675,.375).multiplyScalar(.60)),uMist:val(new THREE.Vector4(.03,.042,.058,0)),uPud:val(1),uAmb:val(new V3(.034,.047,.070)),uFogN:val(new THREE.Vector4(.012,.018,.028,.012)),uFogT:val(new THREE.Vector4(.05,.028,.012,.004)),uFogH:val(0),tNoise:val(null),tSh:val(null),uShM:val(new THREE.Matrix4()),uShOn:val(0),tRf:val(null),uRf:val(new THREE.Vector4(0,0,1,1)),uEdge:val(1),uDark:val(0),uSnow:val(0),uShake:val(0),uHr:val(new THREE.Vector4(0,-99,0,0))};
+export const U={uT:val(0),uC:val(new V3(0,-99,0)),uR:val(0),uDay:val(0),uL:val(new V3(0,-99,0)),uLC:val(new V3()),uLR:val(10),uLF:val(0),uMoon:val(new V3(.60,.80,1.14).multiplyScalar(5.5)),uSky:val(new V3(.40,.62,1.).multiplyScalar(13)),uCan:val(new V3(1.,.675,.375).multiplyScalar(.60)),uMist:val(new THREE.Vector4(.03,.042,.058,0)),uPud:val(1),uAmb:val(new V3(.034,.047,.070)),uFogN:val(new THREE.Vector4(.012,.018,.028,.012)),uFogT:val(new THREE.Vector4(.05,.028,.012,.004)),uFogH:val(0),tNoise:val(null),tSh:val(null),uShM:val(new THREE.Matrix4()),uShOn:val(0),tRf:val(null),uRf:val(new THREE.Vector4(0,0,1,1)),uEdge:val(1),uDark:val(0),uSnow:val(0),uShake:val(0),tKol:val(null),uHr:val(new THREE.Vector4(0,-99,0,0))};
+// stan okryć w szatni (prowadzi go src/szatnia.js): do 250 okryć, wiersz 0 wychylenie, wiersz 1 miejsce
+export const KOL=new Float32Array(256*8);for(let i=0;i<256;i++)KOL[(256+i)*4+2]=-99;
+{const t=new THREE.DataTexture(KOL,256,2,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;U.tKol.value=t;}
 // szum powtarzalny 128x128 (r: chmury, g: drobny, b: komórki)
 (()=>{const n=128,d=new Uint8Array(n*n*4),rnd=(s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9E3779B9|0)>>>0)/4294967296)(7);const lat=k=>{const g=new Float32Array(k*k);for(let i=0;i<k*k;i++)g[i]=rnd();return(x,y)=>{x*=k/n;y*=k/n;const i=x|0,j=y|0;let f=x-i,h=y-j;f=f*f*(3-2*f);h=h*h*(3-2*h);const a=(p,q)=>g[(q%k)*k+p%k];return(a(i,j)*(1-f)+a(i+1,j)*f)*(1-h)+(a(i,j+1)*(1-f)+a(i+1,j+1)*f)*h;};};
  const L=[4,8,16,32,64].map(lat),M=[16,32,64].map(lat);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let s=0,a=.5;for(const f of L){s+=a*f(x,y);a*=.55;}let t=0;a=.5;for(const f of M){t+=a*f(x,y);a*=.6;}const i=(y*n+x)*4;d[i]=Math.min(255,s*268);d[i+1]=Math.min(255,t*262);d[i+2]=rnd()*255;d[i+3]=255;}
@@ -35,7 +38,7 @@ export let MAT={};export const setMat=m=>{MAT=m;};
 // ---------- shader ----------
 export const HEAD=/*glsl*/`
 #define MD vec3(${MOON.x.toFixed(5)},${MOON.y.toFixed(5)},${MOON.z.toFixed(5)})
-uniform float uT,uR,uEdge,uFogH,uLR,uDark,uDay;uniform vec3 uC,uL,uLC,uMoon,uSky,uCan,uAmb;uniform vec4 uFogN,uFogT;uniform sampler2D tNoise;
+uniform float uT,uR,uEdge,uFogH,uLR,uLF,uDark,uDay;uniform vec3 uC,uL,uLC,uMoon,uSky,uCan,uAmb;uniform vec4 uFogN,uFogT;uniform sampler2D tNoise;
 float f5(float x){x=clamp(1.-x,0.,1.);float y=x*x;return y*y*x;}vec3 nz(vec3 v){return v*inversesqrt(max(dot(v,v),1e-12));}
 vec3 cz(vec3 c){return mix(clamp(c,0.,60.),vec3(0.),equal(floatBitsToUint(c)&0x7f800000u,uvec3(0x7f800000u)));}
 float field(vec3 w){float d=distance(w,uC)-uR;if(abs(d)<1.4){float n=textureLod(tNoise,w.xz*.17+vec2(w.y*.05,-w.y*.04)+uT*.006,0.).r+.6*textureLod(tNoise,w.zy*.43+w.x*.25-uT*.012,0.).g;d+=(n-.86)*1.5*min(1.,uR*.6);}return d;}
@@ -46,16 +49,35 @@ vec3 fogC(vec3 c,vec3 a,vec3 b,vec4 f){float L=distance(a,b);if(uFogH<=0.)return
  float E=0.;if(uMist.w>0.){float ay=max(a.y,-.4),dm=(max(b.y,-.4)-ay)*1.15;float km=abs(dm)<.001?1.:(1.-exp(-dm))/dm;vec2 q=b.xz*.021+uT*vec2(.0045,-.0028);float m=textureLod(tNoise,q,0.).r*.8+textureLod(tNoise,q*3.1-uT*.006,0.).g*.35;E=min(L,70.)*uMist.w*km*exp(-1.15*ay)*max(0.,m*3.1-1.05)*smoothstep(1.,9.,L);}
  return mix((f.rgb*D+uMist.rgb*E)/max(D+E,1e-5),c,exp(-D-E));}
 `;
+// okrycia na wieszakach: każde ma swój stan w tablicy tKol (wiersz 0: wychylenie x, z i skręt; wiersz 1: środek x, z, wysokość haka, ile jeździ po drążku)
+export const WISI=/*glsl*/`
+#ifdef WIS
+uniform highp sampler2D tKol;
+void kolysz(inout vec3 w,inout vec3 n,float id){int i=int(id*255.+.5);if(i>250)return;vec4 s=texelFetch(tKol,ivec2(i,0),0),c=texelFetch(tKol,ivec2(i,1),0);if(c.z<-90.)return;
+ float k=clamp((c.z-w.y)/1.12,0.,1.25),a=s.z*smoothstep(-.06,.22,c.z-w.y),q=cos(a),p=sin(a);vec2 d=w.xz-c.xy;d=vec2(q*d.x+p*d.y,-p*d.x+q*d.y);n.xz=vec2(q*n.x+p*n.z,-p*n.x+q*n.z);
+ w.xz=c.xy+d+s.xy*vec2(mix(c.w,1.,k),k);w.y+=dot(s.xy,s.xy)*.40*k;}
+#endif
+`;
 const VERT=/*glsl*/`
 uniform vec3 uLo,uSz;uniform vec2 uUm;
-in vec4 aU;
+in vec4 aU;${WISI}
+#ifdef MOLE
+flat out float vKo;
+#endif
 #if MODE==0
 centroid out vec2 vLm;
 #else
 centroid out vec3 vLi;
 #endif
 out vec3 vW,vN;out vec2 vUv;
-void main(){vec4 w=modelMatrix*vec4(uLo+position*uSz,1.);vW=w.xyz;vN=mat3(modelMatrix)*normal;vUv=uv*uUm.x;
+void main(){vec4 w=modelMatrix*vec4(uLo+position*uSz,1.);vec3 n=normal;
+#ifdef WIS
+ kolysz(w.xyz,n,aU.w);
+#endif
+#ifdef MOLE
+ vKo=floor(aU.w*255.+.5);
+#endif
+ vW=w.xyz;vN=mat3(modelMatrix)*n;vUv=uv*uUm.x;
 #if MODE==0
 vLm=aU.xy;
 #elif MODE==1
@@ -92,7 +114,7 @@ export const LIGHT=/*glsl*/`
 uniform sampler2D tSh;uniform mat4 uShM;uniform float uShOn;
 float shadow(vec3 w,float nl){if(uShOn<.5)return 1.;vec4 p=uShM*vec4(w,1.);if(p.w<=.05)return 1.;vec3 q=p.xyz/p.w*.5+.5;if(q.x<.01||q.y<.01||q.x>.99||q.y>.99)return 1.;float z=p.w,b=.035+.05*(1.-nl)+z*.008;vec2 s=1./vec2(textureSize(tSh,0));vec2 u=q.xy/s-.5,f=fract(u);u=(floor(u)+.5)*s;
  vec4 d=vec4(textureLod(tSh,u,0.).r,textureLod(tSh,u+vec2(s.x,0),0.).r,textureLod(tSh,u+vec2(0,s.y),0.).r,textureLod(tSh,u+s,0.).r);const float n=.10,fa=14.;d=n*fa/(fa-d*(fa-n));vec4 c=step(vec4(z-b),d);float v=mix(mix(c.x,c.y,f.x),mix(c.z,c.w,f.x),f.y);float e=max(abs(q.x-.5),abs(q.y-.5));return mix(v,1.,smoothstep(.42,.49,e));}
-vec3 lantern(vec3 w,vec3 n,vec3 N,vec3 V,vec3 alb,float ro,float me){vec3 ld=uL-w;float d2=dot(ld,ld);if(d2>uLR*uLR)return vec3(0);vec3 l=ld*inversesqrt(max(d2,1e-6));float nl=dot(n,l),g=dot(N,l);if(nl<=0.)return vec3(0);float at=1.14/(d2+1.2);float q=1.-d2/(uLR*uLR);at*=q*q*smoothstep(-.05,.15,g);
+vec3 lantern(vec3 w,vec3 n,vec3 N,vec3 V,vec3 alb,float ro,float me){vec3 ld=uL-w;float d2=dot(ld,ld);if(d2>uLR*uLR)return vec3(0);vec3 l=ld*inversesqrt(max(d2,1e-6));float nl=dot(n,l),g=dot(N,l);if(nl<=0.)return vec3(0);float at=(1.14+uLF*.11)/(d2+1.2+uLF);float q=1.-d2/(uLR*uLR);at*=q*q*smoothstep(-.05,.15,g);
  vec3 h=nz(l+V);float nh=max(dot(n,h),0.),nv=max(dot(n,V),.05),a=max(ro*ro,.02),a2=a*a,dn=nh*nh*(a2-1.)+1.;float D=a2/(3.1416*dn*dn),G=.25/((nl*(1.-a*.5)+a*.5)*(nv*(1.-a*.5)+a*.5));vec3 F0=mix(vec3(.04),alb,me);vec3 F=F0+(1.-F0)*f5(dot(h,V));
  return uLC*at*nl*(alb*(1.-me)/3.1416+min(D*G,8.)*F)*3.1416*shadow(w,g);}`;
 // Postać w TERAZ. Goście: to, co zostało z ludzi po stu latach – zbutwiałe ubrania, popękane maski, pusto w środku.
@@ -129,7 +151,11 @@ centroid in vec3 vLi;
 #if MODE==2
 uniform vec3 uP[6];
 #endif
-in vec3 vW,vN;in vec2 vUv;uniform sampler2D aN,nN,aT,nT;uniform vec3 cN,cT;uniform vec4 pN,pT;uniform vec3 uSc;uniform float uGlow;
+in vec3 vW,vN;in vec2 vUv;
+#ifdef MOLE
+flat in float vKo;
+#endif
+uniform sampler2D aN,nN,aT,nT;uniform vec3 cN,cT;uniform vec4 pN,pT;uniform vec3 uSc;uniform float uGlow;
 uniform samplerCube tEN,tET;uniform vec3 uB0,uB1,uBP;uniform float uEnv,uPud;uniform sampler2D tRose;
 #if MODE==0&&defined(SPEC)
 uniform sampler2D tRf;uniform vec4 uRf;
@@ -200,6 +226,10 @@ void main(){
  {float own=smoothstep(.42,.38,nr.b),mt=smoothstep(.24,.17,nr.b),sa=max(vC.r,max(vC.g,vC.b)),mi=min(vC.r,min(vC.g,vC.b)),vm=smoothstep(.27,.19,vC.a)*smoothstep(.2,.4,(sa-mi)/max(sa,.01));alb=mix(tx*vC.rgb*vC.rgb*1.2,tx,own);nr.b=mix(mix(vC.a*(.62+.6*clamp((nr.b-.4)/.6,0.,1.)),.6,own),.3,mt);pp=vec4(1.,1.,max(mt,vm)*.9,0.);}}
 #else
  if(k<.5){uv=vUv*pN.x;alb=texture(aN,uv).rgb*cN;nr=texture(nN,uv).rgb;pp=pN;
+#ifdef MOLE
+  // dziewiętnaście zim: mole i pleśń, każde okrycie inaczej
+  {float q=fract(vKo*.6180339);vec2 m=vUv*vec2(4.,8.);float a=texture(tNoise,m*vec2(.85,.52)+q*vec2(7.3,3.1)).r,b=texture(tNoise,m*vec2(2.6,1.8)-q*5.).g,h=a*.62+b*.50+.10*(q-.5);if(h>.76)discard;alb*=mix(.22,1.,smoothstep(.76,.66,h))*mix(.50,1.08,smoothstep(.25,.72,b*.6+a*.4));alb=mix(alb,vec3(.060,.066,.050),smoothstep(.55,.80,texture(tNoise,m*.41-q*2.).r)*.6);}
+#endif
 #ifdef PROP
   float du=smoothstep(.35,.95,N.y)*.75+.18;vec3 g=vec3(dot(alb,vec3(.3,.6,.1)));float q1=texture(tNoise,vW.xz*.83+vW.yy*vec2(.61,.47)).g,q2=texture(tNoise,vW.xz*7.1+vW.yx*vec2(6.3,3.7)).g;alb=mix(alb,g,.18)*vec3(.80,.70,.58)*mix(.50,.92,smoothstep(.32,.70,q1*.8+q2*.22));alb=mix(alb,vec3(.115,.105,.088),clamp(du*smoothstep(.30,.75,texture(tNoise,vW.xz*.9+vW.y*.7).r+.10),0.,1.));nr.b=mix(nr.b,1.,(1.-pN.z)*(.45+.45*q1));
 #endif
@@ -327,7 +357,7 @@ const PUDS={gravel:[.62,1.35],cobble:[.60,1.35],ground:[.70,1.2],flag:[.655,1.2]
 const MC=new Map();
 export const allMats=new Set();
 function mk(name,era,mode,Z,v,obj,um=1){const m=MAT[name],key=[name,era,mode,Z.J.name,v,obj?obj.id:'',um.toFixed(3)].join('|');let r=MC.get(key);if(r)return r;const f=[1,3,5],hx=h=>new V3(...f.map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2)));
- const N=tex(m.n.t),T=tex(m.t.t),df={MODE:mode==='L'?0:mode==='V'?1:2,ERA:era,VAR:v};df.SP0=m.gl?'.10':'.04';if(m.gl)df.GLS='.32';if(name==='paper')df.PAP=1;if(m.ds)df.DS=1;if(m.pr)df.PROP=1;if((Z.J.snow||m.sn)&&!/snow|gravel|leaves|ground|cobble|ice|paper|winlit|dial/.test(name)){df.SNOW=(Z.J.snow||.7).toFixed(2);if(name==='plank')df.SNB='.44';}if(name==='ground'||name==='leaves')df.GND='.14';if(name==='gravel')df.GND='-.16';const oth=Q.spec&&mode!=='D'&&(era&1)&&Z.gT&&(name==='ground'?'gravel':name==='gravel'?'ground':0);if(oth)df.EDG=name==='ground'?'1.':'-1.';if(m.em)df.GLOW=1;if(Q.spec&&mode!=='D'&&PUDS[name]&&!(Z.J.dry)){const q=PUDS[name];df.PUD=q[0].toFixed(3);df.PUG=q[1].toFixed(2);}if(Z.J.snow)df.OUTS=1;if(Z.J.rose)df.ROSE=`vec4(${Z.J.rose.map(v=>v.toFixed(3)).join(',')})`;if(Q.nrm&&mode!=='D')df.NRM=1;if(Q.spec&&(m.gl||m.sp||m.n.m||m.t.m||/mwhite|mred|mgreen|wood|panel/.test(name)))df.SPEC=1;
+ const N=tex(m.n.t),T=tex(m.t.t),df={MODE:mode==='L'?0:mode==='V'?1:2,ERA:era,VAR:v};df.SP0=m.gl?'.10':'.04';if(m.gl)df.GLS='.32';if(name==='paper')df.PAP=1;if(m.ds)df.DS=1;if(m.ru&&mode==='V'){df.WIS=1;if(!/^num|^hak/.test(name))df.MOLE=1;}if(m.pr)df.PROP=1;if((Z.J.snow||m.sn)&&!/snow|gravel|leaves|ground|cobble|ice|paper|winlit|dial/.test(name)){df.SNOW=(Z.J.snow||.7).toFixed(2);if(name==='plank')df.SNB='.44';}if(name==='ground'||name==='leaves')df.GND='.14';if(name==='gravel')df.GND='-.16';const oth=Q.spec&&mode!=='D'&&(era&1)&&Z.gT&&(name==='ground'?'gravel':name==='gravel'?'ground':0);if(oth)df.EDG=name==='ground'?'1.':'-1.';if(m.em)df.GLOW=1;if(Q.spec&&mode!=='D'&&PUDS[name]&&!(Z.J.dry)){const q=PUDS[name];df.PUD=q[0].toFixed(3);df.PUG=q[1].toFixed(2);}if(Z.J.snow)df.OUTS=1;if(Z.J.rose)df.ROSE=`vec4(${Z.J.rose.map(v=>v.toFixed(3)).join(',')})`;if(Q.nrm&&mode!=='D')df.NRM=1;if(Q.spec&&(m.gl||m.sp||m.n.m||m.t.m||/mwhite|mred|mgreen|wood|panel/.test(name)))df.SPEC=1;
  const u={...U,uLo:Z.uLo,uSz:Z.uSz,uUm:val(new THREE.Vector2(1,1)),tLm:Z.lm,uSc:Z.uSc,aN:N.a,nN:N.n,aT:T.a,nT:T.n,cN:val(hx(m.n.c)),cT:val(hx(m.t.c)),pN:val(new THREE.Vector4(m.n.s,m.n.r,m.n.m,0)),pT:val(new THREE.Vector4(m.t.s,m.t.r,m.t.m,0)),uGlow:val(m.em||0),tEN:Z.eN,tET:Z.eT,uB0:Z.b0,uB1:Z.b1,uBP:Z.bp,uEnv:Z.env};if(Z.J.rose)u.tRose=tex('rose').a;
  if(oth){const e=MAT[oth],x=tex(e.n.t);Object.assign(u,{tG:Z.gT,uGm:Z.gM,aE:x.a,nE:x.n,cE:val(hx(e.n.c)),pE:val(new THREE.Vector4(1/(e.u||1),e.n.r,e.n.m,0))});}
  if(mode==='D')u.uP=obj.uP;
@@ -339,13 +369,21 @@ export function charMat(era,sk,msk=1,tur=0){let T=tex('ppl');const u={...U,uLo:v
  if(era===2&&msk&&!tur){u.uOk=val(new THREE.Vector4(.032,1.6,.05,1));u.uZ=val(Math.random());}
  const mats=[0,1,2].map(v=>{const sh=era===2&&msk&&v<2;if(v!==1&&!(era&(v?2:1))&&!sh)return null;const df={MODE:2,ERA:era,VAR:v,VC:1,SP0:'.045',SPEC:1,NRM:1};if(sk)df.SK=1;if(msk)df.MSK=1;if(tur)df.EYE=1;if(sh)df.SHA=tur?2:1;if(sh&&!tur)df.GNI=1;return new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,defines:df,uniforms:u,vertexShader:CVERT,fragmentShader:FRAG,side:df.GNI?THREE.DoubleSide:THREE.FrontSide});});
  return{u,mats,era,sk,zone(Z){u.tEN.value=Z.eN.value;u.tET.value=Z.eT.value;u.uB0.value=Z.b0.value;u.uB1.value=Z.b1.value;u.uBP.value=Z.bp.value;u.uEnv.value=Z.env.value;},p:T.p};}
-export const DV=/*glsl*/`uniform vec3 uLo,uSz;out vec3 vW;void main(){vec4 w=modelMatrix*vec4(uLo+position*uSz,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+export const DV=/*glsl*/`uniform vec3 uLo,uSz;out vec3 vW;${WISI}
+#ifdef WIS
+in vec4 aU;
+#endif
+void main(){vec4 w=modelMatrix*vec4(uLo+position*uSz,1.);
+#ifdef WIS
+ vec3 n=vec3(0.,1.,0.);kolysz(w.xyz,n,aU.w);
+#endif
+ vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const DF=e=>`precision highp float;in vec3 vW;uniform float uR;uniform vec3 uC;out vec4 o;void main(){${e===1?'if(distance(vW,uC)<uR)discard;':e===2?'if(distance(vW,uC)>uR)discard;':''}o=vec4(1.);}`;
 // miękki cień pod stopami; znika razem z epoką postaci
 const BG=new THREE.PlaneGeometry(2,2);BG.rotateX(-Math.PI/2);const BM=new Map();
 export function blob(era){let m=BM.get(era);if(!m){m=new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,uniforms:{uR:U.uR,uC:U.uC},vertexShader:'out vec3 vW;out vec2 vP;void main(){vP=position.xz;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:`precision highp float;in vec3 vW;in vec2 vP;uniform float uR;uniform vec3 uC;out vec4 o;void main(){float e=${era===3?'1.':era===2?'step(distance(vW,uC),uR)':'step(uR,distance(vW,uC))'};float r=length(vP),a=smoothstep(1.,.22,r);a=.80*a*a*e*exp(-distance(cameraPosition,vW)*.03);if(a<.004)discard;o=vec4(.004,.003,.003,a);}`});BM.set(era,m);}const q=new THREE.Mesh(BG,m);q.renderOrder=1;return q;}
 const DM=new WeakMap();
-export function depthOf(m){let d=DM.get(m);if(d)return d;const c=m.userData.ch;d=c?new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,defines:c.sk?{SK:1}:{},uniforms:c.u,side:THREE.DoubleSide,vertexShader:CVERT,fragmentShader:DF(c.era)}):new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,uniforms:{...U,uLo:m.userData.l,uSz:m.userData.s},side:THREE.DoubleSide,vertexShader:DV,fragmentShader:DF(m.userData.era)});DM.set(m,d);return d;}
+export function depthOf(m){let d=DM.get(m);if(d)return d;const c=m.userData.ch;d=c?new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,defines:c.sk?{SK:1}:{},uniforms:c.u,side:THREE.DoubleSide,vertexShader:CVERT,fragmentShader:DF(c.era)}):new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,defines:m.userData.wis?{WIS:1}:{},uniforms:{...U,uLo:m.userData.l,uSz:m.userData.s},side:THREE.DoubleSide,vertexShader:DV,fragmentShader:DF(m.userData.era)});DM.set(m,d);return d;}
 // ---------- strefa ----------
 export const setLoTo=(ms,lo,sz)=>{};
 export class Zone{
@@ -358,14 +396,14 @@ export class Zone{
 }
 export function parse(b){const dv=new DataView(b.buffer,b.byteOffset),jl=dv.getUint32(0,true),pl=dv.getUint32(4,true),J=JSON.parse(new TextDecoder().decode(b.subarray(8,8+jl)));let o=8+jl;const probe=b.subarray(o,o+pl);o+=pl;const out=[];
  const r16=(A,st,k,n)=>{let c=0;const h=o+n;for(let i=0,j=k;i<n;i++,j+=st){c=c+b[o+i]+(b[h+i]<<8)&0xffff;A[j]=c;}o+=2*n;},r8=(A,st,k,n)=>{let c=0;for(let i=0,j=k;i<n;i++,j+=st){c=c+b[o+i]&255;A[j]=c;}o+=n;};
- for(const g of J.groups){const n=g.v,P=new Uint16Array(n*4),N=new Uint8Array(n*4),T=new Uint16Array(n*2);for(let k=0;k<3;k++)r16(P,4,k,n);for(let k=0;k<3;k++)r8(N,4,k,n);for(let k=0;k<2;k++)r16(T,2,k,n);let L=null;if(g.l==='L'){L=new Uint16Array(n*2);r16(L,2,0,n);r16(L,2,1,n);}else if(g.l==='V'){L=new Uint8Array(n*4);for(let k=0;k<3;k++)r8(L,4,k,n);}
+ for(const g of J.groups){const n=g.v,P=new Uint16Array(n*4),N=new Uint8Array(n*4),T=new Uint16Array(n*2);for(let k=0;k<3;k++)r16(P,4,k,n);for(let k=0;k<3;k++)r8(N,4,k,n);for(let k=0;k<2;k++)r16(T,2,k,n);let L=null;if(g.l==='L'){L=new Uint16Array(n*2);r16(L,2,0,n);r16(L,2,1,n);}else if(g.l==='V'){L=new Uint8Array(n*4);for(let k=0;k<3;k++)r8(L,4,k,n);if(g.k)r8(L,4,3,n);}
   const I=g.w?new Uint32Array(g.i):new Uint16Array(g.i),a=o,c=o+g.i,e=g.w?c+g.i:0;let mx=-1;for(let i=0;i<g.i;i++){const v=mx+1-(b[a+i]|b[c+i]<<8|(e?b[e+i]<<16:0));I[i]=v;if(v>mx)mx=v;}o+=g.i*(g.w?3:2);out.push({g,P,N:new Int8Array(N.buffer),T:new Int16Array(T.buffer),L,I});}
  return{J,probe,out};}
 export async function loadZone(name){const[b,lm]=await Promise.all([bin(`assets/z/${name}`),name==='prop'?null:img(`assets/z/${name}.jpg`).catch(()=>null)]);const{J,probe,out}=parse(b),Z=new Zone(J);Z.pl=probe;if(Z.gT){const t=new THREE.Texture(await img(`assets/z/${name}_trawa.jpg`));t.flipY=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;t.onUpdate=lose;Z.gT.value=t;}if(lm){const t=new THREE.Texture(lm);t.flipY=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;t.onUpdate=lose;Z.lm.value=t;}
  for(const[n,t]of Object.entries(J.objs)){const g=new THREE.Group();g.position.set(t[0],t[1],t[2]);g.rotation.y=t[3];g.name=n;g.userData={id:n,uP:val(Array.from({length:6},()=>new V3(.1,.1,.1)))};Z.objs[n]=g;Z.g.add(g);}
  const B=THREE.BufferAttribute,W=[];
  for(const{g,P,N,T,L,I}of out){const q=new THREE.BufferGeometry();q.setAttribute('position',new B(P,4,true));q.setAttribute('normal',new B(N,4,true));q.setAttribute('uv',new B(T,2,true));if(L)q.setAttribute('aU',new B(L,L.length/g.v,true));q.setIndex(new B(I,1));const ob=g.o?Z.objs[g.o]:null;const lo=g.o?g.lo:g.b.slice(0,3),hi=g.o?g.hi:g.b.slice(3);const c=new V3().fromArray(lo).add(new V3().fromArray(hi)).multiplyScalar(.5);q.boundingSphere=new THREE.Sphere(c,c.distanceTo(new V3(...hi))+.01);q.boundingBox=new THREE.Box3(new V3(...lo),new V3(...hi));
-  const mt=MAT[g.m];if(!mt){console.warn('brak materiału',g.m);continue;}const dyn=ob&&{id:g.o,uP:ob.userData.uP},mats=[0,1,2].map(v=>v!==1&&!(g.e&(v?2:1))?null:mk(g.m,g.e,g.l,Z,v,dyn,g.um));const m=new THREE.Mesh(q,mats[1]);const um=g.um,l=val(new V3(...(g.o?g.lo:J.lo))),s=val(new V3(...(g.o?g.hi:J.hi)).sub(l.value));m.userData={era:g.e,mats,tr:mt.tr,um,name:g.m,l,s};for(const x of mats)if(x){x.uniforms.uLo=l;x.uniforms.uSz=s;x.uniforms.uUm=val(new THREE.Vector2(um,1));}m.renderOrder=mt.tr?5:0;m.matrixAutoUpdate=!!ob;(ob||Z.g).add(m);Z.ms.push(m);W.push(tex(mt.n.t).p,tex(mt.t.t).p);}
+  const mt=MAT[g.m];if(!mt){console.warn('brak materiału',g.m);continue;}const dyn=ob&&{id:g.o,uP:ob.userData.uP},mats=[0,1,2].map(v=>v!==1&&!(g.e&(v?2:1))?null:mk(g.m,g.e,g.l,Z,v,dyn,g.um));const m=new THREE.Mesh(q,mats[1]);const um=g.um,l=val(new V3(...(g.o?g.lo:J.lo))),s=val(new V3(...(g.o?g.hi:J.hi)).sub(l.value));m.userData={era:g.e,mats,tr:mt.tr,um,name:g.m,l,s,wis:!!(mt.ru&&g.k)};for(const x of mats)if(x){x.uniforms.uLo=l;x.uniforms.uSz=s;x.uniforms.uUm=val(new THREE.Vector2(um,1));}m.renderOrder=mt.tr?5:0;m.matrixAutoUpdate=!!ob;(ob||Z.g).add(m);Z.ms.push(m);W.push(tex(mt.n.t).p,tex(mt.t.t).p);}
  // ruchome przedmioty: światło z sondy w środku bryły (wcześniej miały stałe, więc świeciły w ruinie, a na balu były czarne)
  {const B={};for(const{g}of out)if(g.o){const b=B[g.o]??=[[9e9,9e9,9e9],[-9e9,-9e9,-9e9]];for(let i=0;i<3;i++){b[0][i]=Math.min(b[0][i],g.lo[i]);b[1][i]=Math.max(b[1][i],g.hi[i]);}}
  const c=new V3();for(const n in Z.objs){const o=Z.objs[n],b=B[n];if(!b)continue;o.updateMatrix();c.set((b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2,(b[0][2]+b[1][2])/2).applyMatrix4(o.matrix);o.userData.c=c.clone();Z.probe(c.x,c.y,c.z,o.userData.uP.value);}}

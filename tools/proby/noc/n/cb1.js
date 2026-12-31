@@ -1,0 +1,8 @@
+// w ilu miejscach domu da się pokazać prawdziwy cień: gracz 3.9 m przed straszydłem, dla punktów każdej sali
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);
+await ev(async()=>{for(let i=0;i<14;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}G.god=true;});
+console.log(await ev(async()=>{const X=G.X,W=G.W,p=G.p,O=[],{PKT}=await import('./src/drogi.js').then(m=>m,()=>({}));const S=[['hall',[0,1.6,3.5]],['dining',[12,1.6,6.5]],['lib',[-12,1.6,4]],['gal',[8,7.6,0]]];
+ for(const[n,s]of S){await G.place(...s,0);for(let i=0;i<30;i++){await B.tick(1);await new Promise(r=>setTimeout(r,12));}const r=X.dom?.gdzie?.()||n;const D=X.D_||window.__D;const PO=X.A.trasy.PO;const L=[];const klucz=Object.keys(PO).filter(k=>PO[k].some(q=>{const a=X.A.trasy.PKT?.[q]||PKT?.[q];return a&&Math.hypot(a[0]-s[0],a[1]-s[2])<9&&Math.abs(a[2]-s[1])<1;}));
+  for(const k of klucz){const P=PO[k].filter(q=>!'tu'.includes(q[0])).map(q=>(X.A.trasy.PKT||PKT)[q]).filter(a=>Math.abs(a[2]-s[1])<1.2);let all=0,ok=0,bl=0,okb=0;const w_=[];for(const a of P)for(const b of P){const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<5||d>12||!W.los(a[0],a[1],b[0],b[1],a[2]+1.3,2))continue;p.x=b[0]+(a[0]-b[0])*3.9/d;p.z=b[1]+(a[1]-b[1])*3.9/d;p.y=a[2];p.yaw=Math.atan2(-(b[0]-p.x),-(b[1]-p.z));all++;const u=(b[0]-p.x)/3.9,v=(b[1]-p.z)/3.9;let w=0;while(w<9&&W.los(b[0]+u*w,b[1]+v*w,b[0]+u*(w+.4),b[1]+v*(w+.4),b[2]+1.7,2))w+=.4;const z=X.im.zBoku({x:b[0],y:b[2],z:b[1]});if(z)ok++;if(w>.9&&w<4.8){bl++;if(z)okb++;}}
+   if(all)O.push(k+': par '+all+', cień się uda '+ok+'; ze ścianą .9–4.8 m: '+bl+', w tym uda się '+okb);}}
+ return [...new Set(O)].join('\n');}));

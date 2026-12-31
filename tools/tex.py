@@ -673,6 +673,74 @@ def j_lalt():
         return np.asarray(im.resize((S,S),Image.LANCZOS),float)/255
     c=rysy(5,220,[((760,250),3)]);a=a*(1-.35*c[...,None]);save('lalt',a,None,.22,512,64)
     b=np.asarray(twarz(True).resize((S,S),Image.LANCZOS),float)/255;c=rysy(8,520,[((345,452),9),((790,300),6),((560,880),5)]);b=sat(b,.55)*np.array([.86,.84,.78]);b=b*(1-.90*np.clip(c*1.25,0,1)[...,None]);d_=sst(.2,1.7,n0)[...,None]*.55+sst(.6,1.9,fn(S,1.2,3111))[...,None]*.35;b=mix(b,b*np.array([.46,.40,.32]),np.clip(d_,0,1));save('lalt_n',b,None,.45,512,64)
+@job
+def j_okrycia():
+    """atlas okryć do szatni: 4 kroje (kolumny po 256 px), przód (0-470), tył (470-870), sukno na rękawy (870-1024). Barwę nadaje materiał"""
+    K=3;N=S*K;H=np.zeros((N,N),'f4');A=np.ones((N,N),'f4');CW=N//4;y,x=np.meshgrid(np.arange(N),np.arange(N),indexing='ij')
+    def warstwa(rys,bl=0.):
+        im=Image.new('L',(N,N),0);rys(ImageDraw.Draw(im));m=np.asarray(im,'f4')/255;return gf(m,bl) if bl else m
+    P=lambda c,s,v,t: ((c+s)*CW,(v*(470 if t==0 else 400)+(0 if t==0 else 470))*K)     # c kolumna, s 0..1 w poprzek, v 0..1 w dół, t 0 przód 1 tył
+    def wiel(L,h=.0,al=1.,bl=2.,brzeg=0.,ab=.55):
+        """płat materiału: podniesiony o h, przyciemniony al, z cieniem i stębnówką na brzegu"""
+        nonlocal H,A
+        m=warstwa(lambda d:[d.polygon(q,fill=255) for q in L]);H+=gf(m,bl)*h;A*=1+(al-1)*m
+        if brzeg: e=np.clip(gf(m,K*2.2)-m,0,1)*2;A*=1-ab*np.clip(e,0,1)
+    def linia(L,w=1.2,al=.55,h=-.5):
+        nonlocal H,A
+        m=warstwa(lambda d:[d.line(q,fill=255,width=max(1,int(w*K))) for q in L],K*.45);H+=m*h;A*=1-(1-al)*np.clip(m*1.3,0,1)
+    def guzik(c,s,v,r=5.2,al=.32,t=0,h=1.6):
+        nonlocal H,A
+        X,Y_=P(c,s,v,t);r_=r*K;q=np.hypot(x-X,y-Y_)/r_;m=(q<1).astype('f4');A*=np.where(q<1,al*(.8+.5*np.clip(1-np.abs(q-.8)*6,0,1)),1.);H+=np.where(q<1,h*np.sqrt(np.clip(1-q*q,0,1)),0);A*=1-.5*np.exp(-np.maximum(q-1,0)*4)*(q>=1)
+        for a,b in((-.22,-.22),(.22,.22),(-.22,.22),(.22,-.22)): A*=np.where(np.hypot(x-X-a*r_,y-Y_-b*r_)<r_*.13,.25,1.)
+    sc=lambda c,t,L: [P(c,a,b,t) for a,b in L];mir=lambda L:[(1-a,b) for a,b in L]
+    # fałdy sukna: pionowe, coraz głębsze ku dołowi
+    u=(x%CW)/CW;cc=x//CW;v=np.where(y<470*K,y/(470.*K),np.where(y<870*K,(y-470*K)/(400.*K),.5));n1=np.kron(fn(S//2,1.9,901),np.ones((2*K,2*K)));n1=gf(n1.astype('f4'),K*2)
+    for c,(k,am) in enumerate(((4,.6),(3,.5),(11,1.5),(7,1.1))): f=np.sin(2*np.pi*(u*k+.10*n1+.13*c))+.4*np.sin(2*np.pi*(u*(k*2+1)+.17*n1));H+=np.where((cc==c)&(y<870*K),f*am*sst(.30,1.,v)*2.2,0);A*=np.where((cc==c)&(y<870*K),1-.10*am*sst(.3,1.,v)*(1-f)*.5,1)
+    # 0: płaszcz męski dwurzędowy z aksamitnym kołnierzem
+    for M_ in(lambda q:q,mir):
+        wiel([sc(0,0,M_([(.46,.0),(.33,.035),(.24,.165),(.335,.185),(.35,.205),(.505,.40),(.52,.33),(.48,.12)]))],1.3,.97,3,1);wiel([sc(0,0,M_([(.47,.0),(.31,.0),(.30,.10),(.36,.145),(.45,.10),(.5,.06)]))],1.6,.38,2,1);wiel([sc(0,0,M_([(.10,.60),(.31,.585),(.31,.625),(.10,.64)]))],1.0,.95,2,1)
+    linia([sc(0,0,[(.60,.36),(.605,.7),(.60,1.)])],1.4,.45,-1.2)
+    for a in(.39,.585):
+        for b in(.42,.53,.64): guzik(0,a,b,5.4,.30)
+    # 1: robocza jesionka zegarmistrza: jeden rząd guzików, naszywane kieszenie, łata
+    for M_ in(lambda q:q,mir): wiel([sc(1,0,M_([(.48,.0),(.32,.0),(.30,.055),(.37,.115),(.50,.055)]))],1.4,.93,2,1);wiel([sc(1,0,M_([(.09,.56),(.34,.56),(.34,.79),(.31,.805),(.12,.805),(.09,.79)]))],.9,.94,2,1);linia([sc(1,0,M_([(.105,.575),(.325,.575),(.325,.785),(.105,.785),(.105,.575)]))],.7,.75,-.3);wiel([sc(1,0,M_([(.08,.55),(.35,.55),(.35,.605),(.08,.605)]))],1.0,.90,2,1);guzik(1,.215 if M_ is not mir else .785,.592,3.8,.34)
+    wiel([sc(1,0,[(.62,.25),(.80,.25),(.80,.40),(.71,.42),(.62,.40)])],.7,.95,2,1);linia([sc(1,0,[(.555,.06),(.56,.5),(.555,1.)])],1.4,.45,-1.2)
+    for b in(.13,.26,.39,.52,.66): guzik(1,.505,b,5.0,.30)
+    wiel([sc(1,0,[(.17,.86),(.33,.85),(.34,.955),(.18,.965)])],.5,.74,1,1);linia([sc(1,0,[(.185,.87+.0*i),(.32,.862),(.328,.945),(.192,.953),(.185,.87)]) for i in(0,)],.8,1.5,.3)
+    # 2: peleryna z plisami, kokardą i taśmą u dołu
+    wiel([sc(2,0,[(.0,.0),(1.,.0),(1.,.20),(.80,.26),(.62,.285),(.5,.29),(.38,.285),(.20,.26),(.0,.20)])],1.6,.90,3,1);linia([sc(2,0,[(0,.185),(.2,.243),(.38,.268),(.5,.273),(.62,.268),(.8,.243),(1,.185)])],2.4,.55,.8);wiel([sc(2,0,[(.36,.0),(.64,.0),(.66,.06),(.34,.06)])],1.3,.55,2,1)
+    for M_ in(lambda q:q,mir): wiel([sc(2,0,M_([(.5,.075),(.34,.045),(.32,.12),(.42,.115)]))],1.6,.42,2,1);wiel([sc(2,0,M_([(.49,.09),(.455,.10),(.42,.25),(.455,.24),(.475,.255)]))],1.1,.42,2,1)
+    for t in(0,1): linia([sc(2,t,[(0,.93),(1,.93)]),sc(2,t,[(0,.955),(1,.955)])],2.0,.5,.8)
+    linia([sc(2,0,[(.5,.29),(.5,1.)])],1.2,.5,-1.)
+    # 3: kurtka do konnej jazdy: stójka, pas z klamrą, rogowe guziki, skórzane lamówki
+    wiel([sc(3,0,[(.30,.0),(.70,.0),(.69,.075),(.52,.085),(.31,.075)])],1.6,.55,2,1);linia([sc(3,0,[(.56,.08),(.565,.5),(.56,1.)])],2.2,.42,-1.)
+    for b in(.14,.24,.34,.55,.66): guzik(3,.50,b,5.8,.55)
+    for t in(0,1): wiel([sc(3,t,[(0,.425),(1,.425),(1,.47),(0,.47)])],1.8,.42,2,1);linia([sc(3,t,[(0,.432),(1,.432)]),sc(3,t,[(0,.463),(1,.463)])],.7,1.5,.2);linia([sc(3,t,[(0,.975),(1,.975)])],6,.5,.6)
+    wiel([sc(3,0,[(.45,.415),(.55,.415),(.55,.48),(.45,.48)])],2.2,1.9,1,1);wiel([sc(3,0,[(.468,.428),(.532,.428),(.532,.467),(.468,.467)])],-1.4,.35,1)
+    for M_ in(lambda q:q,mir): wiel([sc(3,0,M_([(.12,.56),(.34,.60),(.33,.645),(.11,.605)]))],1.1,.62,2,1);wiel([sc(3,0,M_([(.18,.20),(.36,.20),(.36,.245),(.27,.262),(.18,.245)]))],1.,.90,2,1)
+    # tyły: szew środkowy, patka, rozcięcie
+    for c in(0,1,3): linia([sc(c,1,[(.5,.02),(.5,1.)])],1.1,.6,-.7);wiel([sc(c,1,[(.5,.66),(.525,1.),(.475,1.)])],-.8,.45,3)
+    for c in(0,1): wiel([sc(c,1,[(.34,.42),(.66,.42),(.66,.475),(.34,.475)])],1.2,.92,2,1);guzik(c,.38,.447,4.4,.32,1);guzik(c,.62,.447,4.4,.32,1);wiel([sc(c,1,[(.24,.0),(.76,.0),(.74,.06),(.5,.075),(.26,.06)])],1.4,.38 if c==0 else .92,2,1)
+    # rękawy: pas sukna, na końcu (prawa strona) mankiet
+    for c in range(4): X0=(c+.80)*CW;m=((x>X0)&(x<(c+1)*CW)&(y>870*K)).astype('f4');H+=gf(m,2)*1.0;A*=1-.18*m;A*=1-.5*np.exp(-np.abs(x-X0)/(K*1.6))*(y>870*K)
+    # splot sukna, zagniecenia i kłaczki
+    tw=.5+.5*np.sin((x+y)*2*np.pi/(K*2.6));H+=tw*.16+gf(np.random.default_rng(5).standard_normal((N,N)).astype('f4'),K*.7)*.9;nz=np.kron(fn(S,1.3,903),np.ones((K,K))).astype('f4');nz=gf(nz,K*.6);H+=nz*.7
+    dz=lambda a:a.reshape(S,K,S,K).mean((1,3));ao=np.clip(gf(H,K*5)-H,0,3);A*=1-.16*np.clip(ao,0,2.2);a=dz(A)*(.80+.05*fn(S,1.5,905));Hs=dz(H)
+    save('okrycia',np.repeat(a[...,None],3,2),h2n(Hs,.42),.92,1024,1024)
+@job
+def j_numerki():
+    """atlas 8x8: krążki z numerami 1..24 (wiersze 0-2), papierowe karteczki z rocznikami 1915..1933 (wiersze 3-5), reszta pusta"""
+    K=2;C=128*K;N=1024*K;im=Image.new('RGB',(N,N),(120,92,48));H=np.zeros((N,N),'f4');R=np.ones((N,N),'f4')*.34;y,x=np.meshgrid(np.arange(N),np.arange(N),indexing='ij');q=np.random.default_rng(77)
+    base=np.ones((N,N,3))*col('#b98f45')*(1+.10*np.kron(fn(S,1.4,801),np.ones((2,2)))[...,None]);txt=Image.new('L',(N,N),0);d=ImageDraw.Draw(txt)
+    for i in range(24):
+        cx,cy=(i%8+.5)*C,(i//8+.5)*C;r=np.hypot(x-cx,y-cy)/(C*.5);H+=np.where(r<1,2.2*np.clip((1-r)*9,0,1)-1.1*np.exp(-((r-.80)/.035)**2),0);t=str(i+1);ft=ImageFont.truetype('/home/user/w/f/cinzel-700.ttf',int(C*(.56 if len(t)<2 else .46)));d.text((cx,cy+C*.045),t,font=ft,fill=255,anchor='mm');d.ellipse([cx-C*.035,cy-C*.43,cx+C*.035,cy-C*.36],fill=255)
+    m=np.asarray(txt,'f4')/255;H-=gf(m,1.2)*2.6;b=base*(1-.80*gf(m,.8)[...,None]);b*=(1-.35*np.clip(gf(m,5)-m*.5,0,1))[...,None]
+    pap=Image.new('RGB',(N,N),(0,0,0));d=ImageDraw.Draw(pap);pm=Image.new('L',(N,N),0);e=ImageDraw.Draw(pm)
+    for i in range(19):
+        k=24+i;X0,Y0=(k%8)*C,(k//8)*C;tt=Image.new('L',(C,C),0);g=ImageDraw.Draw(tt);g.text((C*.5+q.uniform(-4,4)*K,C*.56),str(1915+i),font=ImageFont.truetype('/home/user/w/f/caveat.ttf',int(C*.50)),fill=255,anchor='mm',stroke_width=1);tt=tt.rotate(q.uniform(-7,7),Image.BICUBIC);c0=tuple(int(v*(1-.012*i)) for v in(214,200,168));d.rectangle([X0,Y0,X0+C,Y0+C],fill=tuple(int(v*(.72+.015*i)) for v in(214,200,168)));pap.paste((34,28,34),(X0,Y0),tt);e.rectangle([X0,Y0,X0+C,Y0+C],fill=255);d.ellipse([X0+C*.46,Y0+C*.06,X0+C*.54,Y0+C*.14],fill=(28,22,18))
+    pm=np.asarray(pm,'f4')/255;pap=np.asarray(pap,float)/255*(1+.05*np.kron(fn(S,1.2,811),np.ones((2,2)))[...,None]);b=mix(b,pap,pm);R=R*(1-pm)+.92*pm;H*=1-pm
+    for lit,s_ in((None,1),):
+        z=lambda a:a.reshape(S,2,S,2,*a.shape[2:]).mean((1,3));save('numerki',z(b),h2n(z(H),.8)*.9,z(R),1024,512)
 if __name__=='__main__':
     from multiprocessing import Pool
     w=sys.argv[1:] or list(J)

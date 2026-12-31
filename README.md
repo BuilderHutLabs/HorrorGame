@@ -6,12 +6,13 @@ To nowa, osobna wersja gry, na gałęzi `trzy-noce`. Dotychczasowa gra jest na g
 i pod adresem [builderhutlabs.github.io/HorrorGame](https://builderhutlabs.github.io/HorrorGame/).
 
 Rok 1934. „Potrzebny zegarmistrz na trzy noce”, od niedzieli do wtorku. Pałac jest ruiną, a w świetle lampy wciąż trwa bal
-z 1914 roku. Gotowa jest **niedziela**; poniedziałek i wtorek dopiero powstaną.
+z 1914 roku. Gotowe są **niedziela** i **poniedziałek**; wtorek z zakończeniami dopiero powstanie.
 
 - Lampa pokazuje tamtą noc: całe schody, zapalone świece, gości przy stole. Kto świeci za długo, zostaje zauważony.
 - Turoń jest ślepy i milczy, ale słyszy kroki, bieg i drzwi. Można stanąć bez ruchu, schować się albo zamknąć mu drzwi przed nosem.
 - Drzwi otwiera się i zamyka samemu, niektóre na klucz. Znalezione rzeczy trafiają do kieszeni, można je obejrzeć z obu stron.
-- Noc kończy dyżur w pracowni: jedna dźwignia i dwa wejścia.
+- Noc kończy dyżur w pracowni: jedna dźwignia i dwa wejścia, a w poniedziałek trzy.
+- W poniedziałek dwa straszydła zapomniały, kim były. Prawdziwe imię je uwalnia, błędne rozjusza, a kartka czytana przy świetle Hrabiego kłamie.
 - Trzy poziomy: Opowieść, Trzy świece i Szalone dni.
 
 ## Sterowanie
@@ -37,12 +38,14 @@ Potem otwórz `http://localhost:8000`.
 
 ## Jak to jest zrobione
 
-- `src/` to gra: silnik obrazu na Three.js z własnymi shaderami, dźwięk w WebAudio, scenariusz w `story.js`, `poczatek.js`, `noc.js`, `strych.js` i `dyzur.js`, teksty w `text.js`.
+- `src/` to gra: silnik obrazu na Three.js z własnymi shaderami, dźwięk w WebAudio, scenariusz niedzieli w `poczatek.js`, `noc.js`, `strych.js` i `dyzur.js`,
+  poniedziałku w `pon.js`, `imie.js`, `wrona.js`, `blazen.js`, `wieza.js` i `dyzurp.js`, wspólne zachowanie domu w `dom.js`, teksty w `text.js`.
 - `tools/` to generator: Python buduje geometrię pałacu, ogrodu, przedmiotów i postaci, a program w C++ (Embree) wypieka światło
   osobno dla księżyca, nieba i świec. Wynik trafia do `assets/`. Narzędzia nie są potrzebne do grania.
 - `tools/proby/` to automatyczny gracz, który przechodzi rozdziały i robi zdjęcia.
-- `tools/proby/noc/` to to samo dla niedzieli: pojedyncze próby i cała noc jednym ciągiem (`n/cala.js`).
-- `docs/niedziela2.md` to notatki o niedzieli, `docs/PLAN.md` o dawnej grze i narzędziach. Uwaga, zdradzają fabułę.
+- `tools/proby/noc/` to to samo dla nowych nocy: pojedyncze próby i całe noce jednym ciągiem (`n/cala.js` niedziela, `n/pn.js` poniedziałek).
+- `tools/paczka.py` składa wersję do wgrania jako strona: tylko potrzebne zasoby, a kod w jednym pliku.
+- `docs/niedziela2.md` to notatki o niedzieli, `docs/poniedzialek.md` o poniedziałku, `docs/PLAN.md` o dawnej grze i narzędziach. Uwaga, zdradzają fabułę.
 
 ## Źródła i licencje
 

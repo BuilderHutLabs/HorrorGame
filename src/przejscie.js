@@ -14,7 +14,7 @@ const DL=[0];for(let i=1;i<TR.length;i++){const a=TR[i-1],b=TR[i];DL.push(DL[i-1
 const punkt=s=>{s=Math.max(0,Math.min(DL[DL.length-1],s));let i=1;while(i<DL.length-1&&DL[i]<s)i++;const a=TR[i-1],b=TR[i],t=(s-DL[i-1])/((DL[i]-DL[i-1])||1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];};
 // najbliższe miejsce na drodze i odległość od niej (wnęka z kryjówką jest z boku)
 const rzut=(x,z,y)=>{let bs=0,bd=1e9;for(let i=1;i<TR.length;i++){const a=TR[i-1],b=TR[i],u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[0])*u+(z-a[1])*v+(y-a[2])*w)/(u*u+v*v+w*w||1))),d=Math.hypot(a[0]+u*t-x,a[1]+v*t-z,(a[2]+w*t-y)*2);if(d<bd){bd=d;bs=DL[i-1]+(DL[i]-DL[i-1])*t;}}return[bs,bd];};
-export function przejscie(X){const{G,W,A,L,p,H,PI,sst,bg}=X,q={},gra=()=>G.ch===2,wolne=()=>!q.b&&!G.camF&&!(G.lockMove>0)&&!G.dead;let gon=null;
+export function przejscie(X){const{G,W,A,L,p,H,PI,sst,bg}=X,q={},gra=()=>!!G.wol,wolne=()=>!q.b&&!G.camF&&!(G.lockMove>0)&&!G.dead;let gon=null;
  q.w=()=>p.x<-21.65&&W.cur==='taj';q.b=0;
  // przejście przez dziurę: chwila ciemności i już po drugiej stronie
  const przez=async(x,y,z,yaw,zony,po)=>{if(q.b||G.dead)return;q.b=1;const rn=G.run;G.lockMove=99;ui.veil(1,.22);try{await G.wait(.26);if(G.dead)return;G.hid=null;ui.slit(null);G.szp.off();await G.place(x,y,z,yaw,zony);if(G.run!==rn||G.dead)return;po?.();}finally{q.b=0;if(G.run===rn&&!G.dead){G.lockMove=0;ui.veil(0,.35);}}X.zapis();};
@@ -41,11 +41,13 @@ export function przejscie(X){const{G,W,A,L,p,H,PI,sst,bg}=X,q={},gra=()=>G.ch===
  const doSzafy=()=>{sciag(.7);const g=gon;return przez(-19.9,G0,-7.9,-PI/2,['lib'],()=>{G.hide(q.kryjowka);
    // idzie krok w krok: za chwilę sam wyłamie tylną ściankę
    if(g){koniec(1e9);bg(async()=>{await G.wait(1.3);if(G.dead||W.cur!=='lib')return q.onkoniec?.(12);S.at('trzask',{x:-21,y:G0+1.2,z:-7.9},{vol:1.1,ref:4,occ:0});const T=await A.spawn(-19.9,-7.7,G0,null,{prac:0});T.na='s4';q.onkoniec?.(0);A.spot(T,'kryjówka',1);T.tx=p.x;T.tz=p.z;});}});};
+ // zegar drży, kiedy ktoś napiera na niego od środka
+ q.cz=[];q.drga=v=>{for(const[g,x,r]of q.cz){g.position.x=x+Math.abs(v);g.rotation.y=r+v*.8;}};
  // ---------- pracownia: zegar ----------
  q.zegar=()=>X.przy('tow',Z=>{const f=G.f,o=f.tajz?1.95:0;const s0=[ZEG[0]-.2,ZEG[0]+.38,ZEG[1]-.36,ZEG[1]+.36,U0,U0+2.3,3];Z.xs.push(s0);X.zap(()=>{const i=Z.xs.indexOf(s0);if(i>=0)Z.xs.splice(i,1);});
-   X.prop('szz',ZEG[0],U0,ZEG[1],PI/2);const pv=zg(-.265,.2,.362),wt=(a,b,c)=>{const v=zg(a,b,c),s=Math.sin(-o),k=Math.cos(-o),x=v[0]-pv[0],z=v[2]-pv[2];return[pv[0]+x*k+z*s,v[1],pv[2]-x*s+z*k];};
-   X.prop('szd',...pv,PI/2-o);for(const[n,a,c]of[['szg',.03,.378],['szm',.314,.383]]){const g=X.prop(n,...wt(0,1.62,c),PI/2-o);g.rotation.z=a;}
-   if(f.tajz)X.prop('czern',...zg(0,.24,.046),PI/2);
+   q.cz=[];const cz=g=>{q.cz.push([g,g.position.x,g.rotation.y]);return g;};X.zap(()=>{q.cz=[];});cz(X.prop('szz',ZEG[0],U0,ZEG[1],PI/2));const pv=zg(-.265,.2,.362),wt=(a,b,c)=>{const v=zg(a,b,c),s=Math.sin(-o),k=Math.cos(-o),x=v[0]-pv[0],z=v[2]-pv[2];return[pv[0]+x*k+z*s,v[1],pv[2]-x*s+z*k];};
+   cz(X.prop('szd',...pv,PI/2-o));for(const[n,a,c]of[['szg',.03,.378],['szm',.314,.383]]){const g=cz(X.prop(n,...wt(0,1.62,c),PI/2-o));g.rotation.z=a;}
+   if(f.tajz){X.prop('czern',...zg(0,.24,.046),PI/2);const w=(a,b,c,ry,rx,sx,sy)=>{const g=X.prop('czern',...zg(a,b,c),ry,rx);g.scale.set(sx,sy,1);};w(.245,.21,.2,0,0,.60,1.02);w(-.245,.21,.2,PI,0,.60,1.02);w(0,.224,.352,PI/2,-PI/2,1,.185);w(0,1.93,.04,PI/2,PI/2,1,.185);}
    G.on(()=>f.tajz?'Wejdź za zegar':f.tajq?'Zamknięte od środka':'Otwórz zegar',...zg(0,1.3,.3),1.9,()=>{if(!f.tajz){f.tajq=1;S.at('locked',{x:ZEG[0],y:U0+1.1,z:ZEG[1]},{vol:.7,ref:2,occ:0});return;}sciag(.6);przez(-22.5,U0,-7.2,PI/2,['taj','tow']);},{cos:.5,if:()=>gra()&&wolne()});});
  const doPracowni=()=>{sciag(.7);const g=gon;return przez(-20.45,U0,ZEG[1],-PI/2,['tow'],()=>{if(g){koniec(18);bg(async()=>{for(let i=0;i<4;i++){await G.wait(.55);S.at(i%2?'drap':'stuk',{x:ZEG[0],y:U0+1.2,z:ZEG[1]},{vol:1,rate:.6,ref:3,occ:0});G.shake=Math.max(G.shake,.1);}});}});};
  // ---------- krypta: nisza ----------

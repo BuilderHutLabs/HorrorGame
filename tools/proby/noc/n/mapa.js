@@ -1,0 +1,4 @@
+// mapa przejść w sali: MP='x0,x1,z0,z1,y,krok'
+require('/home/user/w/n/lib.js');
+const[x0,x1,z0,z1,y,k,px,pz]=(process.env.MP||'-9.4,9.4,-6,8.8,1.6,.5').split(',').map(Number);
+console.log(await ev(async([x0,x1,z0,z1,y,k,px,pz])=>{const G=window.G,W=G.W;for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}await G.place(px||(x0+x1)/2,y,pz||(z0+z1)/2,0);for(let i=0;i<10;i++){await B.tick(1);await new Promise(r=>setTimeout(r,15));}let o='      '+Array.from({length:Math.floor((x1-x0)/k)+1},(_,i)=>i%4===0?String((x0+i*k).toFixed(0)).padEnd(4):'').join('')+'\n';for(let z=z0;z<=z1;z+=k){let l=z.toFixed(1).padStart(5)+' ';for(let x=x0;x<=x1;x+=k){const g=W.ground(x,z,y+.3,1,.6,1),b=W.blocked(x,z,y,.28,1),g2=W.ground(x,z,y+.3,2,.6,1),b2=W.blocked(x,z,y,.28,2);l+=Math.abs(g-y)>.3?(g>y?'^':'v'):b&&b2?'#':b?'1':b2?'2':'.';}o+=l+'\n';}return o;},[x0,x1,z0,z1,y,k,px,pz]));

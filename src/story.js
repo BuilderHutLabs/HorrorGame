@@ -10,17 +10,20 @@ import {Rece} from './rece.js';
 import {RZ} from './rzeczy.js';
 import {ekwipunek} from './eq.js';
 import {duchy} from './duchy.js';
+import {szatnia} from './szatnia.js';
 import {rzut} from './rzut.js';
 import {izba} from './izba.js';
 import {przejscie} from './przejscie.js';
 import {poczatek} from './poczatek.js';
 import {noc} from './noc.js';
+import {pon} from './pon.js';
 import {dyzur} from './dyzur.js';
+import {dyzurp} from './dyzurp.js';
 const {U}=GL,H=Math.hypot,PI=Math.PI,cl=(x,a,b)=>x<a?a:x>b?b:x,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 // zapisy sprzed przebudowy niedzieli nie pasują do nowych rozdziałów
 export const WER=3;
 // uchwyty, które rozdział ustawia sobie na G, a przy zmianie rozdziału znikają
-const UCH=['onheard','tspot','onlamp','onban','ondoor','onlocked','onklucz','onshut','onobronil','oncaught','onfell','ontspot','zoneCb','pushX','iceAt','oncrunch','onhide','onsmierc','onsnuff'];
+const UCH=['onheard','tspot','onlamp','onban','ondoor','onlocked','onklucz','onshut','onobronil','oncaught','onfell','ontspot','zoneCb','pushX','iceAt','oncrunch','onhide','onsmierc','onsnuff','onkrok','drugi'];
 export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,sst,tx:t=>tx(t,G.who)};
  const bg=X.bg=f=>{Promise.resolve().then(f).catch(e=>{if(e!==STOP)console.error(e);});};
  // ---------- rzeczy przywiązane do sali: powstają razem z nią i znikają, gdy sala schodzi z pamięci ----------
@@ -61,27 +64,32 @@ export function story(G){const W=G.W,A=G.ai,L=G.lamp,p=G.p,X={G,W,A,L,p,H,PI,cl,
   for(let i=0;i<19;i++){const w=Math.floor(i/10),k=i%10,x=46+k*46+(r()-.5)*12,y=60+w*150+(r()-.5)*12,a=(r()-.5)*10,b=(r()-.5)*14,h=88+r()*16,st=.55+.45*Math.min(1,i/14);for(const[d,l,al,q]of[[-2.5,4,.8*st,'#cfcabb'],[1,9,.95*st,'#000']]){g.strokeStyle=q;g.globalAlpha=al;g.lineWidth=l;g.beginPath();g.moveTo(x+d,y);g.quadraticCurveTo(x+a+d,y+h*.5,x+b+d,y+h);g.stroke();}}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;const m=new THREE.Mesh(new THREE.PlaneGeometry(.60,.45),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,uniforms:{t:{value:t},uL:U.uL,uLC:U.uLC},vertexShader:'out vec2 vU;out vec3 vW;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'precision highp float;in vec2 vU;in vec3 vW;out vec4 o;uniform sampler2D t;uniform vec3 uL,uLC;void main(){vec4 c=texture(t,vU);vec3 l=uL-vW;o=vec4(c.rgb*(vec3(.26,.33,.44)+uLC*.5/(1.+dot(l,l))),c.a);}'}));m.position.set(X.KR[0],X.KR[1],X.KR[2]);m.rotation.y=X.KR[3];W.sc.add(m);X.tl=m;};
  // ---------- zapis: co chwilę, po każdej ważnej rzeczy i przy wyjściu z gry ----------
- X.zapis=()=>{const f=G.f;if(!(G.ch>=1)||G.ch>3||G.dead||G.falling||G.titleCam||G.loading||G.bal||!X.gotowe)return;if(G.ch<3&&!G.hid&&!G.camF){const q=p.safe[Math.max(0,p.safe.length-2)];if(q)f.gp=[...q.map(v=>+v.toFixed(2)),+p.yaw.toFixed(2)];}f.otw=Object.keys(W.D).filter(k=>W.D[k].g&&!W.D[k].free&&W.D[k].to===1);G.save(G.ch);};
- let zt=0;X.tick=dt=>{X.eq.tick(dt);if((zt+=dt)>9){zt=0;X.zapis();}};
+ X.zapis=()=>{const f=G.f;if(!(G.ch>=1)||G.ran||G.dead||G.falling||G.titleCam||G.loading||G.bal||!X.gotowe)return;if(!G.str&&!G.hid&&!G.camF){const q=p.safe[Math.max(0,p.safe.length-2)];if(q)f.gp=[...q.map(v=>+v.toFixed(2)),+p.yaw.toFixed(2)];}f.otw=Object.keys(W.D).filter(k=>W.D[k].g&&!W.D[k].free&&W.D[k].to===1);G.save(G.ch);};
+ let zt=0;X.tick=dt=>{X.eq.tick(dt);X.sz?.tick(dt);if((zt+=dt)>9){zt=0;X.zapis();}};
  ui.onstop=()=>{try{X.zapis();}catch(e){console.warn(e);}};
  // ---------- tytuł ----------
- async function title(){ui.title(1);ui.veil(1,0);G.titleCam=true;G.full=false;L.have=false;G.f={};X.clean();X.eq.rys();X.doors([]);W.D.front.nosol=0;await G.place(0,0,52,0,['front']);G.lockMove=99;G.camF=(c,t)=>{const a=t*.05;c.position.set(Math.sin(a)*3.2,1.5+Math.sin(a*.7)*.3,49+Math.cos(a*.8)*2.5);c.rotation.set(.135,Math.sin(a)*.06,0);};if(!G.running)G.start();ui.play(0);let sv=store.get('save');if(sv?.v!==WER)sv=null;ui.ready(sv);ui.veil(0,2.2);
-  const $=i=>document.getElementById(i),pick=new Promise(r=>{let who='m';$('lat').hidden=true;for(const b of document.querySelectorAll('#who button'))b.onclick=()=>{who=b.dataset.w;$('who').hidden=true;$('lat').hidden=false;};for(const b of document.querySelectorAll('#lat button'))b.onclick=()=>r({who,lat:+b.dataset.l});$('go').onclick=()=>r({cont:1});$('new').onclick=()=>{$('cont').hidden=true;$('who').hidden=false;};});
+ async function title(){ui.title(1);ui.veil(1,0);G.titleCam=true;G.full=false;L.have=false;G.f={};X.clean();X.eq.rys();X.doors([]);W.D.front.nosol=0;await G.place(0,0,52,0,['front']);G.lockMove=99;G.camF=(c,t)=>{const a=t*.05;c.position.set(Math.sin(a)*3.2,1.5+Math.sin(a*.7)*.3,49+Math.cos(a*.8)*2.5);c.rotation.set(.135,Math.sin(a)*.06,0);};if(!G.running)G.start();ui.play(0);let sv=store.get('save');if(sv?.v!==WER)sv=null;ui.ready(sv);{const l=document.querySelector('#title .lead');if(l)l.textContent=sv?sv.ch>4?'Noc druga: poniedziałek':'Noc pierwsza: niedziela':store.get('noc2')?'Dwie noce minęły':store.get('noc1',0)>0?'Noc druga: poniedziałek':'Noc pierwsza: niedziela';}ui.veil(0,2.2);
+  const $=i=>document.getElementById(i),pick=new Promise(r=>{let who='m',n=0;$('lat').hidden=$('ktn').hidden=true;for(const b of document.querySelectorAll('#who button'))b.onclick=()=>{who=b.dataset.w;$('who').hidden=true;$('ktn').hidden=false;};const n1=store.get('noc1',0)>0;for(const b of document.querySelectorAll('#ktn button')){b.classList.toggle('alt',(b.dataset.n>0)!==n1);b.onclick=()=>{n=+b.dataset.n;{const l=document.querySelector('#title .lead');if(l)l.textContent=n?'Noc druga: poniedziałek':'Noc pierwsza: niedziela';}$('ktn').hidden=true;$('lat').hidden=false;};}for(const b of document.querySelectorAll('#lat button'))b.onclick=()=>r({who,n,lat:+b.dataset.l});$('go').onclick=()=>r({cont:1});$('new').onclick=()=>{$('cont').hidden=true;$('who').hidden=false;};});
   document.addEventListener('pointerdown',()=>{S.init().then(()=>S.decode()).then(()=>{if(G.titleCam)S.music('tytul',{vol:.8});});},{once:true});
   G.run++;bg(async()=>{G.quiet=1;for(;;){await G.wait(3.2);S.play('burn',{vol:.25});await G.wave(1,5.5,[0,1,46]);await G.wait(5.5);await G.wave(0,3.2,[0,6,14]);await G.wait(1.5);}});
   const q=await pick;ekran.enter();await S.init();S.decode();ui.veil(1,.9);await new Promise(r=>setTimeout(r,1000));ui.title(0);G.titleCam=false;G.camF=null;G.reset();S.music(null,{fade:1.5});G.lockMove=0;
   if(q.cont){G.f=sv.f;G.masks=sv.masks||[];G.who=sv.who;ui.log=sv.log||[];X.ust();return play(sv.ch);}
-  G.f=X.nowa(q.lat);G.masks=[];G.who=q.who;ui.log=[];X.ust();return play(0);}
+  G.f=q.n?X.ponf(X.nowa(q.lat)):X.nowa(q.lat);G.masks=[];G.who=q.who;ui.log=[];X.ust();return play(q.n||0);}
  // stopień trudności: 0 opowieść, 1 trzy świece, 2 szalone dni
- X.nowa=lat=>({lat,zyc:3,eq:[]});X.ust=()=>{A.lat=G.f.lat??1;L.sec=[20,16,12][A.lat];};
+ X.nowa=lat=>({lat,zyc:3,eq:[]});
+ // poniedziałek zaczyna się od tego, co zostało z niedzieli: rzeczy, nafta, otwarte drzwi i miejsce, w którym ostatnio ktoś dopadł gracza
+ X.ponf=f=>({lat:f.lat,zyc:f.lat===2?f.zyc:3,eq:(f.eq||[]).filter(i=>['plan','wsk','buty'].includes(i)),list:1,lampa:1,bal1:1,tab:1,prac:1,rura:1,kol:1,pok:1,lal:1,lal2:1,kbk:1,kb:1,zeg:1,plan:f.plan||0,nies:1,mk:1,mp:3,reg:1,bl:2,bd:1,dzk:1,pil:1,naf:Math.max(f.naf||0,.75),zl:f.zl||null,dr:{tow:1,nurs:1,lib:1,ball:1,nb:1,up:1,kor:1}});
+X.ust=()=>{A.lat=G.f.lat??1;L.sec=[20,16,12][A.lat];};
  // fresh: rozdział zaczęty od zapisu, a nie prosto z poprzedniego
- async function play(ch){let fresh=true;for(;;){try{X.gotowe=0;G.reset();X.clean();G.paused=false;X.fresh=fresh;X.t0=G.t;if(!fresh){delete G.f.gp;delete G.f.otw;}G.ch=ch;if(ch>0)G.save(ch);X.eq.rys();X.du.start(ch);const r=await CH[ch](fresh);if(r==='title')return title();ch=typeof r==='number'?r:ch+1;fresh=false;}catch(e){if(e===STOP)return;console.error(e);throw e;}}}
+ // rozdziały: 0 brama, 1 sień, 2 niedziela, 3 dyżur, 4 ranek; 5 poniedziałek, 6 dyżur, 7 ranek
+ const ROZ=ch=>{G.noc=ch>4?1:0;G.wol=ch===2||ch===5;G.str=ch===3||ch===6;G.ran=ch===4||ch===7;};
+ async function play(ch){let fresh=true;for(;;){try{X.gotowe=0;G.reset();X.clean();G.paused=false;X.fresh=fresh;X.t0=G.t;if(!fresh){delete G.f.gp;delete G.f.otw;}G.ch=ch;ROZ(ch);if(ch>0)G.save(ch);X.eq.rys();X.du.start(ch);const r=await CH[ch](fresh);if(r==='title')return title();ch=typeof r==='number'?r:ch+1;fresh=false;}catch(e){if(e===STOP)return;console.error(e);throw e;}}}
  X.play=play;ui.onback=()=>{if(G.cp&&!G.dead&&!G.titleCam)bg(async()=>{ui.veil(1,.3);await new Promise(r=>setTimeout(r,400));await G.back('back');ui.veil(0,.8);});};
  ui.onpause=v=>{S.hold(v);if(v)document.getElementById('back').textContent=G.f.prac?'Cofnij do pracowni':'Cofnij do drzwi';};
  X.title=title;
  async function dev(h){const m=h.match(/dev=([^&]+)/),a=m?m[1].split(',').map(Number):[0,1.6,7.6,0];ui.title(0);G.who='m';L.have=true;G.f=X.nowa(1);await G.place(a[0],a[1],a[2],a[3]||0);if(/full/.test(h))G.setFull(true);G.paused=false;ui.play(1);G.start();document.title='ok';}
  // #ch=N: start od rozdziału (do prób); G.f0: flagi na start
- async function from(ch,who='m'){ui.title(0);G.who=who;L.have=ch>1;const l=location.hash.match(/lat=(\d)/);G.f={...X.nowa(l?+l[1]:1),...G.f};try{const j=location.hash.match(/f=([^&]+)/);if(j)Object.assign(G.f,JSON.parse(decodeURIComponent(j[1])));}catch(e){console.warn(e);}X.ust();G.paused=false;if(!G.running)G.start();document.title='ok';return play(ch);}
- G.X=X;X.eq=ekwipunek(X);X.du=duchy(X);X.rz=rzut(X);X.iz=izba(X);X.pj=przejscie(X);
- const CH=[...poczatek(X),noc(X),...dyzur(X)];
+ async function from(ch,who='m'){ui.title(0);G.who=who;L.have=ch>1;const l=location.hash.match(/lat=(\d)/);G.f={...(ch>4?X.ponf(X.nowa(l?+l[1]:1)):X.nowa(l?+l[1]:1)),...G.f};try{const j=location.hash.match(/f=([^&]+)/);if(j)Object.assign(G.f,JSON.parse(decodeURIComponent(j[1])));}catch(e){console.warn(e);}X.ust();G.paused=false;if(!G.running)G.start();document.title='ok';return play(ch);}
+ G.X=X;X.eq=ekwipunek(X);X.du=duchy(X);X.rz=rzut(X);X.iz=izba(X);X.pj=przejscie(X);szatnia(X);
+ const CH=[...poczatek(X),noc(X),...dyzur(X),pon(X),...dyzurp(X)];
  return{dev,title,from,X};}

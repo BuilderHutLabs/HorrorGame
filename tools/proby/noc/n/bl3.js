@@ -1,0 +1,5 @@
+// pusty fotel błazna po rozmowie: czapka na fotelu, jedno zdanie za plecami
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const L=JSON.stringify;
+await ev(async()=>{window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason?.stack||e.reason).slice(0,400);});window.G.god=true;for(let i=0;i<20;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}const G=window.G;await G.place(.4,1.6,-10.9,0);});
+const T=(s,o={})=>ev(async([s,o])=>{const G=window.G,p=G.p,c=[0,1.6,-13.3];for(let i=0;i<s*30;i++){if(o.na){p.yaw=Math.atan2(-(c[0]-p.x),-(c[2]-p.z));p.pitch=-.35;}if(o.yaw!=null)p.yaw=o.yaw;if(o.lamp!=null){G.lamp.up=!!o.lamp;G.lamp.q=1;}await B.tick(1);if(i%3===0)await new Promise(r=>setTimeout(r,6));}return{t:+G.t.toFixed(1),b:G.X.bl.stan(),pyt:G.f.pyt,use:G.cur?(typeof G.cur.label==='function'?G.cur.label():G.cur.label):null,sub:document.getElementById('sub')?.textContent?.slice(0,80),err:window.__err};},[s,o]);
+console.log(L(await T(1.4,{na:1,lamp:0})));await sh('blp1');console.log(L(await T(1.2,{na:1,lamp:1})));await sh('blp2');for(let i=0;i<5;i++)console.log(L(await T(1.6,{lamp:0,na:i<2?1:0,yaw:i<2?null:Math.PI})));

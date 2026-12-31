@@ -10,6 +10,7 @@ for k_,(n_,t_) in enumerate((('a','a'),('b','a'),('c','c'))): M('blaz%d'%k_,('bl
 M('kart',('trim_n','#a9a290',1,1.),('trim','#ffffff',1,1.),1.,.0,.0,ds=1)      # kartka: rysunek podkłada gra
 M('srebro',('trim_n','#a7acb2',1,.42,.85),('trim','#fff8ec',1,.20,1),1.,.14,.6)
 M('klm',('brass_n','#ffe9c0',.8,.75,.8),('brass','#fff0d0',.8,.8,1),.6,.10,.2)      # mosiądz kluczy: jaśniejszy od starych okuć
+M('klas',('velv0','#2c2018',1,.6),('velv0','#1d130c',1,.35),1.,.05,.16);M('rekn',('velv0','#3b4250'),('velv0','#3f5a8c'),1.,.05,.10,ds=1);M('rekc',('velv0','#6a3430'),('velv0','#8e2228'),1.,.05,.10,ds=1);M('hakr',('iron_n','#ffffff',1,1,.3),('iron','#ffffff',1,1,.6),1.,.06,.08)
 M('dzk',('dzk','#5a574e'),('dzk','#d8d2c2'),1.,.1,.3)
 M('wst',('velv0','#6e2a26'),('velv0','#c02a30'),1.2,.05,.12,ds=1)
 M('wal',('wal','#8c867a'),('wal',),1.,.05,.1,ds=1);M('podsz',('velv0','#5c5040'),('velv0','#a48c68'),1.6,.04,.1,ds=1);M('blk',('trim_n','#20242e',1,.8),('trim','#1a1e2a',1,.8),1.,.05,.1)
@@ -296,5 +297,34 @@ def build():
             ms=[tube_mesh([(0,.055,-.045),(0,.16,-.042),(0,.27,-.052),(0,.335,-.056)],.054,16,.062)];P_,N_,U_,I_=lathe_mesh([(0,.0),(.050,.002),(.056,.018),(.055,.050),(.046,.082),(.026,.100),(0,.106)],22);P_=P_*A3(.92,1,2.35)+A3(0,0,.028);P_[:,1]*=np.where(P_[:,2]>.06,1-.42*np.clip((P_[:,2]-.06)/.10,0,1),1);ms.append((P_,nz(N_/A3(.92,1,2.35)),U_,I_));put('filc',merge(ms),sg*.078,.012,dz_,ry_)
             ps=[(.0545*math.cos(t),.0,.139*math.sin(t)) for t in np.linspace(0,2*PI,30)];put('okl',tube_mesh([(a,.010,c+.028) for a,_,c in ps],.0085,7),sg*.078,0,dz_,ry_);lathe_=lathe_mesh([(.0625,-.012),(.0665,-.004),(.0665,.004),(.0600,.012),(.0525,.008),(.0500,-.03)],18);put('filc',lathe_,sg*.078+math.sin(ry_)*-.056,.347,dz_-.056*math.cos(ry_),ry_)
             put('wst',tube_mesh([(sg*.078+.0600*math.cos(t)-.056*math.sin(ry_),.250+.004*math.sin(3*t),dz_-.049+.0600*math.sin(t)) for t in np.linspace(0,2*PI,26)],.0055,6))
+    # ---------- poniedziałek ----------
+    # klucz do nakręcania zegara z wieży: motylkowe ucho, długi trzon, na końcu kwadratowe gniazdo; ucho w zerze
+    with obj('knak',0,0,0):
+        put('klm',tube_mesh([(0,-.018,0),(0,-.215,0)],.0082,12));lathe('klm',0,-.026,0,[(.008,-.010),(.0155,-.006),(.0165,0),(.0155,.006),(.008,.010)],16);lathe('klm',0,-.060,0,[(.008,-.005),(.0125,-.002),(.0125,.002),(.008,.005)],14);lathe('klm',0,-.178,0,[(.008,-.005),(.0125,-.002),(.0125,.002),(.008,.005)],14)
+        for sg in(-1,1):
+            pe=[(sg*(.034+.031*math.cos(t)*(1.12 if sg*math.cos(t)*sg>0 else .92)),.006+.026*math.sin(t),0) for t in np.linspace(0,2*PI,34)];put('klm',tube_mesh(pe,.0062,9));put('klm',tube_mesh([(0,-.012,0),(sg*.012,-.002,0),(sg*.022,.004,0)],.0066,8))
+        put('klm',lathe_mesh([(0,-.0075),(.0105,-.006),(.0125,0),(.0105,.006),(0,.0075)],16),0,.006,0,rx=PI/2)
+        for i in range(4):   # tuleja z kwadratowym otworem
+            a_=i*PI/2;box('klm',.0085*math.sin(a_),-.232,.0085*math.cos(a_),.0225,.040,.0055,ry=a_,sub=.2)
+        put('black',box_mesh(.012,.002,.012,.2),0,-.2495,0)
+    # laska koniuszego: w zerze miejsce, na którym wisi (wewnętrzna strona uchwytu)
+    with obj('laska',0,0,0):
+        q_=[(-.052+.052*math.cos(t),-.038+.052*math.sin(t),0) for t in np.linspace(PI*1.02,0,16)];q_=[(-.106,-.088,0),(-.105,-.062,0)]+q_+[(.0,-.10,0),(.0,-.40,0),(.0,-.88,0)];put('klas',tube_mesh([(a+.052,b,c) for a,b,c in q_],.0118,12,.0100))
+        lathe('srebro',.052,-.205,0,[(.0116,-.030),(.0140,-.027),(.0136,0),(.0140,.027),(.0116,.030)],16);lathe('srebro',-.054,-.092,0,[(0,-.010),(.0110,-.008),(.0136,-.002),(.0134,.012),(.0116,.014)],14);lathe('iron',.052,-.900,0,[(0,-.012),(.0080,-.011),(.0112,-.004),(.0112,.026),(.0102,.028)],12)
+    # rękawiczki: niebieska większa i mała czerwona z kawałkiem sznurka
+    for nm_,L_ in(('rekp',((-.050,.004,.0,.16,'rekn',1.10,1),(.052,-.012,.006,-.22,'rekc',.80,-1))),('rekm',((0,0,0,0,'rekc',.80,-1),))):
+        with obj(nm_,0,0,0):
+            for x_,y_,z_,r_,m_,s_,sg in L_:
+                pr=[(0,-.106),(.015,-.104),(.027,-.094),(.036,-.070),(.0405,-.040),(.0375,-.012),(.0315,.0),(.0345,.004),(.0345,.034),(.0315,.040),(.0285,.034)];th=[(0,-.052),(.008,-.050),(.0145,-.040),(.0155,-.022),(.013,.004),(.008,.012)];ms=[]
+                for q_,o_,a_ in((pr,(0,0,0),0.),(th,(sg*-.044,-.018,.004),sg*-.62)):
+                    P_,N_,U_,I_=lathe_mesh(q_,18);P_=rot(P_*A3(1,1,.46),0,0,a_)+A3(*o_);N_=nz(rot(N_*A3(1,1,2.2),0,0,a_));ms.append((P_*s_,N_,U_,I_))
+                put(m_,merge(ms),x_,y_,z_,rz=r_)
+                if m_=='rekc': put('hakr',tube_mesh([(x_-.006,y_+.024*s_,z_+.012),(x_-.016,y_+.075,z_+.018),(x_-.004,y_+.115,z_+.010),(x_+.016,y_+.142,z_+.004)],.0022,5))
+    # fotel, w którym siedzi błazen
+    with obj('fotel',0,0,0): prop('ArmChair_01',0,0,0,0,1.,3,'#8a8074','#ffffff')
+    # haczyk i skobel przy zegarze w pracowni: oś haczyka w zerze, haczyk leży wzdłuż +x
+    with obj('hacz',0,0,0): put('iron',tube_mesh([(0,0,.012),(.030,0,.014),(.120,0,.014),(.150,0,.012),(.158,0,.002),(.156,0,-.010)],.0058,8,.0042));put('iron',tube_mesh([(.0115*math.cos(t),.0115*math.sin(t),.012) for t in np.linspace(0,2*PI,14)],.0046,7));put('iron',lathe_mesh([(0,-.004),(.0085,-.002),(.0090,.018),(.0060,.022),(0,.023)],10),0,0,0,rx=PI/2)
+    with obj('skob',0,0,0):
+        poly('iron',(0,0,.004),X,Y,Polygon([(-.020,-.034),(.020,-.034),(.020,.034),(-.020,.034)]).buffer(.004));put('iron',tube_mesh([(-.011,0,.002),(-.011,0,.018),(-.006,0,.026),(.006,0,.026),(.011,0,.018),(.011,0,.002)],.0040,7));[put('iron',lathe_mesh([(0,.0),(.0050,.0),(.0042,.0030),(0,.0040)],8),0,y_,.004,rx=PI/2) for y_ in(-.026,.026)]
     probes(-1,1,-1,1,(1.,),2.);z.box=[-1,-1,-1,1,1,1];z.cam=[0,0,0];return z
 if __name__=='__main__': build();finish(.3)

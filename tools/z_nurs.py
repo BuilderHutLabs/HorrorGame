@@ -90,7 +90,7 @@ def tube(side,bx,p,y,H,name=None,era=3):
     """rura głosowa: pion przy ścianie, łagodne kolano i toczony kielich z wywiniętym brzegiem"""
     O,N=onwall(side,bx,p,y,.075);R_=.030;c0=1.62;rb=.15
     L=[O+Y*(H-.05),O+Y*(c0+.35),O+Y*c0]+[O+Y*(c0-rb*math.sin(t))+N*rb*(1-math.cos(t)) for t in np.linspace(.12,1.32,14)];put('brass',tube_mesh(L,R_,20),era=era)
-    for h in(1.72,2.45,3.2,H-.25): lathe('brass',*(O+Y*h),[(R_,-.030),(R_+.010,-.026),(R_+.012,0),(R_+.010,.026),(R_,.030)],20,era);box('brass',*(O+Y*(h-.012)-N*.045),.12 if abs(N[0])<.5 else .05,.024,.05 if abs(N[0])<.5 else .12,era=era)
+    for h in [q for q in(1.72,2.45,3.2) if q<H-.35]+[H-.25]: lathe('brass',*(O+Y*h),[(R_,-.030),(R_+.010,-.026),(R_+.012,0),(R_+.010,.026),(R_,.030)],20,era);box('brass',*(O+Y*(h-.012)-N*.045),.12 if abs(N[0])<.5 else .05,.024,.05 if abs(N[0])<.5 else .12,era=era)
     d=nz(L[-1]-L[-2]);S=nz(np.cross(Y,d));B=np.cross(S,d);pr=[(.0305,-.012),(.036,-.010),(.038,.0),(.036,.010),(.031,.014),(.032,.030),(.036,.055),(.044,.080),(.057,.103),(.073,.118),(.088,.126),(.094,.128),(.0975,.1255),(.0985,.121),(.0975,.1165),(.092,.1155)]
     ins=[(.092,.1262),(.080,.1195),(.064,.109),(.050,.091),(.040,.066),(.030,.030),(.016,.012),(0,.010)]
     f=lathe_mesh(pr,40,70);M_=np.stack([S,d,B]);add('brass',L[-1]+f[0]@M_,nz(f[1]@M_),f[2],f[3] if np.linalg.det(M_)>0 else f[3][:,::-1],era)

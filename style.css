@@ -100,7 +100,7 @@ nav button{flex:1 1 130px;max-width:260px;min-height:54px;border-radius:28px;bor
 nav button.alt{background:#130e08b0;color:#ffe2a4}
 nav button:active{transform:scale(.97)}
 #lat{width:100%}#lat p{margin-bottom:12px;font-size:20px;text-shadow:0 1px 6px #000}#lat nav{flex-direction:column;align-items:center}#lat button{flex:none;width:100%;max-width:360px;padding:8px 18px 10px}#lat small{display:block;font-size:15.5px;line-height:1.25;opacity:.82}
-#who{width:100%}#who p{margin-bottom:12px;font-size:20px;text-shadow:0 1px 6px #000}
+#who,#ktn{width:100%}#who p,#ktn p{margin-bottom:12px;font-size:20px;text-shadow:0 1px 6px #000}
 .keys{font-size:15.5px;color:#cbbf a4;color:#cbbfa4;text-shadow:0 1px 4px #000}
 #load{width:190px;height:3px;background:#efe6d22e;border-radius:3px;overflow:hidden}
 #load i{display:block;height:100%;background:#ffb648;transform:scaleX(0);transform-origin:left;transition:transform .3s}
@@ -123,6 +123,7 @@ body.rd #hud,body.rd #touch{opacity:0!important;pointer-events:none}body.rd #tou
 body:not(.touch) #rece nav button::before{margin-right:11px;padding:0 7px;border:1px solid currentColor;border-radius:5px;font-size:15px;opacity:.75}
 body:not(.touch) #rO::before{content:'R'}body:not(.touch) #rX::before{content:'E'}
 #zegar{background:none;cursor:grab;touch-action:none;overflow:hidden}#zegar:active{cursor:grabbing}#zegar nav{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:190px;display:flex}body.zeg #hud,body.zeg #touch{opacity:0!important;pointer-events:none}body.zeg #touch *{pointer-events:none!important}
+#lista{background:linear-gradient(0deg,#04060ae0,#04060a80 45%,#04060a00 78%);align-items:flex-end;padding-bottom:calc(22px + env(safe-area-inset-bottom))}#lista .col{gap:10px}#liT{font-size:20px;text-align:center;text-shadow:0 1px 6px #000}#liL{flex-direction:column;align-items:center;gap:9px}#liL button{flex:none;width:100%;max-width:360px}#liL .zl{color:#f2c25a}
 #choice{background:#000000b0}#cB{font-size:24px;text-align:center}
 #pause{background:#05070bf0;align-items:flex-start}
 #pause .col{padding:18px 0 40px}
@@ -145,7 +146,9 @@ body:not(.touch) #bR::after{content:'Q'}
 body:not(.touch) #ear{right:34px;bottom:112px}
 body:not(.touch) #bV::before{content:'Q';margin-right:11px;padding:0 7px;border:1px solid #e2b85a99;border-radius:5px;font-size:15px;font-style:normal;color:#e2b85a}
 body:not(.touch) #bU::before{content:'E';margin-right:11px;padding:0 7px;border:1px solid #e2b85a99;border-radius:5px;font-size:15px;color:#e2b85a}
-body:not(.touch) #sub{bottom:90px}
-@media (min-aspect-ratio:1/1){#sub{bottom:96px;left:18%;right:18%}#bU{bottom:44px}#bV{bottom:104px}#title{background:linear-gradient(90deg,#05070be0,#05070b00 70%);align-items:center;justify-content:flex-start}#title .col{margin-left:5vw}}
-@media (max-height:480px){#sub{bottom:22px;left:24%;right:24%}#bU{bottom:78px}#bV{bottom:132px}h1{font-size:44px}}
+body.dwa #sub{bottom:calc(276px + env(safe-area-inset-bottom))}
+body:not(.touch) #sub{bottom:98px}
+body.dwa:not(.touch) #sub{bottom:162px}
+@media (min-aspect-ratio:1/1){#sub{bottom:98px;left:18%;right:18%}body.dwa #sub{bottom:162px}#bU{bottom:44px}#bV{bottom:104px}#title{background:linear-gradient(90deg,#05070be0,#05070b00 70%);align-items:center;justify-content:flex-start}#title .col{margin-left:5vw}}
+@media (max-height:480px){#sub,body.dwa #sub,body:not(.touch) #sub,body.dwa:not(.touch) #sub{bottom:12px;left:22%;right:22%;font-size:18px}#bU,#bV{bottom:108px}body.dwa #bU{left:37%}body.dwa #bV{left:63%}h1{font-size:44px}}
 body.czarno #hud>*:not(#sub):not(#card):not(#tip),body.czarno #touch{opacity:0!important;pointer-events:none!important}

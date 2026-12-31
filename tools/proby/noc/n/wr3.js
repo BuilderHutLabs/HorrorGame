@@ -1,0 +1,6 @@
+// dlaczego znika „Powiedz imię”: warunki co pół sekundy
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const DL=+(process.env.DL||8.5);
+await ev(async()=>{for(let i=0;i<14;i++){await B.tick(4);await new Promise(r=>setTimeout(r,20));}G.god=true;});
+console.log(await ev(async([DL])=>{const X=G.X,O=[];X.wr.cd(999);await G.place(0,1.6,7.4,0);G.lamp.up=false;await B.tick(20);X.wr.stan([0+.6,7.4-DL,1.6]);for(let i=0;i<200&&!X.wr.jest();i++){await B.tick(1);await new Promise(r=>setTimeout(r,10));}const t0=B.t;let n=0;
+ for(let i=0;i<30*18;i++){const k=X.wr.jest(),p=G.p;if(!k){O.push('zniknęła');break;}p.yaw=Math.atan2(-(k.x-p.x),-(k.z-p.z));p.pitch=-.03;const d=Math.hypot(k.x-p.x,k.z-p.z);G.lamp.up=!(G.lamp.lock>0);G.lamp.q=1;{const I=window.__ui.inp;I.tick=null;I.keys={};I.mx=0;I.my=d>3.9?-1:0;}
+  if(i%10===0)O.push((B.t-t0).toFixed(1)+' '+JSON.stringify({b:G.drugi?.if()?1:0,d:+d.toFixed(1),lit:k.lit?1:0,seen:X.A.seen(k)?1:0,y:+(k.y-p.y).toFixed(2),kon:k.koniec||0,trz:k.trzym||0,sc:G.scena||0,mow:!!G.mowi,mod:!!window.__ui.ui.modal,up:G.lamp.up,im:Object.keys(G.f.im).length,sub:document.getElementById('sub').textContent.slice(0,24),ms:X.ms.jest()?1:0}));await B.tick(1);}return O.join('\n');},[DL]));

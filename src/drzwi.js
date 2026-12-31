@@ -7,7 +7,7 @@ const H=Math.hypot,rnd=Math.random;
 export const strona=(d,x,z)=>(d.ax==='x'?x-d.x:z-d.zz)<0?-1:1;
 // pokój dokładniej niż strefa: kredens, sypialnia i gabinet mają własne drzwi
 export const pokoj=(x,y,z)=>{const n=zoneAt(x,y+.4,z);return n==='dining'?z<-.9?'kredens':n:n==='nurs'?z<-.9?'sypialnia':n:n==='lib'?z<-1.5?'gabinet':n:n==='tow'?y>12?'strych':n:n;};
-export const LACZY={din:['hall','dining'],pan:['dining','kredens'],stair:['kredens','kit'],nurs:['hall','nurs'],bed:['hall','sypialnia'],nb:['nurs','sypialnia'],lib:['hall','lib'],up:['hall','lib'],stu:['lib','gabinet'],tow:['hall','tow'],front:['hall','front'],mir:['dining','mir'],ora:['mir','ora'],ball:['hall','ball'],gar:['ball','gar'],kor:['kit','ora'],por:['lib','por'],cha:['por','cha'],cry:['cha','cry']};
+export const LACZY={din:['hall','dining'],pan:['dining','kredens'],stair:['kredens','kit'],nurs:['hall','nurs'],bed:['hall','sypialnia'],nb:['nurs','sypialnia'],lib:['hall','lib'],up:['hall','lib'],stu:['lib','gabinet'],tow:['hall','tow'],front:['hall','front'],mir:['dining','mir'],ora:['mir','ora'],ball:['hall','ball'],gar:['ball','gar'],kor:['kit','ora'],por:['lib','por'],cha:['por','cha'],cry:['cha','cry'],szat:['hall','szat']};
 const MUR=4.6,CHOD={bieg:{o:2.3,z:5,n:8,nz:9},normal:{o:1,z:1.15,n:5,nz:4},cicho:{o:.62,z:.62,n:1.5,nz:1.2}};
 export class Drzwi{
  constructor(G){this.G=G;this.prz={};this.st={};}
@@ -26,7 +26,7 @@ export class Drzwi{
  zamknij(k,c=this.chod()){const G=this.G,W=G.W,d=W.D[k],q=CHOD[c];d.gt=G.t;d.slow=c==='bieg'?1:q.z;d.slam=c==='bieg'?1:0;d.stoi=0;W.shut(k,d.lock);this.st[k]='z';if(c!=='bieg')S.at('skrzyp',this.at(d),{vol:c==='cicho'?.14:.34,rate:1.05,occ:0});G.onshut?.(k);
   d.shutcb=()=>{d.shutcb=null;d.slam=0;d.slow=1;if(c==='bieg'){S.at('trzask',this.at(d),{vol:.9,rate:1.12,ref:3.4,occ:0});G.shake=Math.max(G.shake,.14);}else S.at('stuk',this.at(d,1),{vol:c==='cicho'?.12:.5,rate:.62,occ:0});G.noise(d.x,d.zz,q.nz,'drzwi',d.y);G.X?.zapis?.();};}
  // klucz zostaje w zamku
- klucz(k){const G=this.G,d=G.W.D[k],id=d.key;if(d.czeka)return;d.czeka=1;S.at('klucz',this.at(d,1),{vol:1,occ:0});G.noise(d.x,d.zz,2.2,'drzwi',d.y);G.X.bg(async()=>{try{await G.wait(.85);}finally{d.czeka=0;}d.lock=0;d.key=null;d.tr=0;(G.f.dr=G.f.dr||{})[k]=1;G.X.eq?.zabierz(id);G.onklucz?.(k);await this.otworz(k);});}
+ klucz(k){const G=this.G,d=G.W.D[k],id=d.key;if(d.czeka)return;d.czeka=1;S.at('klucz',this.at(d,1),{vol:1,occ:0});G.noise(d.x,d.zz,2.2,'drzwi',d.y);G.X.bg(async()=>{try{await G.wait(.85);}finally{d.czeka=0;}d.lock=0;d.key=null;d.tr=0;(G.f.dr=G.f.dr||{})[k]=1;if(id!=='knak')G.X.eq?.zabierz(id);G.onklucz?.(k);await this.otworz(k);});}
  rygiel(k){const G=this.G,d=G.W.D[k];if(d.czeka)return;d.czeka=1;S.at('rygiel',this.at(d,1),{vol:1,occ:0});G.noise(d.x,d.zz,3.4,'drzwi',d.y);G.X.bg(async()=>{let t=0;try{await G.until(dt=>{t=Math.min(1,t+dt/.62);d.ryg=t;return t>=1;});}finally{d.czeka=0;}d.bolt=0;d.tr=0;(G.f.dr=G.f.dr||{})[k]=1;G.onklucz?.(k);G.X?.zapis?.();});}
  tick(dt){const G=this.G,W=G.W,p=G.p,T=G.ai.turon;for(const k in W.D){const d=W.D[k];if(!d.g)continue;const dx=p.x-d.x,dz=p.z-d.zz,n=d.ax==='x'?dx:dz,l=Math.abs(d.ax==='x'?dz:dx),tu=Math.abs(p.y-d.y)<1.6&&l<d.w/2+.3&&Math.abs(n)<2.4;
    // kto przeszedł przez próg, może zamknąć drzwi za sobą bez odwracania się

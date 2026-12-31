@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8">
-<title>Ostatki: pierwsza noc</title>
-<meta name="claude:search" content="Horror 3D z widokiem z pierwszej osoby. Luty 1934. Pałac w Głuszy szuka zegarmistrza na trzy noce, a zapłata jest z góry. Niedziela: klucze, zagadki, drzwi, które trzeba za sobą zamykać, goście w maskach, ślepy Turoń, który słyszy każdy krok, i dyżur do świtu. Trzy poziomy trudności.">
+<title>Ostatki: trzy noce</title>
+<meta name="claude:search" content="Horror 3D z widokiem z pierwszej osoby. Luty 1934. Pałac w Głuszy szuka zegarmistrza na trzy noce, a zapłata jest z góry. Niedziela: klucze, zagadki, drzwi, które trzeba za sobą zamykać, goście w maskach, ślepy Turoń, który słyszy każdy krok, i dyżur do świtu. Poniedziałek: szatnia z numerkami, dwa straszydła, które zapomniały swoich imion, błazen w fotelu i wnętrze zegara. Trzy poziomy trudności.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Horror w przeglądarce. Luty 1934, pałac w Głuszy szuka zegarmistrza na trzy noce. Zapłata z góry.">
 <meta name="theme-color" content="#05070b">
 <meta property="og:type" content="website"><meta property="og:locale" content="pl_PL">
-<meta property="og:title" content="Ostatki: pierwsza noc"><meta property="og:description" content="Horror w przeglądarce. Luty 1934, pałac w Głuszy szuka zegarmistrza na trzy noce. Zapłata z góry.">
+<meta property="og:title" content="Ostatki: trzy noce"><meta property="og:description" content="Horror w przeglądarce. Luty 1934, pałac w Głuszy szuka zegarmistrza na trzy noce. Zapłata z góry.">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/i/ikona-64.png"><link rel="icon" type="image/png" sizes="192x192" href="assets/i/ikona-192.png"><link rel="apple-touch-icon" href="assets/i/ikona-180.png"><link rel="manifest" href="manifest.webmanifest">
 <script>/* gdy plik z kodem się nie pobierze: dwie próby od nowa, potem komunikat */
 function naNowo(){try{var n=+(sessionStorage.getItem('ostatki3.nw')||0);if(n<2){sessionStorage.setItem('ostatki3.nw',n+1);setTimeout(function(){location.reload()},900*(n+1));return}sessionStorage.removeItem('ostatki3.nw')}catch(e){}var l=document.getElementById('lmsg');if(l)l.textContent='Nie udało się wczytać gry. Sprawdź internet i odśwież stronę.'}</script>
@@ -25,12 +25,14 @@ function naNowo(){try{var n=+(sessionStorage.getItem('ostatki3.nw')||0);if(n<2){
  <h1>Ostatki</h1><p class="lead">Noc pierwsza: niedziela</p>
  <div id="load"><i></i></div><p id="lmsg">Wczytywanie</p>
  <div id="who" hidden><p>Kto jedzie naprawić zegar?</p><nav><button data-w="m">Zegarmistrzyni</button><button data-w="t">Zegarmistrz</button></nav></div>
+ <div id="ktn" hidden><p>Od której nocy?</p><nav><button data-n="0">Niedziela</button><button data-n="5" class="alt">Poniedziałek</button></nav></div>
  <div id="lat" hidden><p>Jaka ma być ta noc?</p><nav><button data-l="0" class="alt">Opowieść<small>Świece nie gasną, potwory są wolniejsze.</small></button><button data-l="1">Trzy świece<small>Trzy życia. Po trzecim noc zaczyna się od nowa.</small></button><button data-l="2" class="alt">Szalone dni<small>Trzy życia na całą grę, mniej nafty, szybsze potwory.</small></button></nav></div>
  <nav id="cont" hidden><button id="go">Wróć do pałacu</button><button id="new" class="alt">Od początku</button></nav>
  <p class="keys" id="keys"></p></div></section>
 <section id="read" class="scr"><article id="paper"></article><p class="hint">Dotknij, żeby odłożyć</p></section>
 <section id="rece"><p id="rH"></p><p id="rT" aria-live="polite"></p><nav><button id="rO">Odwróć</button><button id="rX" class="alt">Odłóż</button></nav></section>
 <section id="zegar" class="scr"><nav><button id="zX" class="alt">Odejdź</button></nav></section>
+<section id="lista" class="scr"><div class="col"><p id="liT"></p><nav id="liL"></nav><nav><button id="liX" class="alt">Odejdź</button></nav></div></section>
 <section id="choice" class="scr"><div class="col"><p id="cB"></p><nav><button id="cA"></button><button id="cX" class="alt"></button></nav></div></section>
 <section id="pause" class="scr"><div class="col"><h2>Dziennik</h2><p id="now"></p><div id="log"></div>
  <label>Głośność <input id="vol" type="range" min="0" max="1" step=".05"></label><label>Rozglądanie <input id="sen" type="range" min=".3" max="2.5" step=".1"></label><label>Jasność <input id="bri" type="range" min=".6" max="2.4" step=".05"></label><label class="ck"><input id="big" type="checkbox"> Większe napisy</label><label class="ck"><input id="calm" type="checkbox"> Spokojna gra (mniej strachu, wolniejsze potwory)</label><label class="ck"><input id="hint" type="checkbox"> Podpowiadaj, gdy długo błądzę</label><label class="ck" hidden><input id="full" type="checkbox"> Pełny ekran</label>

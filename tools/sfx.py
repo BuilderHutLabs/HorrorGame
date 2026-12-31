@@ -376,6 +376,29 @@ def pack(out,L,extra=None):
     J={};b=b''
     for k,q,l,*_ in L: d=open(q,'rb').read();J[k]=[len(b),len(d)]+([round(l,5)] if l else []);b+=d
     J.update(extra or {});h=json.dumps(J,separators=(',',':'),ensure_ascii=False).encode();open(out,'wb').write(struct.pack('<I',len(h))+h+b);print(out,len(h)+len(b)>>10,'kB',len(L),'dźwięków')
+# krakanie wrony: szorstka krtań (impulsy z drżeniem), dwa formanty dzioba, chrypa; ma być w nim coś z ludzkiego głosu
+@sfx('kracze',.8)
+def _():
+    def kra(d,f,seed,h=.5):
+        g=np.random.default_rng(seed);n=int(d*SR);t=np.arange(n)/SR;u=t/d
+        f0=f*(1+.16*np.sin(np.pi*np.minimum(1,u*1.7))-.26*u**2)*(1+.030*np.sin(2*np.pi*31*t+2*g.random())+.035*np.interp(t,np.linspace(0,d,int(d*90)),g.normal(size=int(d*90))))
+        ph=np.cumsum(f0)/SR;fr=ph%1;pul=np.where(fr<.32,np.sin(np.pi*fr/.32)**2,0.)-.12;sub=1-.55*((np.floor(ph)%2)==1)*np.interp(u,[0,.35,1],[0,1,.8])
+        x=pul*sub+h*g.normal(size=n)*(.35+.65*(fr<.4))*.55
+        e=np.interp(u,[0,.05,.18,.62,1],[0,.9,1,.8,0])
+        y=np.zeros(n)
+        for fc,q,a in((1150-240*0,5.,1.),(1720,6.,.95),(2650,7.,.5),(560,3.,.55),(3900,5.,.22)):
+            b,a_=signal.iirpeak(min(fc,SR*.45),q,fs=SR);y+=a*signal.lfilter(b,a_,x)
+        y=np.tanh(2.6*y/np.abs(y).max())*e;return np.stack([y,y],1).astype('f4')
+    out=[]
+    for k,L in enumerate(([(.46,330,1,0.)],[(.38,345,2,0.),(.52,318,3,.52)],[(.30,352,4,0.),(.30,340,5,.40),(.62,300,6,.80)])):
+        x=lay(*[(kra(d,f,sd),at,1. if i==len(L)-1 else .8) for i,(d,f,sd,at) in enumerate(L)]);out.append(rev(flt(x,220,7000),1.6,.22))
+    return out
+# skrzydła w szatni: ciężkie, blisko
+@sfx('skrzydla',.7)
+def _():
+    g=np.random.default_rng(40);n=int(.16*SR);w=np.sin(np.pi*np.linspace(0,1,n))**2;L=[]
+    for i in range(6): q=g.normal(size=n)*w;L.append((nm(np.stack([q,q],1).astype('f4')),.18*i,1.-.10*i))
+    return [fade(flt(rev(lay(*L),1.2,.25),60,1300),.01,.3)]
 if __name__=='__main__':
     ns=sys.argv[1:] or list(F)
     with mp.Pool(4) as P: R_=P.map(job,ns,chunksize=1)

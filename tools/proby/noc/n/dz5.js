@@ -1,0 +1,5 @@
+// złapanie podczas dyżuru i pobudka: prawdziwe odczekanie
+require('/home/user/w/n/lib.js');const{sh,st,zamknij}=mk(ev,shot);const L=q=>JSON.stringify(q).slice(0,420);
+await ev(async()=>{window.addEventListener('unhandledrejection',e=>{window.__err=String(e.reason?.stack||e.reason).slice(0,500);});for(let i=0;i<14;i++){await B.tick(3);await new Promise(r=>setTimeout(r,20));}});
+const S=()=>ev(()=>{const G=window.G,p=G.p,I=G.X.iz.I;return{t:+G.t.toFixed(1),ch:G.ch,p:[p.x,p.y,p.z].map(v=>+v.toFixed(1)).join(','),s:I?.s,at:I?.at&&[I.at.q,+I.at.t.toFixed(1),I.at.d],hak:G.f.hak,szm:G.f.szm,nc:G.f.nc,zyc:G.f.zyc,tajz:G.f.tajz,dead:!!G.dead,lm:G.lockMove,sub:document.getElementById('sub')?.textContent?.slice(0,60),fig:G.X.dyT?.().A1.r,err:window.__err};});
+for(let i=0;i<+(process.env.IL||32);i++){await ev(async()=>{for(let i=0;i<30;i++){await B.tick(1);if(i%3===0)await new Promise(r=>setTimeout(r,G.dead||G.lockMove>0?28:3));}});if(i>+(process.env.OD||18))console.log(L(await S()));if(i===+(process.env.ZD||99))await sh('dm1');}

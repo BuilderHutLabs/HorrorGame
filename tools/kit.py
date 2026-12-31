@@ -26,7 +26,7 @@ class obj:   # osobny ruchomy obiekt w strefie (drzwi, wskazówka), ma własny u
 def add(mat,pos,nrm,uv,idx,era=3,mode='V',chart=None,cuv=None,occ=1,bias=.012):
     pos=np.asarray(pos,float).reshape(-1,3);nrm=np.asarray(nrm,float).reshape(-1,3);uv=np.asarray(uv,float).reshape(-1,2);idx=np.asarray(idx,int).reshape(-1,3)
     if len(idx)==0: return
-    Z.parts.append(dict(mat=mat,pos=pos,nrm=nrm,uv=uv,idx=idx,era=era,mode='D' if Z.cur else mode,obj=Z.cur,chart=chart,cuv=cuv,occ=occ,bias=bias))
+    Z.parts.append(dict(mat=mat,pos=pos,nrm=nrm,uv=uv,idx=idx,era=era,mode='D' if Z.cur else mode,obj=Z.cur,chart=chart,cuv=cuv,occ=occ,bias=bias,tag=getattr(Z,'tag',None)))
 def ringpts(g): return [np.array(g.exterior.coords)[:-1]]+[np.array(i.coords)[:-1] for i in g.interiors]
 def poly(mat,O,U,V,shape,era=3,uvs=None,uvo=(0,0),q=1.,occ=1,uvr=0,lit='L',maxe=None):
     """płaski wielokąt (shapely albo lista pkt w metrach) w płaszczyźnie O+U*u+V*v, normalna U x V"""
@@ -369,7 +369,11 @@ def export(q=88):
         u_,fi=np.unique(I.ravel(),return_index=True);o=u_[np.argsort(fi)];rm=np.full(nv,-1);rm[o]=np.arange(len(o));I=rm[I];pos=pos[o];nr=nr[o];uv=uv[o]
         A=[enc16(pos,l0,h0),np.round(np.clip(nz(nr),-1,1)*127).astype('i1'),np.round(uv/um*32767).astype('i2')]
         if mode=='L': A.append(np.round(np.clip(np.concatenate(l2)[o],0,1)*65535).astype('u2'))
-        elif mode=='V': A.append(np.round(np.concatenate(l2)[o]*255).astype('u1'))
+        elif mode=='V':
+            A.append(np.round(np.concatenate(l2)[o]*255).astype('u1'))
+            # numer okrycia na wieszaku: po nim karta graficzna wie, które się kołysze
+            tg=any(p.get('tag') is not None for p in ps)
+            if tg: A.append(np.concatenate([np.full(len(p['pos']),p.get('tag') if p.get('tag') is not None else 255) for p in ps])[o].astype('u1')[:,None])
         idx=I.ravel().astype('i8');wide=len(o)>65535
         buf=b''
         for a in A:
@@ -381,6 +385,7 @@ def export(q=88):
         mx=np.maximum.accumulate(np.concatenate([[-1],idx]))[:-1]+1;d=(mx-idx).astype('u4')
         for sh in((0,8,16) if wide else (0,8)): buf+=((d>>sh)&255).astype('u1').tobytes()
         g=dict(m=m,e=era,l=mode,v=len(o),i=len(idx),um=round(um,5),w=int(wide))
+        if mode=='V' and tg: g['k']=1
         if ob: g['o']=ob;g['lo']=[round(float(v),4) for v in l0];g['hi']=[round(float(v),4) for v in h0]
         else: bb=[pos.min(0),pos.max(0)];g['b']=[round(float(v),2) for v in(*bb[0],*bb[1])]
         groups.append(g);streams.append(buf);tot+=len(I)

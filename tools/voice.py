@@ -4,7 +4,8 @@ from snd import *
 import pyworld as pw,subprocess,wave,multiprocessing as mp
 TT='/tmp/claude-0/s/997879121388/scratchpad/tts/vits-piper-pl_PL-%s-medium/pl_PL-%s-medium.onnx';RAW=W+'snd/raw/';os.makedirs(RAW,exist_ok=True)
 # kto: (model, tempo, noise, noisew, f0×, zakres×, formanty×, szept, filtr dolny/górny)
-P={'zosia':('gosia',1.08,.75,.9,1.42,1.28,1.20,.03,(170,9000)),'hel':('gosia',1.24,.6,.8,1.34,.92,1.17,.22,(190,7000)),'hrabia':('darkman',1.20,.62,.8,.86,1.18,.93,.0,(60,8000)),'auto':('mc_speech',1.05,.4,.5,1.,.8,1.,0,(250,3400)),'tur':('gosia',1.34,.7,.9,.60,1.05,.74,.30,(55,6500)),
+P={'blazm':('gosia',1.22,.6,.8,.92,.80,.97,.30,(90,7000)),'blazt':('darkman',1.20,.6,.8,.98,.80,1.0,.26,(70,6800)),'leon':('darkman',1.22,.65,.8,.88,.95,.96,.10,(60,7000)),'aniela':('gosia',1.24,.6,.8,1.0,.90,1.0,.20,(110,7600)),
+'zosia':('gosia',1.08,.75,.9,1.42,1.28,1.20,.03,(170,9000)),'hel':('gosia',1.24,.6,.8,1.34,.92,1.17,.22,(190,7000)),'hrabia':('darkman',1.20,.62,.8,.86,1.18,.93,.0,(60,8000)),'auto':('mc_speech',1.05,.4,.5,1.,.8,1.,0,(250,3400)),'tur':('gosia',1.34,.7,.9,.60,1.05,.74,.30,(55,6500)),
 'stork':('mc_speech',1.15,.6,.8,.92,1.,.97,.05,(80,7000)),'goat':('darkman',1.02,.75,.9,.98,1.3,1.02,.05,(80,7000)),'bear':('darkman',1.15,.6,.8,.74,1.,.86,.02,(50,6000)),'crow':('mc_speech',1.2,.6,.8,.84,1.,.92,.18,(80,6500)),'moon':('mc_speech',1.2,.6,.8,1.02,.9,1.02,.08,(80,7000)),'cat':('gosia',1.12,.6,.8,.95,1.15,1.0,.30,(120,8000)),'fox':('darkman',1.12,.6,.8,1.08,1.,1.04,.06,(80,7000)),'owl':('gosia',1.12,.55,.8,.86,.95,.95,.06,(100,7500)),'peacock':('gosia',1.1,.7,.9,1.06,1.4,.98,.0,(110,9000)),'swan':('gosia',1.22,.6,.8,1.05,.9,1.02,.20,(130,8000)),'butterfly':('gosia',1.05,.75,.9,1.50,1.3,1.22,.03,(190,9000)),'death':('mc_speech',1.32,.5,.7,.72,.85,.88,.34,(50,6000))}
 def raw(jobs):
     """jobs: [(plik, model, tempo, ns, nw, tekst)] przez API pipera w osobnym interpreterze"""
@@ -40,10 +41,10 @@ def one(j):
     if w in('zosia','butterfly'): x=pk(x,3400,2.5,.9)
     x=comp(nm(x),.30,3.,.004,.12);x=x*(.13/max(1e-5,rms(x[np.abs(x).max(1)>.02])));x=lim(x,.93);q=W+f'snd/v_{k}.mp3';mp3(fade(x,.006,.05),q,56);return k,q,len(x)/SR
 def lines():
-    o=subprocess.run(['node','--input-type=module','-e',"import {T} from '/home/user/noce/src/text.js';console.log(JSON.stringify(T))"],capture_output=True,text=True,check=True).stdout;T=json.loads(o);L=[]
+    o=subprocess.run(['node','--input-type=module','-e',"import {T,PO_GRACZU} from '/home/user/noce/src/text.js';console.log(JSON.stringify([T,PO_GRACZU]))"],capture_output=True,text=True,check=True).stdout;T,PG=json.loads(o);L=[]
     for k,(w,t) in T.items():
-        if '{' in t:
-            for i,s in enumerate('mt'): L.append((f'{k}_{s}',w,re.sub(r'\{([^|}]*)\|([^}]*)\}',lambda m:m[1+i],t)))
+        if '{' in t or w in PG:
+            for i,s in enumerate('mt'): L.append((f'{k}_{s}',w+(s if w in PG else ''),re.sub(r'\{([^|}]*)\|([^}]*)\}',lambda m:m[1+i],t)))
         else: L.append((k,w,t))
     return L
 FIX=[('23:57','dwudziesta trzecia pięćdziesiąt siedem'),('Turoń','Túroń')]
